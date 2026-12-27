@@ -3,154 +3,336 @@
 <head>
 <meta charset="utf-8">
 <!-- Seul le script de ce fichier peut s'exécuter, et il ne peut contacter que ces deux serveurs. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kIWh/pY6KNUPfzBcI73HcwhLMWMX8fzbRsuarqPyF/M='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ck8FAHQ9to40I+lk0yFJKhmanZs3T8cpx5VbG9of2+k='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>StreamFriends</title>
 <style>
+/* Pas d'animation continue ni de flou : l'interface ne doit rien coûter pendant un jeu. */
 :root{
-  --bg:#14161b;--panel:#1c1f26;--panel2:#262a33;--line:#343945;--text:#eceef2;--dim:#a0a7b5;
-  --live:#ff6b4a;--ok:#5fd39a;--warn:#f3c05b;--r:10px;color-scheme:dark
+  --bg:#060815;--side:#0a0d1d;--card:#12162a;--card2:#1a1f38;--line:#2a3050;
+  --text:#f2f4ff;--dim:#a6adca;--blue:#2f6bff;--sky:#5aa9ff;--violet:#7c3aed;--pink:#a855f7;
+  --red:#e0193f;--ok:#22c55e;--warn:#fbbf4a;--grad:linear-gradient(90deg,#2563eb,#6d28d9);
+  color-scheme:dark
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
 h1,h2,h3,p{margin:0}
 button,input,select{font:inherit;color:inherit}
-button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
-button:hover{border-color:var(--dim)}
-button.main{background:var(--live);border-color:var(--live);color:#1d0b06;font-weight:650}
-button.main:hover{filter:brightness(1.08)}
-:focus-visible{outline:2px solid var(--live);outline-offset:2px}
-input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
-label{display:block;font-size:13px;color:var(--dim)}
-label>input[type=text],label>select{margin-top:5px;color:var(--text);font-size:15px}
+svg.i{width:1.35em;height:1.35em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.i .f{fill:currentColor;stroke:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer}
+button:hover:not(:disabled){border-color:#4d5690;background:var(--card2)}
+button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--grad);border-color:#5b6cf5;font-weight:600}
+button.main:hover:not(:disabled){background:linear-gradient(90deg,#3b76f6,#7c3aed);border-color:#8f9bff}
+button.stop{background:linear-gradient(180deg,#d3203f,#a80f2d);border-color:#ff4d6a;font-weight:600;box-shadow:0 0 18px #e0193f66}
+button.stop:hover:not(:disabled){background:linear-gradient(180deg,#e32c4c,#bb1534);border-color:#ff8297}
+button.hot{background:var(--warn);border-color:var(--warn);color:#231500;font-weight:600}
+button.hot:hover:not(:disabled){background:#ffcd6b}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+input[type=text],select{width:100%;background:#0e1224;border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+input[type=text]:hover,select:hover{border-color:#4d5690}
+option{background:#12162a}
 .dim{color:var(--dim)}.small{font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#6b7291;flex:none}
+.dot.on{background:var(--ok)}.dot.live{background:#ff3b5c}
 
-#join{max-width:430px;margin:0 auto;padding:11vh 20px 40px;display:grid;gap:18px}
-#join h1{font-size:32px;letter-spacing:-.02em}
-#join form{display:grid;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
-.row{display:flex;gap:8px;align-items:end}.row>label{flex:1}
-.notice{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:14px}
+/* cases et interrupteurs */
+.check{display:flex;align-items:center;gap:12px;cursor:pointer}
+.check input{appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid #59608a;border-radius:5px;background:#0e1224;cursor:pointer;display:grid;place-content:center}
+.check input:checked{background:var(--violet);border-color:#8b5cf6}
+.check input:checked::after{content:"";width:5px;height:10px;margin-top:-3px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.check input.switch{width:44px;height:24px;border-radius:12px;display:block;padding:2px;background:#23294a}
+.check input.switch::after,.check input.switch:checked::after{content:"";display:block;width:17px;height:17px;margin:0;border:0;border-radius:50%;background:#fff;transform:none}
+.check input.switch:checked{background:linear-gradient(90deg,#5b5cf6,#7c3aed)}
+.check input.switch:checked::after{transform:translateX(20px)}
 
-#app{display:grid;grid-template-columns:290px 1fr;height:100vh}
-aside{background:var(--panel);border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:22px;overflow:auto;scrollbar-width:thin}
-aside h1{font-size:19px}
-aside h2{font-size:13px;font-weight:600;color:var(--dim);margin-bottom:9px}
-.stack{display:grid;gap:10px}
-.peer{display:flex;align-items:center;gap:9px;padding:9px 10px;background:var(--panel2);border-radius:8px}
-.peer b{flex:1;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.peer button{padding:4px 10px;font-size:13px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
-.dot.live{background:var(--live)}.dot.off{background:var(--dim)}
-.stats{font-size:13px;color:var(--dim);display:grid;gap:4px}
-.stats .good{color:var(--ok)}.stats .bad{color:var(--warn)}
-.foot{margin-top:auto;display:grid;gap:8px}
-main{padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
-#tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}#tools button{padding:6px 12px;font-size:14px}
+/* cadre lumineux, partagé par l'accueil et l'application */
+.frame{position:relative;overflow:hidden;border:1.5px solid transparent;border-radius:26px;
+  background:linear-gradient(#070a18,#070a18) padding-box,linear-gradient(110deg,#2f9ad8,#3f6df2 35%,#8b3ff2) border-box}
+.waves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* accueil */
+#join{min-height:100vh;display:grid;place-items:center;padding:24px}
+#join .frame{width:min(100%,470px);padding:38px 34px 32px;display:grid;gap:22px}
+#join .frame>*:not(.waves){position:relative}#join .waves{opacity:.75}
+.brand{display:flex;align-items:center;gap:16px}
+.brand .logo{width:44px;height:48px;flex:none}
+.brand h1{font-size:23px;line-height:1.2;letter-spacing:-.01em}
+#join .brand h1{font-size:30px}
+#join form{display:grid;gap:16px}
+.field{display:grid;gap:7px;font-size:14px}
+.field>span{display:flex;align-items:center;gap:12px}
+.row{display:flex;gap:10px;align-items:end}.row>.field{flex:1}
+.notice{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px}
+
+/* application */
+#app{display:grid;grid-template-columns:304px minmax(0,1fr);height:100vh}
+aside{position:relative;background:linear-gradient(180deg,#0b0f20,#080b1a 70%,#0c0d2a);border-right:1px solid #1b2040;padding:20px 17px 18px;display:flex;flex-direction:column;gap:15px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a3050 transparent}
+aside .brand{padding:0 12px}
+.state{display:flex;align-items:center;gap:9px;color:var(--dim);font-size:14px}
+nav{display:grid;gap:3px}
+nav button{justify-content:flex-start;gap:20px;background:none;border-color:transparent;padding:9px 20px}
+nav button span{flex:1;text-align:left}
+nav button:hover:not(:disabled){background:#ffffff0a;border-color:transparent}
+nav button[aria-current]{background:linear-gradient(90deg,#2d2f7a,#2b2163)!important;border-color:#5b5fd8!important}
+.count{font-style:normal;min-width:22px;padding:0 6px;border-radius:11px;background:#2a3050;font-size:12.5px;line-height:21px;text-align:center}
+.count.live{background:#e0193f}
+hr{width:100%;border:0;border-top:1px solid #20264a;margin:0}
+.stack{display:grid;gap:12px;padding:0 6px}
+.foot{margin-top:auto;display:grid;gap:11px;padding:0 6px}
+.foot button{justify-content:flex-start;gap:18px;padding-left:24px;white-space:nowrap;text-align:left}
+
+main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:18px;padding:18px 16px 18px;min-width:0}
+header{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap;padding:0 14px;min-height:50px}
+header>svg.i{width:36px;height:36px;color:var(--sky);stroke-width:1.5}
+header h2{font-size:23px;line-height:1.25}
 .gap{flex:1}
-.check{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-size:14px}.check input{accent-color:var(--live);margin:0}
-#stage{position:relative;flex:1;min-height:0;background:var(--bg)}
-.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;color:var(--dim)}
-.empty h2{color:var(--text);font-size:21px}
-.tile{position:absolute;background:#000;border-radius:var(--r);overflow:hidden}
-#stage:fullscreen .tile{border-radius:0}
+#tools{display:flex;flex-wrap:wrap;gap:10px}#tools button{padding:7px 14px;font-size:14px}
+.round{border:0;background:none;padding:4px;border-radius:50%}.round svg.i{width:26px;height:26px;stroke-width:1.5}
+#body{min-height:0}
+.page{position:absolute;inset:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a3050 transparent}
+.center{min-height:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:34px 24px}
+.center h2{font-size:30px;line-height:1.2;letter-spacing:-.01em;margin-top:10px}
+.center p{color:var(--dim);font-size:17px;max-width:46ch}
+.screen{width:124px;height:100px}
+#ask{position:absolute;z-index:3;left:18px;right:18px;top:18px;display:flex;align-items:center;gap:16px;padding:12px 14px 12px 20px;border:1px solid var(--warn);border-radius:14px;background:#241a08;color:#ffe2ac}
+#ask span{flex:1}
+
+/* cartes : amis, spectateurs, réglages */
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));padding:24px;width:100%}
+.card{display:flex;align-items:center;gap:14px;min-width:0;padding:14px 16px;background:#11152bd9;border:1px solid var(--line);border-radius:16px;text-align:left}
+.card.live{border-color:#5b5fd8}
+.card>div{flex:1;min-width:0}
+.card b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .state{font-size:13.5px}
+.avatar{flex:none!important;width:42px;height:42px;border-radius:50%;display:grid;place-content:center;background:linear-gradient(135deg,#2563eb,#8b3ff2);font-weight:650;font-size:17px}
+.good{color:#5fe08f}.bad{color:var(--warn)}
+.center .cards{display:flex;flex-wrap:wrap;justify-content:center;width:min(100%,960px);padding:10px 0 0}.center .card{flex:0 1 330px}
+#preview{width:min(100%,640px);aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:16px;object-fit:contain}
+.set{display:grid;gap:14px;align-content:start;padding:20px;background:#11152bd9;border:1px solid var(--line);border-radius:18px}
+.set h3{font-size:16px}
+.set p{color:var(--dim);font-size:14px}
+.nums{font-variant-numeric:tabular-nums}
+
+/* streams */
+#stage{position:absolute;inset:14px}
+#stage:fullscreen{background:#000}
+.tile{position:absolute;background:#000;border:1px solid #2b3160;border-radius:16px;overflow:hidden}
+#stage:fullscreen .tile,.tile:fullscreen{border:0;border-radius:0}
 .multi .tile video{cursor:pointer}
-.hud{position:absolute;top:8px;right:8px;padding:2px 7px;border-radius:6px;background:#0009;color:#fff;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nohud .hud{display:none}
 .tile video{width:100%;height:100%;object-fit:contain;display:block}
-.tile .msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px;color:var(--text);background:#000a}
-.bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:26px 12px 10px;background:linear-gradient(transparent,#000d);opacity:0;transition:opacity .15s}
+.tile .msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px;background:#060815cc;white-space:pre-line}
+.hud{position:absolute;top:10px;right:10px;max-width:calc(100% - 20px);padding:3px 10px;border:1px solid #4a52a8;border-radius:9px;background:#0b0e22d9;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nohud .hud{display:none}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:9px;padding:30px 12px 11px 16px;background:linear-gradient(transparent,#060815f2);opacity:0;transition:opacity .15s}
 .tile:hover .bar,.tile:focus-within .bar{opacity:1}
-.bar .who{font-weight:600}.bar .info{flex:1;font-size:12.5px;color:#cdd2dc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar button{padding:5px 11px;font-size:13px;background:#0009}.bar input{width:90px;accent-color:var(--live)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px 16px;max-width:min(90vw,560px)}
-@media(max-width:760px){#app{grid-template-columns:1fr}#app{height:auto}aside{border-right:0;border-bottom:1px solid var(--line)}main{height:85vh}}
+.bar .who{font-weight:600}.bar .info{flex:1;min-width:0;font-size:12.5px;color:#cdd2ea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar button{padding:7px;border-radius:9px}.bar input{width:84px;accent-color:#7c5cff}
+
+/* barre de commande, reprise telle quelle dans la superposition */
+.dock{display:flex;align-items:center;justify-content:center;gap:16px 34px;padding:16px 24px;border:1.5px solid transparent;border-radius:24px;
+  background:linear-gradient(90deg,#10162c,#17122f) padding-box,linear-gradient(90deg,#24426b,#4a2a7a) border-box}
+.group{display:flex;align-items:center;gap:16px}
+.sq{width:56px;height:50px;padding:0;border-radius:13px}.sq svg.i{width:25px;height:25px}
+.sq.off{color:#ff8297;border-color:#7a2440}
+.dock .sep{align-self:stretch;width:1px;background:#2b3157}
+.pill{min-width:236px;height:50px;border-radius:25px;font-size:16.5px}
+.num{display:flex;align-items:center;gap:16px;min-width:176px;padding:7px 18px;border:1px solid #28508a;border-radius:14px;background:#111b37;line-height:1.25}
+.num svg.i{width:26px;height:26px;color:var(--sky)}
+.num+.num{border-color:#54307f;background:#1c1436}.num+.num svg.i{color:#d9ccff}
+.num span{display:block;font-size:13px;color:#cfd4ec;white-space:nowrap}
+.num b{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num.down svg.i{transform:scaleY(-1)}
+.num.slow{border-color:var(--warn)}.num.slow b{color:var(--warn)}
+#toast{position:fixed;z-index:9;left:50%;bottom:132px;transform:translateX(-50%);background:#171c38;border:1px solid #5b5fd8;border-radius:12px;padding:12px 20px;max-width:min(90vw,600px);box-shadow:0 8px 30px #0009}
+dialog{width:min(92vw,560px);padding:28px 30px;border:1px solid #5b5fd8;border-radius:22px;background:#0d1124;color:var(--text)}
+dialog::backdrop{background:#03040ccc}
+dialog h2{font-size:21px;margin-bottom:14px}dialog dl{margin:0 0 22px;display:grid;gap:12px}dialog dt{font-weight:600}dialog dd{margin:2px 0 0;color:var(--dim)}
+
+/* superposition */
+body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(90deg,#10162c,#17122f);font-size:13px}
+.mini .dock{height:100vh;padding:0 10px;gap:9px;border:0;border-radius:0;background:none}
+.mini .group{gap:7px}
+.mini .sq{width:36px;height:36px;border-radius:10px}.mini .sq svg.i{width:19px;height:19px}
+.mini .pill{min-width:0;height:36px;padding:0 15px;border-radius:18px;font-size:13px;gap:8px;white-space:nowrap}
+.mini .num{min-width:0;padding:3px 10px;gap:8px;border-radius:10px;line-height:1.2}
+.mini .num svg.i{display:none}
+.mini .num span{font-size:10.5px}.mini .num b{font-size:14px}
+.mini .say{color:var(--warn);line-height:1.25;font-weight:600}
+
+@media(max-width:1500px){.num{min-width:0}.dock{gap:14px 20px;padding-inline:16px}.pill{min-width:200px}.group{gap:12px}}
+@media(max-width:1300px){.num svg.i,.dock .sep{display:none}}
+@media(max-width:1000px){#app{grid-template-columns:250px minmax(0,1fr)}.dock{flex-wrap:wrap}.sq{width:46px}aside{padding-inline:10px}aside .brand{padding:0 6px;gap:11px}.brand .logo{width:36px;height:40px}aside h1{font-size:20px}nav button{gap:11px;padding-inline:12px;white-space:nowrap;font-size:14.5px}.foot button{padding-inline:10px;gap:9px;font-size:14px}aside .stack,aside .foot{padding:0 2px}aside .check.small{gap:8px;font-size:12.5px}}
+@media(max-width:720px){#app{height:auto;grid-template-columns:minmax(0,1fr)}aside{border-right:0}main{height:100vh}}
+@media(max-height:900px){aside{gap:11px;padding-block:15px 13px}nav button{padding-block:7px}.stack{gap:9px}.foot{gap:8px}}
+@media(max-height:800px){aside{gap:8px;padding-block:12px 10px}nav button,.foot button,.stack button{padding-block:5px}aside select{padding-block:5px}.field{gap:4px}.stack{gap:7px}.center{padding-block:18px;gap:10px}.center h2{font-size:26px;margin-top:4px}.screen{width:92px;height:74px}main{gap:13px;padding-block:12px}.dock{padding-block:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
+<!-- Dégradés communs aux dessins de la page -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="g-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f9bff"/><stop offset=".55" stop-color="#5b5cf6"/><stop offset="1" stop-color="#a23bf5"/></linearGradient>
+  <linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6db8ff"/><stop offset="1" stop-color="#8f6bf0"/></linearGradient>
+  <linearGradient id="g-blue" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1d4fd8" stop-opacity="0"/><stop offset="1" stop-color="#2f7bff"/></linearGradient>
+  <linearGradient id="g-pink" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7c3aed" stop-opacity="0"/><stop offset="1" stop-color="#a02cf5"/></linearGradient>
+  <radialGradient id="g-tl" cx=".1" cy="0" r="1"><stop offset="0" stop-color="#0c3557" stop-opacity=".75"/><stop offset="1" stop-color="#0a1c44" stop-opacity=".35"/></radialGradient>
+  <radialGradient id="g-br" cx="1" cy=".6" r="1"><stop offset="0" stop-color="#3b1470" stop-opacity=".8"/><stop offset="1" stop-color="#170b3a" stop-opacity=".25"/></radialGradient>
+  <radialGradient id="g-bl" cx="0" cy="1" r="1"><stop offset="0" stop-color="#0d2f6e" stop-opacity=".6"/><stop offset="1" stop-color="#0d2f6e" stop-opacity="0"/></radialGradient>
+  <filter id="f-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+  <symbol id="s-waves" viewBox="0 0 1330 670" preserveAspectRatio="none">
+    <rect y="350" width="420" height="320" fill="url(#g-bl)"/>
+    <path d="M-30 330C80 160 210 65 440 -24H-30Z" fill="url(#g-tl)"/>
+    <g fill="none" stroke="url(#g-blue)"><path d="M-30 330C80 165 215 68 440 -24" stroke-width="34" opacity=".55" filter="url(#f-glow)"/><path d="M-30 330C80 160 210 65 440 -24" stroke-width="2"/></g>
+    <path d="M680 673C900 655 1040 565 1150 508C1230 468 1290 446 1390 420V673Z" fill="url(#g-br)"/>
+    <g fill="none" stroke="url(#g-pink)"><path d="M680 673C900 655 1040 565 1150 508C1230 468 1290 446 1390 420" stroke-width="34" opacity=".55" filter="url(#f-glow)"/><path d="M680 673C900 655 1040 565 1150 508C1230 468 1290 446 1390 420" stroke-width="2"/></g>
+  </symbol>
+  <symbol id="s-logo" viewBox="0 0 44 48"><path d="M6.200 1.300C3-.5 0 1 0 5v38c0 4 3 5.500 6.200 3.700l34.500-19.100c3.600-2 3.600-5.200 0-7.200Z" fill="url(#g-logo)"/><path d="M14 16.500v15l14-7.500Z" fill="#0a0d1d" stroke="#0a0d1d" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="s-screen" viewBox="0 0 124 100"><g fill="none" stroke="url(#g-screen)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="118" height="78" rx="13"/><path d="M39 95.500h46" stroke="#8a86f5"/></g><path d="M53 29v27l24-13.500Z" fill="url(#g-screen)"/></symbol>
+</defs></svg>
+
 <section id="join">
-  <div>
-    <h1>StreamFriends</h1>
-    <p class="dim">Partage ton écran à tes amis, en direct de PC à PC.</p>
-  </div>
-  <p id="compat" class="notice" hidden></p>
-  <form id="joinForm">
-    <label>Ton pseudo<input type="text" id="name" maxlength="24" required autocomplete="off"></label>
-    <div class="row">
-      <label>Code du groupe<input type="text" id="code" required autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label>
-      <button type="button" id="gen">Créer</button>
+  <div class="frame">
+    <svg class="waves" aria-hidden="true"><use href="#s-waves"/></svg>
+    <div class="brand">
+      <svg class="logo" aria-hidden="true"><use href="#s-logo"/></svg>
+      <div><h1>StreamFriends</h1><p class="dim">Ton écran, en direct chez tes amis.</p></div>
     </div>
-    <button class="main">Rejoindre</button>
-    <p class="dim small">Une seule personne crée le code, puis l'envoie aux autres. Tous ceux qui l'ont peuvent regarder et streamer.</p>
-  </form>
+    <p id="compat" class="notice" hidden></p>
+    <form id="joinForm">
+      <label class="field"><span>Ton pseudo</span><input type="text" id="name" maxlength="24" required autocomplete="off"></label>
+      <div class="row">
+        <label class="field"><span>Code du groupe</span><input type="text" id="code" required autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label>
+        <button type="button" id="gen">Créer</button>
+      </div>
+      <button class="main">Rejoindre le groupe</button>
+      <p class="dim small">Une seule personne crée le code, puis invite les autres. Tous ceux qui l'ont peuvent regarder et streamer.</p>
+    </form>
+  </div>
 </section>
 
 <div id="app" hidden>
   <aside>
-    <div>
-      <h1>StreamFriends</h1>
-      <p id="net" class="small dim" role="status">Connexion…</p>
+    <div class="brand">
+      <svg class="logo" aria-hidden="true"><use href="#s-logo"/></svg>
+      <div><h1>StreamFriends</h1><p class="state" role="status"><i class="dot" id="netDot"></i><span id="net">Connexion…</span></p></div>
     </div>
 
-    <div>
-      <h2>Mon stream</h2>
-      <div class="stack">
-        <label>Qualité<select id="quality">
-          <option value="eco">1080p, 60 images/s (8 Mb/s)</option>
-          <option value="std">1440p, 60 images/s (16 Mb/s)</option>
-          <option value="max">4K, 60 images/s (35 Mb/s)</option>
-        </select></label>
-        <label>Envoi maximum, tous spectateurs compris<select id="budget">
-          <option value="0">Sans limite</option>
-          <option value="20">20 Mb/s</option>
-          <option value="50">50 Mb/s</option>
-          <option value="100">100 Mb/s</option>
-        </select></label>
-        <button id="go" class="main">Streamer mon écran</button>
-        <div id="myStats" class="stats" hidden></div>
-        <p id="tip" class="small dim">Choisis la fenêtre du jeu plutôt que l'écran entier : tes amis n'entendront pas leur propre voix en écho.</p>
-      </div>
+    <nav aria-label="Pages">
+      <button data-page="mine" data-i="cast"><span>Mon stream</span></button>
+      <button data-page="streams" data-i="grid"><span>Streams du groupe</span><i class="count live" id="nLive" hidden></i></button>
+      <button data-page="friends" data-i="users"><span>Amis connectés</span><i class="count" id="nPeers" hidden></i></button>
+      <button data-page="settings" data-i="gear"><span>Paramètres</span></button>
+    </nav>
+    <hr>
+    <div class="stack">
+      <label class="field"><span data-i="screen">Quoi streamer</span><select id="mode">
+        <option value="screen">Tout mon écran (suit mes jeux)</option>
+        <option value="window">Une seule fenêtre</option>
+      </select></label>
+      <label class="check small" id="soundRow"><input type="checkbox" id="sound">Avec le son du PC</label>
+      <label class="field"><span data-i="spark">Qualité</span><select id="quality">
+        <option value="eco">1080p, 60 images/s (8 Mb/s)</option>
+        <option value="std">1440p, 60 images/s (16 Mb/s)</option>
+        <option value="max">4K, 60 images/s (35 Mb/s)</option>
+      </select></label>
+      <label class="field"><span data-i="layers">Envoi maximum au total</span><select id="budget">
+        <option value="0">Sans limite</option>
+        <option value="20">20 Mb/s</option>
+        <option value="50">50 Mb/s</option>
+        <option value="100">100 Mb/s</option>
+      </select></label>
+      <button id="launch" class="main"></button>
     </div>
-
-    <div>
-      <h2>Amis connectés</h2>
-      <div id="peers" class="stack"></div>
-    </div>
-
-    <div>
-      <h2>Indicateurs</h2>
-      <div class="stack">
-        <label class="check"><input type="checkbox" id="hudOn">Afficher sur les streams (touche I)</label>
-        <button id="mini">Mini-fenêtre par-dessus le jeu</button>
-        <p id="usage" class="stats"></p>
-      </div>
+    <hr>
+    <div class="stack">
+      <span class="check" data-i="bars">Indicateurs</span>
+      <label class="check small"><input type="checkbox" id="hudOn">Afficher sur les streams (touche I)</label>
+      <label class="check small" id="miniRow"><input type="checkbox" id="mini">Barre par-dessus le jeu</label>
     </div>
 
     <div class="foot">
       <button id="update" class="main" hidden>Installer la nouvelle version</button>
-      <button id="copy">Copier le code du groupe</button>
-      <button id="leave">Quitter le groupe</button>
+      <button id="copy" data-i="copy"><span id="copyText">Copier le code du groupe</span></button>
+      <button id="leave" data-i="exit">Quitter le groupe</button>
     </div>
   </aside>
+
   <main>
-    <div id="tools">
-      <button id="all" class="main" hidden>Tout regarder</button>
-      <label class="check"><input type="checkbox" id="auto">Ouvrir les streams automatiquement</label>
+    <header>
+      <svg class="i" id="headIcon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+      <div><h2 id="title"></h2><p class="state"><i class="dot" id="subDot"></i><span id="sub"></span></p></div>
       <span class="gap"></span>
-      <button id="grid" hidden>Revenir à la grille</button>
-      <button id="wall" hidden>Tout en plein écran</button>
+      <div id="tools">
+        <button id="all" class="main" hidden></button>
+        <button id="grid" data-i="grid" hidden>Revenir à la grille</button>
+      </div>
+      <label class="check"><input type="checkbox" class="switch" id="auto">Ouvrir les streams automatiquement</label>
+      <button class="round" id="help" data-i="info" aria-label="Aide" title="Aide"></button>
+    </header>
+
+    <div id="body" class="frame">
+      <svg class="waves" aria-hidden="true"><use href="#s-waves"/></svg>
+      <div id="ask" role="status" hidden><span id="askText"></span><button class="hot" id="askGo">Choisir la fenêtre</button></div>
+
+      <section class="page" id="p-mine">
+        <div class="center" id="mineIdle">
+          <svg class="screen" aria-hidden="true"><use href="#s-screen"/></svg>
+          <h2>Tu ne streames pas encore</h2>
+          <p id="tip"></p>
+          <div class="cards" id="liveNow"></div>
+        </div>
+        <div class="center" id="mineLive" hidden>
+          <h2>Tu es en direct</h2>
+          <p id="liveText"></p>
+          <video id="preview" muted autoplay playsinline hidden></video>
+          <button id="showPreview" data-i="screen"><span id="previewText">Voir l'aperçu</span></button>
+          <div class="cards" id="viewers"></div>
+        </div>
+      </section>
+
+      <section class="page" id="p-streams" hidden>
+        <div class="center" id="empty">
+          <svg class="screen" aria-hidden="true"><use href="#s-screen"/></svg>
+          <h2>Aucun stream ouvert</h2>
+          <p id="emptyText"></p>
+        </div>
+        <div id="stage"></div>
+      </section>
+
+      <section class="page" id="p-friends" hidden><div class="cards" id="peers"></div></section>
+
+      <section class="page" id="p-settings" hidden>
+        <div class="cards">
+          <div class="set"><h3>Mon pseudo</h3><input type="text" id="rename" maxlength="24" autocomplete="off" aria-label="Mon pseudo"><p>Tes amis voient le changement tout de suite.</p></div>
+          <div class="set nums"><h3>Consommation</h3><p id="usage"></p><p id="cpu"></p></div>
+          <div class="set"><h3>Raccourcis</h3><p>Touche I : afficher ou masquer les indicateurs.</p><p>Clic sur un stream : l'agrandir. Double-clic : plein écran.</p></div>
+          <div class="set"><h3>Confidentialité</h3><p>L'image et le son vont directement d'un PC à l'autre, chiffrés. Toute personne qui a le code peut entrer : envoie-le seulement en privé.</p></div>
+        </div>
+      </section>
     </div>
-    <div id="stage">
-      <div class="empty" id="empty"><h2>Aucun stream ouvert</h2><p>Quand un ami streame, clique sur « Regarder » à côté de son nom.</p></div>
-    </div>
+
+    <div id="dock"></div>
   </main>
 </div>
-<div id="toast" role="alert" hidden></div>
 
+<dialog id="helpBox" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">Bien régler son stream</h2>
+  <dl>
+    <div><dt>Tout mon écran</dt><dd>Suit tout ce que tu fais, par exemple le client LoL puis la partie. Tes amis voient aussi tes notifications.</dd></div>
+    <div><dt>Une seule fenêtre</dt><dd>Tes amis ne voient et n'entendent que le jeu. S'il ouvre une autre fenêtre, change-la sans couper le stream.</dd></div>
+    <div><dt>En vocal avec tes amis</dt><dd>En mode « Tout mon écran », décoche le son du PC : sinon ils s'entendront en écho.</dd></div>
+    <div><dt>Image noire ou barre invisible</dt><dd>Mets ton jeu en « fenêtré sans bordure » plutôt qu'en plein écran.</dd></div>
+    <div><dt>Ton ping monte</dt><dd>Règle « Envoi maximum » sur la moitié de ton débit montant.</dd></div>
+  </dl>
+  <form method="dialog"><button class="main">Compris</button></form>
+</dialog>
+<div id="toast" role="alert" hidden></div>
 <script>
 'use strict';
 // Refuse de tourner caché dans la page d'un autre site.
@@ -161,7 +343,7 @@ const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toStr
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 /* ---------- Réglages ---------- */
-const VERSION = '3';
+const VERSION = '4';
 // Serveurs publics servant uniquement à mettre les PC en relation. Les messages y sont chiffrés
 // avec le code du groupe ; la vidéo n'y passe jamais.
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
@@ -296,6 +478,8 @@ function onMessage(m) {
   else if (m.t === 'cand') {
     const s = m.role === 'streamer' ? watching.get(m.from) : viewers.get(m.from);
     if (s && s.sid === m.sid) addCand(s, m.c);
+  } else if (m.t === 'pause') {
+    const s = watching.get(m.from); if (s?.sid === m.sid && s.pc?.connectionState === 'connected') s.tile.say(m.on === true ? `${s.tile.name} change de fenêtre…` : '');
   } else if (m.t === 'view') {
     const s = viewers.get(m.from); if (s?.sid === m.sid) setView(s, m.h);
   } else if (m.t === 'full') { unwatch(m.from); toast('Ce stream a déjà le nombre maximum de spectateurs.'); }
@@ -377,8 +561,12 @@ async function serve(id, m) {
   const tx = s.pc.addTransceiver(track, { direction: 'sendonly', streams: [local], sendEncodings: [{ maxBitrate: perViewer(s), maxFramerate: FPS, scaleResolutionDownBy: s.scale = scaleFor(s.height) }] });
   s.sender = tx.sender;
   try { tx.setCodecPreferences(orderCodecs(mine.filter(c => theirs.includes(c)))); } catch (e) { console.warn('codecs', e); }
-  if (audio) s.pc.addTransceiver(audio, { direction: 'sendonly', streams: [local] });
-  s.pc.onconnectionstatechange = () => { if (s.pc.connectionState === 'failed' && viewers.get(id) === s) closeViewer(id); renderMine(); };
+  s.audio = s.pc.addTransceiver(audio || 'audio', { direction: 'sendonly', streams: [local] }).sender;
+  s.pc.onconnectionstatechange = () => {
+    if (s.pc.connectionState === 'failed' && viewers.get(id) === s) closeViewer(id);
+    if (s.pc.connectionState === 'connected' && lost) room.send({ t: 'pause', to: id, sid: s.sid, on: true });
+    renderMine();
+  };
   const offer = await s.pc.createOffer();
   const ready = gather(s, id, 'streamer');
   await s.pc.setLocalDescription({ type: 'offer', sdp: stereo(offer.sdp) });
@@ -447,54 +635,103 @@ function adapt(s, mbps) {
 // 90 et non 60, car la capture plafonnée à 60 n'en livre en pratique que 40 à 55.
 const CAPTURE = { frameRate: { ideal: 90, max: 90 } }, IDLE = { frameRate: { ideal: 2, max: 2 } };
 // Personne ne regarde : la capture tourne au ralenti pour laisser la machine au jeu.
-const pace = () => local?.getVideoTracks()[0].applyConstraints(viewers.size ? CAPTURE : IDLE).catch(e => console.warn('capture', e));
+let flowing = false, paced = null; // flowing : des images arrivent bien depuis la dernière reprise
+function pace() {
+  const track = local?.getVideoTracks()[0], want = viewers.size ? CAPTURE : IDLE;
+  if (!track || (paced?.track === track && paced.want === want)) return;
+  paced = { track, want }; flowing = false; slowTicks = 0;
+  track.applyConstraints(want).catch(e => console.warn('capture', e));
+}
 
 // La capture peut rester coincée au ralenti après une reprise : changer son réglage la relance.
-// Sans effet visible si l'image est simplement immobile.
+// Seulement si elle n'a jamais redémarré : relancer une fenêtre réduite arrêterait la capture.
 let slowTicks = 0, lastKick = 0;
 async function unstick(fps) {
+  if (fps >= 5) flowing = true;
   slowTicks = fps < 5 ? slowTicks + 1 : 0;
-  if (slowTicks < 3 || Date.now() - lastKick < 30000) return;
+  if (flowing || slowTicks < 3 || Date.now() - lastKick < 30000) return;
   slowTicks = 0; lastKick = Date.now();
   const track = local?.getVideoTracks()[0]; if (!track) return;
   await track.applyConstraints({ frameRate: { ideal: 60, max: 60 } }).catch(() => {});
-  await sleep(500); pace();
+  await sleep(500); paced = null; pace();
 }
 
-async function startStream() {
-  let stream;
+let lost = false;   // la fenêtre streamée s'est fermée : on garde les spectateurs en attendant la suivante
+let notice = '';    // proposition affichée dans la page et dans la mini-fenêtre
+let lostTimer, picking = false, moved = false, stillTicks = 0;
+// Une fenêtre réduite tombe à une image par seconde, sans que le navigateur le signale. C'est ce que
+// peut faire un client de jeu quand la partie s'ouvre dans une autre fenêtre : après 8 s, on le propose.
+function watchStill(fps) {
+  if (lost || local?.getVideoTracks()[0].getSettings().displaySurface !== 'window') return;
+  if (fps >= 5) { moved = true; stillTicks = 0; if (notice) suggest(''); }
+  else if (fps <= 2 && moved && ++stillTicks === 4) suggest('La fenêtre streamée ne bouge plus. Si ton jeu en a ouvert une autre, choisis-la.');
+}
+async function pick() {
+  const screen = $('mode').value === 'screen';
+  if (picking) return null;
+  picking = true;
   try {
-    stream = await navigator.mediaDevices.getDisplayMedia({
-      video: CAPTURE,
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, restrictOwnAudio: true },
-      systemAudio: 'include', windowAudio: 'window', selfBrowserSurface: 'exclude', surfaceSwitching: 'include'
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { ...CAPTURE, displaySurface: screen ? 'monitor' : 'window' },
+      audio: screen && !$('sound').checked ? false
+        : { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, restrictOwnAudio: true },
+      monitorTypeSurfaces: 'include', systemAudio: 'include', windowAudio: 'window', selfBrowserSurface: 'exclude', surfaceSwitching: 'include'
     });
+    await measure(stream);
+    const v = stream.getVideoTracks()[0];
+    if (v.readyState === 'ended') return null;
+    v.contentHint = 'motion';
+    v.onended = windowLost;
+    moved = false; stillTicks = 0;
+    stream.getAudioTracks().forEach(a => a.contentHint = 'music');
+    return stream;
   } catch (e) {
     if (e.name !== 'NotAllowedError') toast(`Impossible de capturer l'écran : ${e.message}`);
-    return;
-  }
-  await measure(stream);
-  if (stream.getVideoTracks()[0].readyState === 'ended') return;
+    return null;
+  } finally { picking = false; }
+}
+async function startStream() {
+  const stream = await pick(); if (!stream) return;
   local = stream;
-  const v = stream.getVideoTracks()[0];
-  v.contentHint = 'motion';
-  v.onended = stopStream;
-  stream.getAudioTracks().forEach(a => a.contentHint = 'music');
-  if (!stream.getAudioTracks().length) toast('Stream lancé sans le son. Pour l\'ajouter, relance et active le partage audio dans la fenêtre de choix.');
+  if (!stream.getAudioTracks().length && ($('mode').value === 'window' || $('sound').checked)) toast('Stream lancé sans le son. Pour l\'ajouter, clique sur « Changer de fenêtre » et active le partage audio.');
   pace(); hello(null, false); renderMine();
 }
+// Remplace l'image et le son sans couper les spectateurs.
+async function swapStream() {
+  if (!local) return startStream();
+  const next = await pick(); if (!next) return;
+  if (!local) return next.getTracks().forEach(t => t.stop()); // arrêté entre-temps
+  const old = local; local = next; applySound();
+  const [v] = next.getVideoTracks(), [a] = next.getAudioTracks();
+  for (const s of viewers.values()) {
+    await s.sender?.replaceTrack(v).catch(e => console.warn('image', e));
+    await s.audio?.replaceTrack(a || null).catch(e => console.warn('son', e));
+  }
+  old.getTracks().forEach(t => { t.onended = null; t.stop(); });
+  found(); pace(); retune(); renderMine();
+}
+const tellPause = on => { for (const [id, s] of viewers) room.send({ t: 'pause', to: id, sid: s.sid, on }); };
+function windowLost() {
+  if (!local || lost) return;
+  lost = true; tellPause(true);
+  suggest('La fenêtre streamée s\'est fermée. Choisis la suivante, sinon le stream s\'arrête dans 3 minutes.');
+  lostTimer = setTimeout(stopStream, 180000);
+}
+function found() { clearTimeout(lostTimer); if (lost) { lost = false; tellPause(false); } suggest(''); }
+function suggest(text) { notice = text; renderMine(); renderUsage(); }
 function stopStream() {
   if (!local) return;
   local.getTracks().forEach(t => { t.onended = null; t.stop(); }); local = null;
+  lost = false; silent = false; found();
   [...viewers.keys()].forEach(closeViewer);
   hello(null, false); renderMine();
 }
-
 /* ---------- Regarder un ami ---------- */
 function watch(id) {
   if (watching.has(id)) return;
   const s = { tries: 0, prev: {}, tile: makeTile(id) };
   watching.set(id, s); layout(); renderPeers(); connect(id, s);
+  if (!local && page === 'mine') showPage('streams');
 }
 async function connect(id, s) {
   if (watching.get(id) !== s) return;
@@ -545,32 +782,92 @@ function unwatch(id) {
 
 /* ---------- Interface ---------- */
 function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
+const ICONS = {
+  screen: '<rect x="3" y="4" width="18" height="12.500" rx="2"/><path d="M8.500 20h7M12 16.500V20"/>',
+  cast: '<rect x="3" y="4" width="18" height="12.500" rx="2"/><path d="M8.500 20h7"/><path class="f" d="M10.300 7.300v6l4.600-3Z"/>',
+  grid: '<rect x="3.500" y="4" width="7.500" height="7" rx="1.500"/><rect x="13" y="4" width="7.500" height="7" rx="1.500"/><rect x="3.500" y="13" width="7.500" height="7" rx="1.500"/><rect x="13" y="13" width="7.500" height="7" rx="1.500"/>',
+  users: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 19.500c0-3.600 2.900-5.500 6.500-5.500s6.500 1.900 6.500 5.500M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.600c2.200.8 3.500 2.500 3.500 4.900"/>',
+  gear: '<circle cx="12" cy="12" r="3.200"/><path d="M12 2.800l1.200 2.700 2.200.9 2.800-1 1.900 1.900-1 2.800.9 2.200 1.200 1.700-1.200 1.700-.9 2.200 1 2.800-1.900 1.900-2.800-1-2.200.9L12 21.200l-1.200-2.700-2.200-.9-2.800 1-1.900-1.900 1-2.800-.9-2.200L2.800 12 4 10.300l.9-2.200-1-2.800 1.900-1.900 2.800 1 2.200-.9Z"/>',
+  spark: '<path d="M12 3l2.300 6.700L21 12l-6.700 2.300L12 21l-2.300-6.700L3 12l6.700-2.300Z"/>',
+  layers: '<path d="M12 3.500l9 4.700-9 4.700-9-4.700ZM3.500 12.500l8.500 4.400 8.500-4.400M3.500 16.500l8.500 4.400 8.500-4.400"/>',
+  bars: '<path d="M4 20v-6M9 20V9M14 20v-8M19 20V4"/>',
+  copy: '<rect x="8" y="7.500" width="12" height="13.500" rx="2"/><path d="M16 4.500V3H6a2 2 0 0 0-2 2v12h1.500"/>',
+  exit: '<path d="M10 4H5a1.500 1.500 0 0 0-1.500 1.500v13A1.500 1.500 0 0 0 5 20h5M9 12h12M17 8l4 4-4 4"/>',
+  info: '<circle cx="12" cy="12" r="9.500"/><path d="M12 11v6M12 7.200v.1"/>',
+  sound: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',
+  mute: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM16 9.500l5 5M21 9.500l-5 5"/>',
+  pip: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect class="f" x="11.500" y="12" width="7" height="5.500" rx="1"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  play: '<path class="f" d="M7 4.500v15L20 12Z"/>',
+  stop: '<rect class="f" x="5" y="5" width="14" height="14" rx="2"/>',
+  pulse: '<path d="M2.500 12.500H7l2.500-7 4.500 13 2.500-6h5"/>',
+  send: '<path d="M12 15.500V4M7.500 8L12 3.500 16.500 8M3.500 14.500V19A1.500 1.500 0 0 0 5 20.500h14a1.500 1.500 0 0 0 1.500-1.500v-4.500"/>'
+};
+function icon(name) { // uniquement des dessins de la liste ci-dessus, jamais un texte reçu
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICONS[name];
+  return s;
+}
+function setIcon(b, name, label) {
+  if (b.dataset.icon !== name) { b.dataset.icon = name; b.replaceChildren(icon(name)); }
+  b.title = label; b.setAttribute('aria-label', label);
+}
+function iconButton(name, label, onclick, className = 'sq') { const b = el('button', { className, onclick }); setIcon(b, name, label); return b; }
+document.querySelectorAll('[data-i]').forEach(e => e.prepend(icon(e.dataset.i)));
+
+/* Pages */
+const PAGES = { mine: ['Mon stream', 'cast'], streams: ['Streams du groupe', 'grid'], friends: ['Amis connectés', 'users'], settings: ['Paramètres', 'gear'] };
+const plural = (n, word) => `${n} ${word.split(' ').map(w => n > 1 && w !== 'en' && w !== 'direct' ? w + 's' : w).join(' ')}`;
+let page = 'mine';
+function showPage(name) {
+  page = name;
+  for (const p in PAGES) $('p-' + p).hidden = p !== name;
+  document.querySelectorAll('nav button').forEach(b => b.dataset.page === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('headIcon').innerHTML = ICONS[PAGES[name][1]];
+  renderHead(); if (name === 'streams') layout();
+}
+document.querySelectorAll('nav button').forEach(b => { b.onclick = () => showPage(b.dataset.page); });
+function renderHead() {
+  const live = [...peers.values()].filter(p => p.live).length;
+  const [text, on] = {
+    mine: local ? [viewers.size ? `En direct, ${plural(viewers.size, 'spectateur')}` : 'En direct, personne ne regarde', true] : ['Stream inactif', false],
+    streams: live ? [plural(live, 'stream en direct'), true] : ['Aucun stream en direct', false],
+    friends: peers.size ? [plural(peers.size, 'ami connecté'), true] : ['Personne pour l\'instant', false],
+    settings: [`Version ${VERSION}`, true]
+  }[page];
+  $('title').textContent = PAGES[page][0]; $('sub').textContent = text; $('subDot').className = on ? 'dot on' : 'dot';
+  $('tools').hidden = page !== 'streams';
+  $('nLive').hidden = !live; $('nLive').textContent = live;
+  $('nPeers').hidden = !peers.size; $('nPeers').textContent = peers.size;
+}
+
+/* Streams regardés */
 function makeTile(id) {
   const name = peers.get(id)?.name || 'Ami';
   const video = el('video', { autoplay: true, playsInline: true }), msg = el('div', { className: 'msg' });
-  msg.style.whiteSpace = 'pre-line';
   const info = el('span', { className: 'info' });
   const vol = el('input', { type: 'range', min: 0, max: 100, value: 100, title: 'Volume' }); vol.setAttribute('aria-label', `Volume de ${name}`);
   vol.oninput = () => { video.volume = vol.value / 100; };
   const box = el('div', { className: 'tile' }), hud = el('div', { className: 'hud' });
-  const mute = el('button', { textContent: 'Couper le son', onclick: () => { video.muted = !video.muted; mute.textContent = video.muted ? 'Remettre le son' : 'Couper le son'; } });
+  const mute = iconButton('sound', 'Couper le son', () => { video.muted = !video.muted; setIcon(mute, video.muted ? 'mute' : 'sound', video.muted ? 'Remettre le son' : 'Couper le son'); }, '');
   video.onclick = () => { if (watching.size > 1) { focused = focused === id ? null : id; layout(); } };
   const full = () => document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen();
   video.ondblclick = full;
   box.append(video, hud, msg, el('div', { className: 'bar' }, el('span', { className: 'who', textContent: name }), info, mute, vol,
-    el('button', { textContent: 'Plein écran', onclick: full }), el('button', { textContent: 'Fermer', onclick: () => unwatch(id) })));
+    iconButton('full', 'Plein écran', full, ''), iconButton('close', 'Fermer ce stream', () => unwatch(id), '')));
   $('stage').append(box);
   return { el: box, video, info, hud, name, say: t => { msg.textContent = t; msg.hidden = !t; } };
 }
 let focused = null, viewTimer;
 // Place les streams pour qu'ils soient tous visibles et le plus grands possible, sans défilement.
 function layout() {
-  const stage = $('stage'), n = watching.size, W = stage.clientWidth, H = stage.clientHeight;
-  const G = document.fullscreenElement === stage ? 4 : 10, R = 16 / 9;
+  const stage = $('stage'), n = watching.size;
   if (!watching.has(focused)) focused = null;
   const big = n > 1 ? focused : null;
-  $('empty').hidden = n > 0; $('wall').hidden = !n; $('grid').hidden = !big;
-  stage.classList.toggle('multi', n > 1);
+  $('empty').hidden = n > 0; stage.hidden = !n; $('grid').hidden = !big;
+  stage.classList.toggle('multi', n > 1); renderDocks();
+  const W = stage.clientWidth, H = stage.clientHeight, G = document.fullscreenElement === stage ? 4 : 10, R = 16 / 9;
   if (!n || !W || !H) return;
   const put = (s, x, y, w, h) => {
     Object.assign(s.tile.el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
@@ -602,27 +899,47 @@ function layout() {
 }
 new ResizeObserver(layout).observe($('stage'));
 document.addEventListener('fullscreenchange', layout);
+
 function renderNet() {
   const n = room.links.filter(l => l.ready).length;
-  $('net').textContent = n ? 'Connecté au groupe' : 'Connexion au groupe…';
+  $('net').textContent = n ? 'Connecté au groupe' : 'Connexion au groupe…'; $('netDot').className = n ? 'dot on' : 'dot';
+}
+const card = (name, live, ...lines) => el('div', { className: 'card' + (live ? ' live' : '') }, el('div', { className: 'avatar', textContent: [...name][0]?.toUpperCase() || '?' }),
+  el('div', {}, el('b', { textContent: name, title: name }), ...lines));
+const openStream = id => { watch(id); showPage('streams'); };
+function peerCard([id, p]) {
+  const c = card(p.name, p.live, el('span', { className: 'state' }, el('i', { className: p.live ? 'dot live' : 'dot on' }), p.live ? 'En direct' : 'Connecté'));
+  if (p.live) c.append(watching.has(id) ? el('button', { textContent: 'Fermer', onclick: () => unwatch(id) })
+                                        : el('button', { className: 'main', textContent: 'Regarder', onclick: () => openStream(id) }));
+  return c;
 }
 function renderPeers() {
-  const closed = [...peers].filter(([id, p]) => p.live && !watching.has(id)).length;
-  $('all').hidden = !closed; $('all').textContent = closed > 1 ? `Tout regarder (${closed})` : 'Regarder le stream';
-  $('peers').replaceChildren(...(peers.size ? [...peers].map(([id, p]) => {
-    const r = el('div', { className: 'peer' }, el('span', { className: 'dot' + (p.live ? ' live' : '') }), el('b', { textContent: p.name, title: p.name }));
-    if (p.live) r.append(watching.has(id) ? el('button', { textContent: 'Fermer', onclick: () => unwatch(id) })
-                                          : el('button', { className: 'main', textContent: 'Regarder', onclick: () => watch(id) }));
-    return r;
-  }) : [el('p', { className: 'dim small', textContent: 'Personne pour l\'instant. Envoie-leur le fichier et le code du groupe.' })]));
+  const closed = [...peers].filter(([id, p]) => p.live && !watching.has(id));
+  $('all').hidden = !closed.length; $('all').textContent = closed.length > 1 ? `Tout regarder (${closed.length})` : 'Regarder le stream';
+  $('peers').replaceChildren(...(peers.size ? [...peers].map(peerCard) : [el('p', { className: 'dim', textContent: `Personne pour l'instant. Invite tes amis avec « ${$('copyText').textContent} », en bas à gauche.` })]));
+  $('liveNow').replaceChildren(...closed.map(peerCard)); $('liveNow').hidden = !closed.length;
+  $('emptyText').textContent = closed.length ? `${closed.map(([, p]) => p.name).join(', ')} : en direct. Clique sur « ${$('all').textContent} », en haut.` : 'Quand un ami streame, clique sur « Regarder » à côté de son nom.';
+  renderHead();
 }
 function renderMine() {
-  $('go').textContent = local ? 'Arrêter mon stream' : 'Streamer mon écran';
-  $('go').classList.toggle('main', !local);
-  $('myStats').hidden = !local; $('tip').hidden = !!local;
-  if (local && !viewers.size) $('myStats').replaceChildren(el('span', { textContent: 'En direct. Personne ne regarde : la capture est au ralenti.' }));
-  document.title = local ? '● StreamFriends' : 'StreamFriends';
+  const screen = $('mode').value === 'screen';
+  $('launch').replaceChildren(icon(local ? 'screen' : 'play'), local ? 'Changer de fenêtre' : 'Streamer mon écran');
+  $('launch').classList.toggle('main', !local);
+  $('ask').hidden = !notice; $('askText').textContent = notice;
+  $('soundRow').hidden = !screen;
+  $('tip').textContent = screen
+    ? 'Tes amis verront tout ce qui s\'affiche, notifications comprises. En vocal avec eux, décoche le son du PC : sinon ils s\'entendront en écho.'
+    : 'Choisis la fenêtre du jeu et active son audio. Tes amis ne verront et n\'entendront que le jeu.';
+  $('mineIdle').hidden = !!local; $('mineLive').hidden = !local;
+  $('liveText').textContent = viewers.size ? `${plural(viewers.size, 'ami')} ${viewers.size > 1 ? 'te regardent' : 'te regarde'}.` : 'Personne ne regarde pour l\'instant : la capture tourne au ralenti pour laisser ton PC au jeu.';
+  $('viewers').replaceChildren(...[...viewers].map(([id, s]) => card(peers.get(id)?.name || 'Ami', false,
+    el('span', { className: 'state nums', textContent: s.line || 'Connexion…' }), ...(s.how ? [el('span', { className: `small ${s.hw ? 'good' : 'bad'}`, textContent: s.how })] : []))));
+  const shown = local && !$('preview').hidden ? local : null;
+  if ($('preview').srcObject !== shown) $('preview').srcObject = shown;
+  document.title = notice ? '⚠ Choisis la fenêtre' : local ? '● StreamFriends' : 'StreamFriends';
+  renderHead(); renderDocks();
 }
+$('showPreview').onclick = () => { const v = $('preview'); v.hidden = !v.hidden; $('previewText').textContent = v.hidden ? 'Voir l\'aperçu' : 'Masquer l\'aperçu'; renderMine(); };
 let toastTimer;
 function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 7000); }
 
@@ -637,34 +954,78 @@ try { // charge du PC entier, par paliers : le navigateur ne donne pas de pource
   po.observe('cpu', { sampleInterval: 2000 }).catch(() => {});
 } catch {}
 
-let mini = null;
-const miniText = { up: '', down: '' };
+/* Barre de commande : la même en bas de la page et par-dessus le jeu */
+let meter = { fps: 0, mbps: 0, label: 'Envoi', soft: false };
+let silent = false; // son de mon stream coupé sans arrêter l'image
+const applySound = () => local?.getAudioTracks().forEach(a => { a.enabled = !silent; });
+function toggleSound() { silent = !silent; applySound(); renderDocks(); }
+const docks = new Set();
+function makeDock(small) {
+  const tile = (name, label) => { const b = el('b', { textContent: '0' }), t = el('span', { textContent: label }); return { box: el('div', { className: 'num' }, icon(name), el('div', {}, t, b)), b, t }; };
+  const d = { small, swap: iconButton('screen', 'Changer de fenêtre', swapStream), sound: iconButton('sound', 'Couper le son de mon stream', toggleSound),
+    pill: el('button', { onclick: () => local ? stopStream() : startStream() }), fps: tile('pulse', 'IPS'), rate: tile('send', 'Envoi') };
+  const tools = el('div', { className: 'group' }, d.swap, d.sound), nums = el('div', { className: 'group' }, d.fps.box, d.rate.box);
+  if (small) {
+    d.load = tile('pulse', 'Charge PC'); nums.append(d.load.box);
+    d.nums = nums; d.say = el('div', { className: 'say' }); d.pick = el('button', { className: 'hot pill', textContent: 'Choisir', onclick: swapStream });
+    d.el = el('div', { className: 'dock' }, tools, d.pill, el('span', { className: 'gap' }), d.say, d.pick, nums); // « Arrêter » ne change jamais de place
+  } else {
+    d.pip = iconButton('pip', 'Barre par-dessus le jeu', toggleMini); d.full = iconButton('full', 'Streams en plein écran', fullStage);
+    d.pip.hidden = !('documentPictureInPicture' in window); tools.append(d.pip, d.full);
+    nums.append(iconButton('gear', 'Paramètres', () => showPage('settings')));
+    d.el = el('div', { className: 'dock' }, tools, el('i', { className: 'sep' }), d.pill, el('i', { className: 'sep' }), nums);
+  }
+  docks.add(d); return d;
+}
+function renderDocks() {
+  const hasSound = !!local?.getAudioTracks().length;
+  for (const d of docks) {
+    d.swap.disabled = !local; d.sound.disabled = !hasSound;
+    setIcon(d.sound, silent || (local && !hasSound) ? 'mute' : 'sound', local && !hasSound ? 'Stream lancé sans le son' : silent ? 'Remettre le son de mon stream' : 'Couper le son de mon stream');
+    d.sound.classList.toggle('off', silent && hasSound);
+    const state = local ? 'stop' : 'play';
+    if (d.pill.dataset.state !== state) {
+      d.pill.dataset.state = state; d.pill.className = 'pill ' + (local ? 'stop' : 'main');
+      d.pill.replaceChildren(icon(state), local ? (d.small ? 'Arrêter' : 'Arrêter le stream') : (d.small ? 'Streamer' : 'Lancer le stream'));
+    }
+    d.fps.b.textContent = meter.fps; d.rate.t.textContent = meter.label; d.rate.box.classList.toggle('down', meter.label !== 'Envoi'); d.rate.b.textContent = `${num(meter.mbps)} Mb/s`;
+    d.fps.box.classList.toggle('slow', meter.soft); d.fps.box.title = meter.soft ? 'Encodé par le processeur : tes jeux peuvent ralentir' : '';
+    if (d.full) d.full.disabled = !watching.size;
+    if (d.small) {
+      d.nums.hidden = !!notice; d.say.hidden = d.pick.hidden = !notice; d.say.textContent = lost ? 'Fenêtre fermée' : 'Image figée';
+      d.load.box.hidden = !cpu; d.load.b.textContent = cpu; d.load.box.classList.toggle('slow', cpu === 'élevée' || cpu === 'critique');
+    }
+  }
+}
+function fullStage() { showPage('streams'); $('stage').requestFullscreen().catch(() => toast('Le navigateur a refusé le plein écran. Essaie la touche F11.')); }
+
+let mini = null, opening = false;
 async function toggleMini() {
   if (mini) return mini.close();
-  try { mini = await documentPictureInPicture.requestWindow({ width: 270, height: 74 }); }
-  catch (e) { return toast(`Mini-fenêtre impossible : ${e.message}`); }
-  mini.document.title = 'StreamFriends';
-  mini.document.head.append(el('style', { textContent: 'body{margin:0;padding:6px 10px;background:#14161b;color:#eceef2;font:12.5px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}.dim{color:#a0a7b5}.bad{color:#f3c05b}' }));
-  mini.addEventListener('pagehide', () => { mini = null; $('mini').textContent = 'Mini-fenêtre par-dessus le jeu'; });
-  $('mini').textContent = 'Fermer la mini-fenêtre';
-  renderUsage();
+  if (opening) return;
+  opening = true;
+  try { mini = await documentPictureInPicture.requestWindow({ width: 500, height: 56 }); }
+  catch (e) { $('mini').checked = false; return toast(`Barre impossible à ouvrir : ${e.message}`); }
+  finally { opening = false; }
+  const d = makeDock(true);
+  mini.document.title = 'StreamFriends'; mini.document.documentElement.lang = 'fr';
+  mini.document.head.append(el('style', { textContent: document.querySelector('style').textContent }));
+  mini.document.body.className = 'mini'; mini.document.body.append(d.el);
+  mini.addEventListener('pagehide', () => { docks.delete(d); mini = null; $('mini').checked = false; });
+  $('mini').checked = true; renderDocks();
 }
 function renderUsage() {
-  const load = cpu && `Processeur : charge ${cpu}`, hot = cpu === 'élevée' || cpu === 'critique';
-  $('usage').replaceChildren(el('span', { textContent: `${size(used.up)} envoyés, ${size(used.down)} reçus` }), ...(load ? [el('span', { className: hot ? 'bad' : '', textContent: load })] : []));
-  if (!mini) return;
-  const lines = [miniText.up, miniText.down].filter(Boolean).map(x => el('div', { textContent: x }));
-  if (!lines.length) lines.push(el('div', { textContent: 'Aucun stream en cours' }));
-  if (load) lines.push(el('div', { className: hot ? 'bad' : 'dim', textContent: load }));
-  mini.document.body.replaceChildren(...lines);
+  $('usage').textContent = `Vidéo depuis l'ouverture : ${size(used.up)} envoyés, ${size(used.down)} reçus.`;
+  $('cpu').textContent = cpu ? `Charge du processeur, jeux compris : ${cpu}.` : ''; $('cpu').className = cpu === 'élevée' || cpu === 'critique' ? 'bad' : '';
+  renderDocks();
 }
 setInterval(async () => {
-  miniText.up = local ? 'Envoi : personne ne regarde' : ''; miniText.down = '';
+  const up = { fps: 0, mbps: 0, label: 'Envoi', soft: false }; let sending = 0;
   if (local && viewers.size) {
-    let total = 0, srcFps = null, slowest = Infinity, soft = false; const lines = [];
+    let srcFps = null, slowest = Infinity;
     for (const [id, s] of viewers) {
       if (s.pc.connectionState !== 'connected') continue;
-      const st = await s.pc.getStats(); let v, rtt, codec, loss = 0;
+      const st = await s.pc.getStats(); let v, rtt, loss = 0;
       st.forEach(r => {
         if (r.type === 'outbound-rtp' && r.kind === 'video') v = r;
         if (r.type === 'media-source' && r.kind === 'video' && r.width) { source = [r.width, r.height]; srcFps = r.framesPerSecond || 0; }
@@ -673,34 +1034,34 @@ setInterval(async () => {
       });
       if (!v) continue;
       adapt(s, (v.targetBitrate || 0) / 1e6);
-      codec = st.get(v.codecId)?.mimeType.split('/')[1] || '?';
+      const codec = st.get(v.codecId)?.mimeType.split('/')[1] || '?';
       used.up += Math.max(0, v.bytesSent - (s.prev.bytesSent || 0));
-      const mbps = rate(s.prev, v, 'bytesSent'); s.prev = { ts: v.timestamp, bytesSent: v.bytesSent }; total += mbps;
-      const hw = v.powerEfficientEncoder === true; soft ||= !hw; slowest = Math.min(slowest, Math.round(v.framesPerSecond || 0));
+      const mbps = rate(s.prev, v, 'bytesSent'); s.prev = { ts: v.timestamp, bytesSent: v.bytesSent }; up.mbps += mbps; sending++;
+      const hw = v.powerEfficientEncoder === true || !v.framesPerSecond; up.soft ||= !hw; slowest = Math.min(slowest, Math.round(v.framesPerSecond || 0));
       window.lastStats['out:' + id] = { codec, hw, impl: v.encoderImplementation, w: v.frameWidth, h: v.frameHeight, fps: v.framesPerSecond, mbps, loss, rtt, limit: v.qualityLimitationReason,
         encodeMs: v.framesEncoded ? 1000 * v.totalEncodeTime / v.framesEncoded : 0 };
-      lines.push(el('span', { textContent: `${peers.get(id)?.name || 'Ami'} : ${v.frameHeight || '?'}p, ${Math.round(v.framesPerSecond || 0)} IPS, ${num(mbps)} Mb/s` + (loss >= 1 ? `, ${num(loss)} % de pertes` : '') }));
-      lines.push(el('span', { className: hw ? 'good' : 'bad', textContent: hw ? `Encodé par la carte graphique (${codec})` : `Encodé par le processeur (${codec}) : tes jeux peuvent ralentir` }));
+      s.line = `${v.frameHeight || '?'}p · ${Math.round(v.framesPerSecond || 0)} IPS · ${num(mbps)} Mb/s` + (loss >= 1 ? ` · ${num(loss)} % de pertes` : '');
+      s.hw = hw; s.how = !v.framesPerSecond ? 'Image en pause' : hw ? `Encodé par la carte graphique (${codec})` : `Encodé par le processeur (${codec}) : tes jeux peuvent ralentir`;
     }
-    if (srcFps !== null) unstick(srcFps);
-    if (local && lines.length) miniText.up = `Envoi : ${slowest} IPS · ${num(total)} Mb/s · ${lines.length / 2} spect.${soft ? ' · encodage lent' : ''}`;
-    if (local && lines.length) $('myStats').replaceChildren(el('span', { textContent: `En direct, ${num(total)} Mb/s envoyés` }), ...lines);
+    if (srcFps !== null) { unstick(srcFps); watchStill(srcFps); }
+    if (sending) up.fps = slowest;
   }
-  let down = 0, seen = 0, low = Infinity;
+  const down = { fps: Infinity, mbps: 0, label: 'Réception', soft: false }; let seen = 0;
   for (const [id, s] of watching) {
     if (s.pc?.connectionState !== 'connected') { s.tile.hud.textContent = s.tile.name; continue; }
     const st = await s.pc.getStats(); let v, rtt = 0;
     st.forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'video') v = r; if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') rtt = r.currentRoundTripTime * 1000; });
     if (!v) continue;
     used.down += Math.max(0, v.bytesReceived - (s.prev.bytesReceived || 0));
-    const mbps = rate(s.prev, v, 'bytesReceived'); down += mbps; seen++; low = Math.min(low, Math.round(v.framesPerSecond || 0)); s.prev = { ts: v.timestamp, bytesReceived: v.bytesReceived };
+    const mbps = rate(s.prev, v, 'bytesReceived'); down.mbps += mbps; seen++; down.fps = Math.min(down.fps, Math.round(v.framesPerSecond || 0)); s.prev = { ts: v.timestamp, bytesReceived: v.bytesReceived };
     const codec = st.get(v.codecId)?.mimeType.split('/')[1] || '?';
     window.lastStats['in:' + id] = { codec, hw: v.powerEfficientDecoder, impl: v.decoderImplementation, w: v.frameWidth, h: v.frameHeight, fps: v.framesPerSecond, mbps, rtt,
       dropped: v.framesDropped, freezes: v.freezeCount, lost: v.packetsLost, jitterMs: v.jitterBufferEmittedCount ? 1000 * v.jitterBufferDelay / v.jitterBufferEmittedCount : 0 };
     s.tile.hud.textContent = `${s.tile.name} · ${Math.round(v.framesPerSecond || 0)} IPS · ${num(mbps)} Mb/s`;
     s.tile.info.textContent = `${v.frameHeight || '?'}p, ${codec}, ping ${Math.round(rtt)} ms`;
   }
-  if (seen) miniText.down = `Réception : ${low} IPS · ${num(down)} Mb/s · ${seen} stream${seen > 1 ? 's' : ''}`;
+  meter = !local && seen ? down : up; // en stream, on suit l'envoi ; sinon, ce qu'on regarde
+  if (local) renderMine();
   renderUsage();
 }, 2000);
 
@@ -710,35 +1071,39 @@ const clean = c => c.toUpperCase().replace(/[^A-Z0-9]/g, '');
 const pretty = c => clean(c).match(/.{1,5}/g)?.join('-') || '';
 const store = { get: k => { try { return localStorage.getItem('sf.' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('sf.' + k, v); } catch {} } };
 
+$('dock').replaceWith(makeDock(false).el);
 $('gen').onclick = () => { $('code').value = pretty([...crypto.getRandomValues(new Uint8Array(20))].map(b => ALPHA[b & 31]).join('')); };
 $('joinForm').onsubmit = async e => {
   e.preventDefault();
   const code = clean($('code').value);
   if (code.length !== 20) return toast('Le code du groupe doit faire 20 caractères. Clique sur « Créer » pour en générer un.');
-  room.name = $('name').value.trim() || 'Ami';
+  room.name = $('name').value.trim() || 'Ami'; $('rename').value = room.name;
   store.set('name', room.name); store.set('code', code);
-  $('join').hidden = true; $('app').hidden = false; renderPeers(); renderMine();
+  $('join').hidden = true; $('app').hidden = false; showPage('mine'); renderPeers(); renderMine(); renderUsage();
   try { history.replaceState(null, '', location.pathname + location.search); } catch {} // le code ne reste pas dans la barre d'adresse
   await room.open(code);
 };
-$('go').onclick = () => local ? stopStream() : startStream();
+$('rename').onchange = () => { room.name = $('rename').value.trim() || room.name; $('rename').value = room.name; store.set('name', room.name); hello(null, false); };
+$('launch').onclick = $('askGo').onclick = swapStream; // lance le stream s'il est arrêté
+$('mode').onchange = () => { store.set('mode', $('mode').value); renderMine(); };
+$('sound').onchange = () => store.set('sound', $('sound').checked ? '1' : '0');
 $('quality').onchange = () => { store.set('quality', $('quality').value); retune(); };
 $('budget').onchange = () => { store.set('budget', $('budget').value); retune(); };
 $('all').onclick = () => { for (const [id, p] of peers) if (p.live) watch(id); };
 $('auto').onchange = () => { store.set('auto', $('auto').checked ? '1' : ''); if ($('auto').checked) $('all').onclick(); };
 $('grid').onclick = () => { focused = null; layout(); };
-$('wall').onclick = () => $('stage').requestFullscreen().catch(() => toast('Le navigateur a refusé le plein écran. Essaie la touche F11.'));
+$('help').onclick = () => $('helpBox').showModal();
 const showHud = on => { $('hudOn').checked = on; $('stage').classList.toggle('nohud', !on); store.set('hud', on ? '1' : '0'); };
 $('hudOn').onchange = () => showHud($('hudOn').checked);
 addEventListener('keydown', e => { if (e.key.toLowerCase() === 'i' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.target.matches('input[type=text],select')) showHud(!$('hudOn').checked); });
-$('mini').hidden = !('documentPictureInPicture' in window);
-$('mini').onclick = toggleMini;
+$('miniRow').hidden = !('documentPictureInPicture' in window);
+$('mini').onchange = toggleMini;
 
 // Version en ligne : un seul lien, toujours à jour. Le code du groupe est après le # du lien,
 // partie que le navigateur n'envoie jamais au site.
 const online = location.protocol === 'https:';
 if (online) {
-  $('copy').textContent = 'Copier le lien d\'invitation';
+  $('copyText').textContent = 'Copier le lien d\'invitation';
   const check = async () => {
     try {
       const v = (await (await fetch(location.pathname, { cache: 'no-store' })).text()).match(/const VERSION = '([^']+)'/)?.[1];
@@ -760,6 +1125,7 @@ addEventListener('beforeunload', e => { if (local) e.preventDefault(); });
 $('name').value = store.get('name') || '';
 $('code').value = pretty(location.hash) || pretty(store.get('code') || '');
 $('quality').value = store.get('quality') || 'std'; $('budget').value = store.get('budget') || '0';
+$('mode').value = store.get('mode') || 'screen'; $('sound').checked = store.get('sound') !== '0';
 $('auto').checked = store.get('auto') === '1'; showHud(store.get('hud') !== '0');
 {
   const chromium = !!navigator.userAgentData?.brands?.some(b => b.brand === 'Chromium');
