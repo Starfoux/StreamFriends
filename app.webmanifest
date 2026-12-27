@@ -1,0 +1,16 @@
+{
+  "id": "/StreamFriends/",
+  "name": "StreamFriends",
+  "short_name": "StreamFriends",
+  "description": "Ton écran, en direct chez tes amis.",
+  "lang": "fr",
+  "start_url": "/StreamFriends/",
+  "scope": "/StreamFriends/",
+  "display": "standalone",
+  "background_color": "#060815",
+  "theme_color": "#060815",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

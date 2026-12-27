@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <!-- Seul le script de ce fichier peut s'exécuter, et il ne peut contacter que ces deux serveurs. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fFZ6HNZFHflFRttGTjZIVCXO3MI1J/SWwehoJKA0fA8='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; manifest-src 'self'; script-src 'sha256-R2yvi/GGYjcReiaVqShg/UpUT1LoRQcGuhuRTl8i4HQ='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060815">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 -2 52 52'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232f9bff'/%3E%3Cstop offset='.55' stop-color='%235b5cf6'/%3E%3Cstop offset='1' stop-color='%23a23bf5'/%3E%3C/linearGradient%3E%3Cpath d='M6.200 1.300C3-.5 0 1 0 5v38c0 4 3 5.500 6.200 3.700l34.500-19.100c3.600-2 3.600-5.200 0-7.200Z' fill='url(%23g)'/%3E%3Cpath d='M14 16.500v15l14-7.500Z' fill='%230a0d1d' stroke='%230a0d1d' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="app.webmanifest">
 <title>StreamFriends</title>
 <style>
 /* Pas d'animation continue ni de flou : l'interface ne doit rien coûter pendant un jeu. */
@@ -321,6 +324,7 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
           <div class="set"><h3>Mon pseudo</h3><input type="text" id="rename" maxlength="24" autocomplete="off" aria-label="Mon pseudo"><p>Tes amis voient le changement tout de suite.</p></div>
           <div class="set"><h3>Regarder</h3><label class="check"><input type="checkbox" class="switch" id="light">Recevoir en 30 images/s</label><p>Allège ton PC et ta connexion, sans rien changer pour les autres spectateurs.</p><label class="check" id="screensRow"><input type="checkbox" class="switch" id="screens">Rouvrir chaque fenêtre sur son écran</label></div>
           <div class="set nums"><h3>Consommation</h3><p id="usage"></p><p id="cpu"></p></div>
+          <div class="set" id="deskSet" hidden><h3>Icône sur le bureau</h3><p>StreamFriends s'ouvre alors dans sa propre fenêtre, comme un logiciel, et reste toujours à jour.</p><button id="desk" class="main">Mettre sur le bureau</button></div>
           <div class="set"><h3>Raccourcis</h3><p>Touche I : afficher ou masquer les indicateurs.</p><p>Clic sur un stream : l'agrandir. Double-clic : plein écran.</p><p>Survol d'un stream, puis la flèche : l'ouvrir dans sa propre fenêtre, à poser sur l'écran de ton choix.</p></div>
           <div class="set"><h3>Confidentialité</h3><p>L'image et le son vont directement d'un PC à l'autre, chiffrés. Toute personne qui a le code peut entrer : envoie-le seulement en privé.</p></div>
         </div>
@@ -354,7 +358,7 @@ const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toStr
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 /* ---------- Réglages ---------- */
-const VERSION = '6';
+const VERSION = '7';
 // Serveurs publics servant uniquement à mettre les PC en relation. Les messages y sont chiffrés
 // avec le code du groupe ; la vidéo n'y passe jamais.
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
@@ -884,9 +888,15 @@ function makeTile(id) {
   const info = el('span', { className: 'info' });
   const vol = el('input', { type: 'range', min: 0, max: 100, value: 100, title: 'Volume' }); vol.setAttribute('aria-label', `Volume de ${name}`);
   const t = { video, name }; // t.solo : la vidéo de la fenêtre séparée, quand il y en a une
-  vol.oninput = () => { video.volume = vol.value / 100; };
+  // Volume retenu sur ce PC pour chaque ami. Un nouvel ami démarre au dernier volume choisi.
+  const volKey = 'vol.' + name.trim().toLowerCase(), saved = store.get(volKey) ?? store.get('vol'), level = saved === null ? NaN : parseInt(saved, 10);
+  if (level >= 0 && level <= 100) vol.value = level;
+  video.volume = vol.value / 100; video.muted = !!store.get(volKey)?.endsWith('m');
+  const keepVol = () => store.set(volKey, vol.value + (video.muted ? 'm' : ''));
+  vol.oninput = () => { video.volume = vol.value / 100; store.set('vol', vol.value); keepVol(); };
   const box = el('div', { className: 'tile' }), hud = el('div', { className: 'hud' });
-  const mute = iconButton('sound', 'Couper le son', () => { video.muted = !video.muted; setIcon(mute, video.muted ? 'mute' : 'sound', video.muted ? 'Remettre le son' : 'Couper le son'); }, '');
+  const showMute = () => setIcon(mute, video.muted ? 'mute' : 'sound', video.muted ? 'Remettre le son' : 'Couper le son');
+  const mute = iconButton('sound', 'Couper le son', () => { video.muted = !video.muted; showMute(); keepVol(); }, ''); showMute();
   video.onclick = () => { if (watching.size > 1 && !watching.get(id)?.win) { focused = focused === id ? null : id; layout(); } };
   const full = () => { const b = t.solo?.parentNode || box, d = b.ownerDocument; d.fullscreenElement ? d.exitFullscreen() : b.requestFullscreen(); };
   const out = iconButton('out', 'Ouvrir dans sa propre fenêtre', () => watching.get(id)?.win ? watching.get(id).win.close() : detach(id), '');
@@ -1218,6 +1228,11 @@ if (online) {
       if (first && !local && !watching.size && new URLSearchParams(location.search).get('v') !== v) install();
     } catch {}
   };
+  // Chrome annonce lui-même quand la page peut devenir une icône sur le bureau.
+  let offer = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; $('deskSet').hidden = false; });
+  addEventListener('appinstalled', () => { $('deskSet').hidden = true; });
+  $('desk').onclick = async () => { const o = offer; if (!o) return; offer = null; $('deskSet').hidden = true; await o.prompt(); };
   check(true); setInterval(check, 600000, false);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(false); });
   $('update').onclick = install;
