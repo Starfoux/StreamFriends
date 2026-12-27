@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Seul le script de ce fichier peut s'exécuter, et il ne peut contacter que ces deux serveurs. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ck8FAHQ9to40I+lk0yFJKhmanZs3T8cpx5VbG9of2+k='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xAvVK/J8LTYqnW/bwPnkNddlTYEtO1QRw4bBOeXFWC4='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -128,8 +128,9 @@ header h2{font-size:23px;line-height:1.25}
 .tile .msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px;background:#060815cc;white-space:pre-line}
 .hud{position:absolute;top:10px;right:10px;max-width:calc(100% - 20px);padding:3px 10px;border:1px solid #4a52a8;border-radius:9px;background:#0b0e22d9;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nohud .hud{display:none}
-.bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:9px;padding:30px 12px 11px 16px;background:linear-gradient(transparent,#060815f2);opacity:0;transition:opacity .15s}
-.tile:hover .bar,.tile:focus-within .bar{opacity:1}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:9px;padding:30px 12px 11px 16px;background:linear-gradient(transparent,#060815f2);opacity:0;pointer-events:none;transition:opacity .25s}
+.tile.awake .bar{opacity:1;pointer-events:auto}
+.tile:not(.awake),.tile:not(.awake) video{cursor:none}
 .bar .who{font-weight:600}.bar .info{flex:1;min-width:0;font-size:12.5px;color:#cdd2ea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar button{padding:7px;border-radius:9px}.bar input{width:84px;accent-color:#7c5cff}
 
@@ -152,6 +153,10 @@ header h2{font-size:23px;line-height:1.25}
 dialog{width:min(92vw,560px);padding:28px 30px;border:1px solid #5b5fd8;border-radius:22px;background:#0d1124;color:var(--text)}
 dialog::backdrop{background:#03040ccc}
 dialog h2{font-size:21px;margin-bottom:14px}dialog dl{margin:0 0 22px;display:grid;gap:12px}dialog dt{font-weight:600}dialog dd{margin:2px 0 0;color:var(--dim)}
+
+/* stream dans sa propre fenêtre */
+body.solo{min-height:0;height:100vh;overflow:hidden;background:#000}
+.solo .tile{inset:0!important;width:100%!important;height:100%!important;border:0;border-radius:0}
 
 /* superposition */
 body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(90deg,#10162c,#17122f);font-size:13px}
@@ -237,6 +242,9 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
       </select></label>
       <label class="check small" id="soundRow"><input type="checkbox" id="sound">Avec le son du PC</label>
       <label class="field"><span data-i="spark">Qualité</span><select id="quality">
+        <option value="mini30">720p, 30 images/s (3 Mb/s)</option>
+        <option value="eco30">1080p, 30 images/s (5 Mb/s)</option>
+        <option value="std30">1440p, 30 images/s (10 Mb/s)</option>
         <option value="eco">1080p, 60 images/s (8 Mb/s)</option>
         <option value="std">1440p, 60 images/s (16 Mb/s)</option>
         <option value="max">4K, 60 images/s (35 Mb/s)</option>
@@ -270,6 +278,7 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
       <span class="gap"></span>
       <div id="tools">
         <button id="all" class="main" hidden></button>
+        <button id="back" data-i="back" hidden>Tout ramener ici</button>
         <button id="grid" data-i="grid" hidden>Revenir à la grille</button>
       </div>
       <label class="check"><input type="checkbox" class="switch" id="auto">Ouvrir les streams automatiquement</label>
@@ -299,7 +308,7 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
       <section class="page" id="p-streams" hidden>
         <div class="center" id="empty">
           <svg class="screen" aria-hidden="true"><use href="#s-screen"/></svg>
-          <h2>Aucun stream ouvert</h2>
+          <h2 id="emptyTitle">Aucun stream ouvert</h2>
           <p id="emptyText"></p>
         </div>
         <div id="stage"></div>
@@ -310,8 +319,9 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
       <section class="page" id="p-settings" hidden>
         <div class="cards">
           <div class="set"><h3>Mon pseudo</h3><input type="text" id="rename" maxlength="24" autocomplete="off" aria-label="Mon pseudo"><p>Tes amis voient le changement tout de suite.</p></div>
+          <div class="set"><h3>Regarder</h3><label class="check"><input type="checkbox" class="switch" id="light">Recevoir en 30 images/s</label><p>Allège ton PC et ta connexion, sans rien changer pour les autres spectateurs.</p><label class="check" id="screensRow"><input type="checkbox" class="switch" id="screens">Rouvrir chaque fenêtre sur son écran</label></div>
           <div class="set nums"><h3>Consommation</h3><p id="usage"></p><p id="cpu"></p></div>
-          <div class="set"><h3>Raccourcis</h3><p>Touche I : afficher ou masquer les indicateurs.</p><p>Clic sur un stream : l'agrandir. Double-clic : plein écran.</p></div>
+          <div class="set"><h3>Raccourcis</h3><p>Touche I : afficher ou masquer les indicateurs.</p><p>Clic sur un stream : l'agrandir. Double-clic : plein écran.</p><p>Survol d'un stream, puis la flèche : l'ouvrir dans sa propre fenêtre, à poser sur l'écran de ton choix.</p></div>
           <div class="set"><h3>Confidentialité</h3><p>L'image et le son vont directement d'un PC à l'autre, chiffrés. Toute personne qui a le code peut entrer : envoie-le seulement en privé.</p></div>
         </div>
       </section>
@@ -325,9 +335,10 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
   <h2 id="helpTitle">Bien régler son stream</h2>
   <dl>
     <div><dt>Tout mon écran</dt><dd>Suit tout ce que tu fais, par exemple le client LoL puis la partie. Tes amis voient aussi tes notifications.</dd></div>
-    <div><dt>Une seule fenêtre</dt><dd>Tes amis ne voient et n'entendent que le jeu. S'il ouvre une autre fenêtre, change-la sans couper le stream.</dd></div>
+    <div><dt>Une seule fenêtre</dt><dd>Tes amis ne voient et n'entendent que le jeu. S'il ouvre une autre fenêtre, change-la sans couper le stream. C'est aussi le mode le plus fluide.</dd></div>
     <div><dt>En vocal avec tes amis</dt><dd>En mode « Tout mon écran », décoche le son du PC : sinon ils s'entendront en écho.</dd></div>
     <div><dt>Image noire ou barre invisible</dt><dd>Mets ton jeu en « fenêtré sans bordure » plutôt qu'en plein écran.</dd></div>
+    <div><dt>Stream saccadé avec un gros jeu</dt><dd>Limite les images/s dans les réglages du jeu pour laisser de la marge à la carte graphique, ou passe la qualité en 30 images/s.</dd></div>
     <div><dt>Ton ping monte</dt><dd>Règle « Envoi maximum » sur la moitié de ton débit montant.</dd></div>
   </dl>
   <form method="dialog"><button class="main">Compris</button></form>
@@ -343,17 +354,20 @@ const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toStr
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 /* ---------- Réglages ---------- */
-const VERSION = '4';
+const VERSION = '5';
 // Serveurs publics servant uniquement à mettre les PC en relation. Les messages y sont chiffrés
 // avec le code du groupe ; la vidéo n'y passe jamais.
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const PRESETS = {
-  eco: { w: 1920, h: 1080, mbps: 8 },
-  std: { w: 2560, h: 1440, mbps: 16 },
-  max: { w: 3840, h: 2160, mbps: 35 }
+  mini30: { w: 1280, h: 720, mbps: 3, fps: 30 },
+  eco30: { w: 1920, h: 1080, mbps: 5, fps: 30 },
+  std30: { w: 2560, h: 1440, mbps: 10, fps: 30 },
+  eco: { w: 1920, h: 1080, mbps: 8, fps: 60 },
+  std: { w: 2560, h: 1440, mbps: 16, fps: 60 },
+  max: { w: 3840, h: 2160, mbps: 35, fps: 60 }
 };
-const FPS = 60, HEARTBEAT = 20000, PEER_TIMEOUT = 150000, MAX_VIEWERS = 8;
+const HEARTBEAT = 20000, PEER_TIMEOUT = 150000, MAX_VIEWERS = 8;
 const AUDIO_KBPS = 192;
 // Hauteur d'image envoyée selon le débit disponible (Mb/s). Le navigateur sait le faire seul,
 // mais il tombe en 720p alors que le débit suffit largement au 1440p.
@@ -481,7 +495,7 @@ function onMessage(m) {
   } else if (m.t === 'pause') {
     const s = watching.get(m.from); if (s?.sid === m.sid && s.pc?.connectionState === 'connected') s.tile.say(m.on === true ? `${s.tile.name} change de fenêtre…` : '');
   } else if (m.t === 'view') {
-    const s = viewers.get(m.from); if (s?.sid === m.sid) setView(s, m.h);
+    const s = viewers.get(m.from); if (s?.sid === m.sid) setView(s, m.h, m.fps);
   } else if (m.t === 'full') { unwatch(m.from); toast('Ce stream a déjà le nombre maximum de spectateurs.'); }
 }
 function dropPeer(id) { closeViewer(id); unwatch(id); peers.delete(id); renderPeers(); }
@@ -521,12 +535,12 @@ const fastStart = (sdp, kbps) => {
 const CODECS = { AV1: 'video/AV1', H265: 'video/H265', H264: 'video/H264;codecs=avc1.640034' };
 const probe = {};
 async function efficient(kind) { // 'encode' ou 'decode'
-  const q = PRESETS[$('quality').value], cacheKey = kind + q.h;
+  const q = PRESETS[$('quality').value], cacheKey = kind + q.h + '-' + q.fps;
   return probe[cacheKey] ??= (async () => {
     const good = [];
     for (const [name, mime] of Object.entries(CODECS)) {
       const contentType = name === 'H264' ? 'video/H264;level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=640034' : mime;
-      const video = { contentType, width: q.w, height: q.h, bitrate: q.mbps * 1e6, framerate: FPS };
+      const video = { contentType, width: q.w, height: q.h, bitrate: q.mbps * 1e6, framerate: q.fps };
       try {
         const r = await (kind === 'encode' ? navigator.mediaCapabilities.encodingInfo({ type: 'webrtc', video })
                                            : navigator.mediaCapabilities.decodingInfo({ type: 'webrtc', video }));
@@ -552,13 +566,13 @@ async function serve(id, m) {
   if (!local) return hello(id, false);
   if (!viewers.has(id) && viewers.size >= MAX_VIEWERS) return room.send({ t: 'full', to: id });
   closeViewer(id);
-  const s = { sid: m.sid, pc: new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }), prev: {}, low: 0, high: 0, view: Object.hasOwn(USEFUL, m.view) ? +m.view : 2160 };
+  const s = { sid: m.sid, pc: new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }), prev: {}, low: 0, high: 0, view: Object.hasOwn(USEFUL, m.view) ? +m.view : 2160, fps: m.fps === 30 ? 30 : 60 };
   s.height = Math.min(1080, bestHeight(perViewer(s) / 1e6, s.view));
   viewers.set(id, s); pace();
   const mine = await efficient('encode'), theirs = Array.isArray(m.dec) ? m.dec : [];
   if (viewers.get(id) !== s || !local) return;
   const [track] = local.getVideoTracks(), [audio] = local.getAudioTracks();
-  const tx = s.pc.addTransceiver(track, { direction: 'sendonly', streams: [local], sendEncodings: [{ maxBitrate: perViewer(s), maxFramerate: FPS, scaleResolutionDownBy: s.scale = scaleFor(s.height) }] });
+  const tx = s.pc.addTransceiver(track, { direction: 'sendonly', streams: [local], sendEncodings: [{ maxBitrate: perViewer(s), maxFramerate: fpsFor(s), scaleResolutionDownBy: s.scale = scaleFor(s.height) }] });
   s.sender = tx.sender;
   try { tx.setCodecPreferences(orderCodecs(mine.filter(c => theirs.includes(c)))); } catch (e) { console.warn('codecs', e); }
   s.audio = s.pc.addTransceiver(audio || 'audio', { direction: 'sendonly', streams: [local] }).sender;
@@ -582,13 +596,17 @@ async function onAnswer(m) {
 }
 function closeViewer(id) { const s = viewers.get(id); if (!s) return; viewers.delete(id); s.pc.close(); pace(); retune(); renderMine(); }
 
+// 30 images/s si le streamer ou ce spectateur l'a demandé.
+const fpsFor = s => Math.min(PRESETS[$('quality').value].fps, s.fps);
 function perViewer(s) {
-  const want = Math.min(PRESETS[$('quality').value].mbps, USEFUL[s.view]), cap = +$('budget').value;
+  const want = Math.min(PRESETS[$('quality').value].mbps, USEFUL[s.view] * (fpsFor(s) === 30 ? 0.65 : 1)), cap = +$('budget').value;
   return Math.round((cap ? Math.min(want, cap / Math.max(1, viewers.size)) : want) * 1e6);
 }
 const bestHeight = (mbps, view) => RUNGS.find(([h, need]) => h <= Math.min(view, PRESETS[$('quality').value].h) && mbps >= need)[0];
-function setView(s, h) { // en multiplex, inutile d'envoyer du 1440p pour une vignette
-  if (!Object.hasOwn(USEFUL, h) || +h === s.view) return;
+function setView(s, h, fps) { // en multiplex, inutile d'envoyer du 1440p pour une vignette
+  fps = fps === 30 ? 30 : 60;
+  if (!Object.hasOwn(USEFUL, h) || (+h === s.view && fps === s.fps)) return;
+  s.fps = fps; pace();
   s.view = h = +h; s.height = bestHeight(Math.min(s.mbps || 4, perViewer(s) / 1e6), h); s.low = s.high = 0; tune(s);
 }
 let source = [0, 0]; // taille réelle de l'image capturée
@@ -610,7 +628,7 @@ async function tune(s) {
   if (!s.sender) return;
   const p = s.sender.getParameters(); if (!p.encodings?.length) return;
   s.scale = scaleFor(s.height);
-  Object.assign(p.encodings[0], { maxBitrate: perViewer(s), maxFramerate: FPS, scaleResolutionDownBy: s.scale });
+  Object.assign(p.encodings[0], { maxBitrate: perViewer(s), maxFramerate: fpsFor(s), scaleResolutionDownBy: s.scale });
   p.degradationPreference = 'maintain-framerate-and-resolution';
   await s.sender.setParameters(p).catch(async () => {
     p.degradationPreference = 'maintain-framerate'; // navigateurs plus anciens
@@ -618,6 +636,7 @@ async function tune(s) {
   });
 }
 async function retune() {
+  pace();
   for (const s of viewers.values()) { s.height = Math.min(s.height, bestHeight(perViewer(s) / 1e6, s.view)); s.low = s.high = 0; await tune(s); }
 }
 // Appelé toutes les 2 s : baisse après 6 s de débit insuffisant, remonte après 6 s de marge.
@@ -632,12 +651,13 @@ function adapt(s, mbps) {
   s.low = s.high = 0; tune(s);
 }
 // On capture en taille native : réduire ici se ferait sur le processeur et ferait perdre des images.
-// 90 et non 60, car la capture plafonnée à 60 n'en livre en pratique que 40 à 55.
-const CAPTURE = { frameRate: { ideal: 90, max: 90 } }, IDLE = { frameRate: { ideal: 2, max: 2 } };
+// À peine au-dessus de la cadence envoyée : capturer à 90 obligeait à jeter des images de façon irrégulière,
+// ce qui se voyait (écart mesuré de 6 ms entre images, contre 2 ms ainsi).
+const RATE = { 60: { frameRate: { ideal: 63, max: 63 } }, 30: { frameRate: { ideal: 31, max: 31 } } }, IDLE = { frameRate: { ideal: 2, max: 2 } };
 // Personne ne regarde : la capture tourne au ralenti pour laisser la machine au jeu.
 let flowing = false, paced = null; // flowing : des images arrivent bien depuis la dernière reprise
 function pace() {
-  const track = local?.getVideoTracks()[0], want = viewers.size ? CAPTURE : IDLE;
+  const track = local?.getVideoTracks()[0], want = viewers.size ? RATE[Math.max(...[...viewers.values()].map(fpsFor))] : IDLE;
   if (!track || (paced?.track === track && paced.want === want)) return;
   paced = { track, want }; flowing = false; slowTicks = 0;
   track.applyConstraints(want).catch(e => console.warn('capture', e));
@@ -670,18 +690,22 @@ async function pick() {
   const screen = $('mode').value === 'screen';
   if (picking) return null;
   picking = true;
+  // Page réduite ou cachée par le jeu : demandé par la page, le choix ne s'afficherait pas. On le demande
+  // alors par la barre. En contrepartie, la capture appartient à la barre et s'arrête si on la ferme.
+  const viaBar = !!mini && document.hidden;
   try {
-    const stream = await navigator.mediaDevices.getDisplayMedia({
-      video: { ...CAPTURE, displaySurface: screen ? 'monitor' : 'window' },
+    const stream = await (viaBar ? mini : window).navigator.mediaDevices.getDisplayMedia({
+      video: { ...RATE[PRESETS[$('quality').value].fps], displaySurface: screen ? 'monitor' : 'window' },
       audio: screen && !$('sound').checked ? false
         : { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, restrictOwnAudio: true },
       monitorTypeSurfaces: 'include', systemAudio: 'include', windowAudio: 'window', selfBrowserSurface: 'exclude', surfaceSwitching: 'include'
     });
+    stream.viaBar = viaBar;
     await measure(stream);
     const v = stream.getVideoTracks()[0];
     if (v.readyState === 'ended') return null;
     v.contentHint = 'motion';
-    v.onended = windowLost;
+    v.onended = () => windowLost();
     moved = false; stillTicks = 0;
     stream.getAudioTracks().forEach(a => a.contentHint = 'music');
     return stream;
@@ -693,7 +717,7 @@ async function pick() {
 async function startStream() {
   const stream = await pick(); if (!stream) return;
   local = stream;
-  if (!stream.getAudioTracks().length && ($('mode').value === 'window' || $('sound').checked)) toast('Stream lancé sans le son. Pour l\'ajouter, clique sur « Changer de fenêtre » et active le partage audio.');
+  if (!stream.getAudioTracks().length && ($('mode').value === 'window' || $('sound').checked)) toast('Stream lancé sans le son. Pour l\'ajouter, clique sur le haut-parleur et active l\'audio dans la fenêtre de choix.');
   pace(); hello(null, false); renderMine();
 }
 // Remplace l'image et le son sans couper les spectateurs.
@@ -711,10 +735,10 @@ async function swapStream() {
   found(); pace(); retune(); renderMine();
 }
 const tellPause = on => { for (const [id, s] of viewers) room.send({ t: 'pause', to: id, sid: s.sid, on }); };
-function windowLost() {
+function windowLost(why = 'La fenêtre streamée s\'est fermée.') {
   if (!local || lost) return;
   lost = true; tellPause(true);
-  suggest('La fenêtre streamée s\'est fermée. Choisis la suivante, sinon le stream s\'arrête dans 3 minutes.');
+  suggest(why + ' Choisis la suivante, sinon le stream s\'arrête dans 3 minutes.');
   lostTimer = setTimeout(stopStream, 180000);
 }
 function found() { clearTimeout(lostTimer); if (lost) { lost = false; tellPause(false); } suggest(''); }
@@ -741,7 +765,7 @@ async function connect(id, s) {
     : 'La connexion directe ne passe pas. Je continue d\'essayer.\nSi ça dure, l\'une des deux box ou un VPN la bloque sans doute.');
   s.timer = setTimeout(() => retry(id, s, sid), 14000);
   const dec = await efficient('decode');
-  s.sentView = s.view; room.send({ t: 'watch', to: id, sid, dec, view: s.view });
+  s.sentView = s.view; room.send({ t: 'watch', to: id, sid, dec, view: s.view, fps: wantFps() });
 }
 function retry(id, s, sid) {
   if (watching.get(id) !== s || s.sid !== sid) return;
@@ -755,8 +779,7 @@ async function onOffer(m) {
   pc.ontrack = e => {
     // Petite réserve d'images : assez pour rattraper les paquets perdus, sans délai gênant.
     try { e.receiver.jitterBufferTarget = 100; } catch {}
-    if (s.tile.video.srcObject !== e.streams[0]) s.tile.video.srcObject = e.streams[0];
-    s.tile.video.play().catch(() => {});
+    s.tile.feed(e.streams[0]);
   };
   pc.onconnectionstatechange = () => {
     if (s.pc !== pc) return;
@@ -775,7 +798,7 @@ async function onOffer(m) {
 }
 function unwatch(id) {
   const s = watching.get(id); if (!s) return;
-  watching.delete(id); clearTimeout(s.timer); s.pc?.close(); s.tile.el.remove();
+  watching.delete(id); clearTimeout(s.timer); s.pc?.close(); s.tile.el.remove(); s.win?.close();
   if (s.sid) room.send({ t: 'unwatch', to: id, sid: s.sid });
   layout(); renderPeers();
 }
@@ -798,6 +821,8 @@ const ICONS = {
   mute: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM16 9.500l5 5M21 9.500l-5 5"/>',
   pip: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect class="f" x="11.500" y="12" width="7" height="5.500" rx="1"/>',
   full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  out: '<path d="M11 5H5a1.500 1.500 0 0 0-1.500 1.500v12A1.500 1.500 0 0 0 5 20h12a1.500 1.500 0 0 0 1.500-1.500V13M14.500 3.500h6v6M20 4l-8.500 8.500"/>',
+  back: '<path d="M11 5H5a1.500 1.500 0 0 0-1.500 1.500v12A1.500 1.500 0 0 0 5 20h12a1.500 1.500 0 0 0 1.500-1.500V13M12 6v6h6M12.500 11.500L20.500 3.500"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   play: '<path class="f" d="M7 4.500v15L20 12Z"/>',
   stop: '<rect class="f" x="5" y="5" width="14" height="14" rx="2"/>',
@@ -843,29 +868,58 @@ function renderHead() {
 }
 
 /* Streams regardés */
+// La barre d'un stream n'apparaît que si on bouge la souris (ou au clavier), puis s'efface avec le curseur.
+function autoHide(box) {
+  const w = box.ownerDocument.defaultView; let timer, last = '';
+  const sleepNow = () => { w.clearTimeout(timer); box.classList.remove('awake'); };
+  const wake = () => { box.classList.add('awake'); w.clearTimeout(timer); timer = w.setTimeout(sleepNow, 2500); };
+  // Chrome peut signaler un mouvement alors que la souris est immobile : on compare sa position.
+  box.addEventListener('pointermove', e => { const at = e.screenX + ',' + e.screenY; if (at !== last) { last = at; wake(); } });
+  for (const type of ['pointerdown', 'keydown', 'focusin', 'input']) box.addEventListener(type, wake);
+  box.addEventListener('pointerleave', () => { last = ''; sleepNow(); });
+}
 function makeTile(id) {
   const name = peers.get(id)?.name || 'Ami';
   const video = el('video', { autoplay: true, playsInline: true }), msg = el('div', { className: 'msg' });
   const info = el('span', { className: 'info' });
   const vol = el('input', { type: 'range', min: 0, max: 100, value: 100, title: 'Volume' }); vol.setAttribute('aria-label', `Volume de ${name}`);
+  const t = { video, name }; // t.solo : la vidéo de la fenêtre séparée, quand il y en a une
   vol.oninput = () => { video.volume = vol.value / 100; };
   const box = el('div', { className: 'tile' }), hud = el('div', { className: 'hud' });
   const mute = iconButton('sound', 'Couper le son', () => { video.muted = !video.muted; setIcon(mute, video.muted ? 'mute' : 'sound', video.muted ? 'Remettre le son' : 'Couper le son'); }, '');
-  video.onclick = () => { if (watching.size > 1) { focused = focused === id ? null : id; layout(); } };
-  const full = () => document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen();
+  video.onclick = () => { if (watching.size > 1 && !watching.get(id)?.win) { focused = focused === id ? null : id; layout(); } };
+  const full = () => { const b = t.solo?.parentNode || box, d = b.ownerDocument; d.fullscreenElement ? d.exitFullscreen() : b.requestFullscreen(); };
+  const out = iconButton('out', 'Ouvrir dans sa propre fenêtre', () => watching.get(id)?.win ? watching.get(id).win.close() : detach(id), '');
   video.ondblclick = full;
-  box.append(video, hud, msg, el('div', { className: 'bar' }, el('span', { className: 'who', textContent: name }), info, mute, vol,
-    iconButton('full', 'Plein écran', full, ''), iconButton('close', 'Fermer ce stream', () => unwatch(id), '')));
+  const bar = el('div', { className: 'bar' }, el('span', { className: 'who', textContent: name }), info, mute, vol,
+    out, iconButton('full', 'Plein écran', full, ''), iconButton('close', 'Fermer ce stream', () => unwatch(id), ''));
+  box.append(video, hud, msg, bar); autoHide(box);
   $('stage').append(box);
-  return { el: box, video, info, hud, name, say: t => { msg.textContent = t; msg.hidden = !t; } };
+  return Object.assign(t, { el: box, info, hud, out, say: x => { msg.textContent = x; msg.hidden = !x; },
+    feed(stream) { for (const v of [video, t.solo]) if (v) { if (v.srcObject !== stream) v.srcObject = stream; v.play().catch(() => {}); } },
+    // Une vidéo déplacée d'une fenêtre à l'autre se fige dans Chrome. L'originale reste donc dans la page,
+    // cachée, et c'est elle qui joue le son : Chrome bloque une vidéo sonore dans une fenêtre où l'on n'a pas
+    // cliqué. La fenêtre affiche une seconde vue, muette, avec les commandes.
+    split(doc) {
+      t.solo = doc.createElement('video'); Object.assign(t.solo, { autoplay: true, playsInline: true, muted: true, ondblclick: full });
+      const b = el('div', { className: 'tile' }, t.solo, hud, msg, bar); doc.body.append(b); autoHide(b);
+      box.hidden = true; if (video.srcObject) t.feed(video.srcObject);
+    },
+    join() {
+      t.solo.srcObject = null; t.solo = null;
+      box.append(hud, msg, bar); box.hidden = false; video.play().catch(() => {});
+    } });
 }
 let focused = null, viewTimer;
+const wantFps = () => $('light').checked ? 30 : 60;
+function sendView(id, s) { s.sentView = s.view; room.send({ t: 'view', to: id, sid: s.sid, h: s.view, fps: wantFps() }); }
 // Place les streams pour qu'ils soient tous visibles et le plus grands possible, sans défilement.
 function layout() {
-  const stage = $('stage'), n = watching.size;
-  if (!watching.has(focused)) focused = null;
+  const stage = $('stage'), here = [...watching].filter(([, s]) => !s.win), n = here.length;
+  if (!here.some(([id]) => id === focused)) focused = null;
   const big = n > 1 ? focused : null;
-  $('empty').hidden = n > 0; stage.hidden = !n; $('grid').hidden = !big;
+  $('empty').hidden = n > 0; stage.hidden = !n; $('grid').hidden = !big; $('back').hidden = n === watching.size;
+  $('emptyTitle').textContent = watching.size ? 'Tes streams sont dans leurs fenêtres' : 'Aucun stream ouvert';
   stage.classList.toggle('multi', n > 1); renderDocks();
   const W = stage.clientWidth, H = stage.clientHeight, G = document.fullscreenElement === stage ? 4 : 10, R = 16 / 9;
   if (!n || !W || !H) return;
@@ -879,7 +933,7 @@ function layout() {
     const w = side ? Math.min(W * 0.22, ((H - G * (k - 1)) / k) * R) : Math.min(H * 0.22 * R, (W - G * (k - 1)) / k), h = w / R;
     put(watching.get(big), 0, 0, side ? W - w - G : W, side ? H : H - h - G);
     let i = 0;
-    for (const [id, s] of watching) if (id !== big) { side ? put(s, W - w, i * (h + G), w, h) : put(s, i * (w + G), H - h, w, h); i++; }
+    for (const [id, s] of here) if (id !== big) { side ? put(s, W - w, i * (h + G), w, h) : put(s, i * (w + G), H - h, w, h); i++; }
   } else {
     let best = { w: 0 };
     for (let c = 1; c <= n; c++) {
@@ -887,16 +941,46 @@ function layout() {
       if (w > best.w) best = { w, c, r };
     }
     const { w, c, r } = best, h = w / R, top = (H - r * h - G * (r - 1)) / 2;
-    [...watching.values()].forEach((s, i) => {
+    here.forEach(([, s], i) => {
       const row = Math.floor(i / c), inRow = Math.min(c, n - row * c), left = (W - inRow * w - G * (inRow - 1)) / 2;
       put(s, left + (i % c) * (w + G), top + row * (h + G), w, h);
     });
   }
-  clearTimeout(viewTimer);
-  viewTimer = setTimeout(() => {
-    for (const [id, s] of watching) if (s.sid && s.view !== s.sentView) { s.sentView = s.view; room.send({ t: 'view', to: id, sid: s.sid, h: s.view }); }
-  }, 800);
+  tellViews();
 }
+function tellViews() { // prévient chaque ami de la taille à laquelle je regarde son stream
+  clearTimeout(viewTimer);
+  viewTimer = setTimeout(() => { for (const [id, s] of watching) if (s.sid && s.view !== s.sentView) sendView(id, s); }, 800);
+}
+
+/* Un stream dans sa propre fenêtre, à poser sur n'importe quel écran */
+function detach(id) {
+  const s = watching.get(id); if (!s || s.win) return;
+  const key = 'win.' + s.tile.name, n = [...watching.values()].filter(x => x.win).length;
+  let [x, y, w, h] = [screen.availLeft + 80 + n * 50, screen.availTop + 80 + n * 50, 960, 540];
+  try { const old = JSON.parse(store.get(key)); if (old.length === 4 && old.every(Number.isFinite)) [x, y, w, h] = old; } catch {}
+  const win = window.open('', '', `popup,left=${x},top=${y},width=${w},height=${h}`);
+  if (!win) return toast('Chrome a bloqué la fenêtre. Autorise les fenêtres pop-up pour cette page, puis réessaie.');
+  win.resizeTo(w, h); // taille totale, bordures comprises : sinon la fenêtre grandirait à chaque réouverture
+  const doc = win.document;
+  doc.title = `${s.tile.name} · StreamFriends`; doc.documentElement.lang = 'fr';
+  doc.head.append(el('style', { textContent: document.querySelector('style').textContent }));
+  doc.body.className = $('hudOn').checked ? 'solo' : 'solo nohud'; s.tile.split(doc);
+  s.win = win; setIcon(s.tile.out, 'back', 'Ramener dans la page');
+  const measureView = () => {
+    const px = (doc.fullscreenElement ? win.screen.height : Math.min(win.innerHeight, win.innerWidth * 9 / 16)) * win.devicePixelRatio * 0.85;
+    s.view = Object.keys(USEFUL).map(Number).find(r => r >= px) || 2160; tellViews();
+  };
+  win.addEventListener('resize', measureView); doc.addEventListener('fullscreenchange', measureView); win.addEventListener('keydown', hudKey);
+  win.addEventListener('pagehide', () => { // fenêtre fermée : le stream revient dans la page
+    if (!doc.fullscreenElement && win.innerWidth) store.set(key, JSON.stringify([win.screenX, win.screenY, win.outerWidth, win.outerHeight]));
+    if (watching.get(id) !== s) return;
+    s.win = null; s.tile.join(); setIcon(s.tile.out, 'out', 'Ouvrir dans sa propre fenêtre');
+    layout(); renderPeers();
+  });
+  measureView(); layout(); renderPeers();
+}
+const attachAll = () => { for (const s of [...watching.values()]) s.win?.close(); };
 new ResizeObserver(layout).observe($('stage'));
 document.addEventListener('fullscreenchange', layout);
 
@@ -918,7 +1002,7 @@ function renderPeers() {
   $('all').hidden = !closed.length; $('all').textContent = closed.length > 1 ? `Tout regarder (${closed.length})` : 'Regarder le stream';
   $('peers').replaceChildren(...(peers.size ? [...peers].map(peerCard) : [el('p', { className: 'dim', textContent: `Personne pour l'instant. Invite tes amis avec « ${$('copyText').textContent} », en bas à gauche.` })]));
   $('liveNow').replaceChildren(...closed.map(peerCard)); $('liveNow').hidden = !closed.length;
-  $('emptyText').textContent = closed.length ? `${closed.map(([, p]) => p.name).join(', ')} : en direct. Clique sur « ${$('all').textContent} », en haut.` : 'Quand un ami streame, clique sur « Regarder » à côté de son nom.';
+  $('emptyText').textContent = watching.size ? 'Ferme une fenêtre pour ramener son stream ici.' : closed.length ? `${closed.map(([, p]) => p.name).join(', ')} : en direct. Clique sur « ${$('all').textContent} », en haut.` : 'Quand un ami streame, clique sur « Regarder » à côté de son nom.';
   renderHead();
 }
 function renderMine() {
@@ -928,8 +1012,8 @@ function renderMine() {
   $('ask').hidden = !notice; $('askText').textContent = notice;
   $('soundRow').hidden = !screen;
   $('tip').textContent = screen
-    ? 'Tes amis verront tout ce qui s\'affiche, notifications comprises. En vocal avec eux, décoche le son du PC : sinon ils s\'entendront en écho.'
-    : 'Choisis la fenêtre du jeu et active son audio. Tes amis ne verront et n\'entendront que le jeu.';
+    ? 'Le stream suit tous tes jeux, sans rien changer. Tes amis verront aussi tes notifications. En vocal avec eux, décoche le son du PC : sinon ils s\'entendront en écho.'
+    : 'Choisis la fenêtre du jeu et active son audio. Tes amis ne verront et n\'entendront que lui. Si tu changes souvent de jeu, choisis plutôt « Tout mon écran ».';
   $('mineIdle').hidden = !!local; $('mineLive').hidden = !local;
   $('liveText').textContent = viewers.size ? `${plural(viewers.size, 'ami')} ${viewers.size > 1 ? 'te regardent' : 'te regarde'}.` : 'Personne ne regarde pour l\'instant : la capture tourne au ralenti pour laisser ton PC au jeu.';
   $('viewers').replaceChildren(...[...viewers].map(([id, s]) => card(peers.get(id)?.name || 'Ami', false,
@@ -958,7 +1042,10 @@ try { // charge du PC entier, par paliers : le navigateur ne donne pas de pource
 let meter = { fps: 0, mbps: 0, label: 'Envoi', soft: false };
 let silent = false; // son de mon stream coupé sans arrêter l'image
 const applySound = () => local?.getAudioTracks().forEach(a => { a.enabled = !silent; });
-function toggleSound() { silent = !silent; applySound(); renderDocks(); }
+function toggleSound() {
+  if (local && !local.getAudioTracks().length) return swapStream(); // seul un nouveau choix peut ajouter le son
+  silent = !silent; applySound(); renderDocks();
+}
 const docks = new Set();
 function makeDock(small) {
   const tile = (name, label) => { const b = el('b', { textContent: '0' }), t = el('span', { textContent: label }); return { box: el('div', { className: 'num' }, icon(name), el('div', {}, t, b)), b, t }; };
@@ -980,9 +1067,9 @@ function makeDock(small) {
 function renderDocks() {
   const hasSound = !!local?.getAudioTracks().length;
   for (const d of docks) {
-    d.swap.disabled = !local; d.sound.disabled = !hasSound;
-    setIcon(d.sound, silent || (local && !hasSound) ? 'mute' : 'sound', local && !hasSound ? 'Stream lancé sans le son' : silent ? 'Remettre le son de mon stream' : 'Couper le son de mon stream');
-    d.sound.classList.toggle('off', silent && hasSound);
+    d.swap.disabled = !local; d.sound.disabled = !local;
+    setIcon(d.sound, silent || (local && !hasSound) ? 'mute' : 'sound', local && !hasSound ? 'Pas de son : clique pour l\'ajouter' : silent ? 'Remettre le son de mon stream' : 'Couper le son de mon stream');
+    d.sound.classList.toggle('off', !!local && (silent || !hasSound));
     const state = local ? 'stop' : 'play';
     if (d.pill.dataset.state !== state) {
       d.pill.dataset.state = state; d.pill.className = 'pill ' + (local ? 'stop' : 'main');
@@ -990,7 +1077,7 @@ function renderDocks() {
     }
     d.fps.b.textContent = meter.fps; d.rate.t.textContent = meter.label; d.rate.box.classList.toggle('down', meter.label !== 'Envoi'); d.rate.b.textContent = `${num(meter.mbps)} Mb/s`;
     d.fps.box.classList.toggle('slow', meter.soft); d.fps.box.title = meter.soft ? 'Encodé par le processeur : tes jeux peuvent ralentir' : '';
-    if (d.full) d.full.disabled = !watching.size;
+    if (d.full) d.full.disabled = ![...watching.values()].some(s => !s.win);
     if (d.small) {
       d.nums.hidden = !!notice; d.say.hidden = d.pick.hidden = !notice; d.say.textContent = lost ? 'Fenêtre fermée' : 'Image figée';
       d.load.box.hidden = !cpu; d.load.b.textContent = cpu; d.load.box.classList.toggle('slow', cpu === 'élevée' || cpu === 'critique');
@@ -1004,14 +1091,17 @@ async function toggleMini() {
   if (mini) return mini.close();
   if (opening) return;
   opening = true;
-  try { mini = await documentPictureInPicture.requestWindow({ width: 500, height: 56 }); }
+  try { mini = await documentPictureInPicture.requestWindow({ width: 500, height: 56, disallowReturnToOpener: true }); }
   catch (e) { $('mini').checked = false; return toast(`Barre impossible à ouvrir : ${e.message}`); }
   finally { opening = false; }
   const d = makeDock(true);
   mini.document.title = 'StreamFriends'; mini.document.documentElement.lang = 'fr';
   mini.document.head.append(el('style', { textContent: document.querySelector('style').textContent }));
   mini.document.body.className = 'mini'; mini.document.body.append(d.el);
-  mini.addEventListener('pagehide', () => { docks.delete(d); mini = null; $('mini').checked = false; });
+  mini.addEventListener('pagehide', () => {
+    docks.delete(d); mini = null; $('mini').checked = false;
+    if (local?.viaBar) windowLost('Fermer la barre a coupé l\'image, car tu avais choisi la fenêtre depuis la barre.');
+  });
   $('mini').checked = true; renderDocks();
 }
 function renderUsage() {
@@ -1053,12 +1143,16 @@ setInterval(async () => {
     st.forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'video') v = r; if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') rtt = r.currentRoundTripTime * 1000; });
     if (!v) continue;
     used.down += Math.max(0, v.bytesReceived - (s.prev.bytesReceived || 0));
-    const mbps = rate(s.prev, v, 'bytesReceived'); down.mbps += mbps; seen++; down.fps = Math.min(down.fps, Math.round(v.framesPerSecond || 0)); s.prev = { ts: v.timestamp, bytesReceived: v.bytesReceived };
+    const mbps = rate(s.prev, v, 'bytesReceived'); down.mbps += mbps; seen++; down.fps = Math.min(down.fps, Math.round(v.framesPerSecond || 0)); const lost = Math.max(0, v.packetsLost - (s.prev.lost ?? v.packetsLost)), got = v.packetsReceived - (s.prev.got ?? 0), late = Math.max(0, v.framesDropped - (s.prev.late ?? v.framesDropped));
+    // Des images arrivent mais aucune ne s'affiche depuis 6 s : on se reconnecte.
+    s.stuck = v.framesReceived - (s.prev.recv ?? v.framesReceived) > 10 && v.framesDecoded === s.prev.dec ? (s.stuck || 0) + 1 : 0;
+    if (s.stuck >= 3) { s.stuck = 0; retry(id, s, s.sid); continue; }
+    s.prev = { recv: v.framesReceived, dec: v.framesDecoded, ts: v.timestamp, bytesReceived: v.bytesReceived, lost: v.packetsLost, got: v.packetsReceived, late: v.framesDropped };
     const codec = st.get(v.codecId)?.mimeType.split('/')[1] || '?';
     window.lastStats['in:' + id] = { codec, hw: v.powerEfficientDecoder, impl: v.decoderImplementation, w: v.frameWidth, h: v.frameHeight, fps: v.framesPerSecond, mbps, rtt,
       dropped: v.framesDropped, freezes: v.freezeCount, lost: v.packetsLost, jitterMs: v.jitterBufferEmittedCount ? 1000 * v.jitterBufferDelay / v.jitterBufferEmittedCount : 0 };
     s.tile.hud.textContent = `${s.tile.name} · ${Math.round(v.framesPerSecond || 0)} IPS · ${num(mbps)} Mb/s`;
-    s.tile.info.textContent = `${v.frameHeight || '?'}p, ${codec}, ping ${Math.round(rtt)} ms`;
+    s.tile.info.textContent = `${v.frameHeight || '?'}p, ${codec}, ping ${Math.round(rtt)} ms, pertes ${num(100 * lost / Math.max(1, lost + got))} %, ${late} image${late > 1 ? 's' : ''} sautée${late > 1 ? 's' : ''}`;
   }
   meter = !local && seen ? down : up; // en stream, on suit l'envoi ; sinon, ce qu'on regarde
   if (local) renderMine();
@@ -1090,12 +1184,20 @@ $('sound').onchange = () => store.set('sound', $('sound').checked ? '1' : '0');
 $('quality').onchange = () => { store.set('quality', $('quality').value); retune(); };
 $('budget').onchange = () => { store.set('budget', $('budget').value); retune(); };
 $('all').onclick = () => { for (const [id, p] of peers) if (p.live) watch(id); };
+// Sans cette autorisation, Chrome ouvre toujours les fenêtres sur l'écran de la page.
+$('screensRow').hidden = !('getScreenDetails' in window);
+const allowScreens = p => { $('screens').checked = p.state === 'granted'; $('screens').disabled = p.state !== 'prompt'; };
+navigator.permissions?.query({ name: 'window-management' }).then(p => { allowScreens(p); p.onchange = () => allowScreens(p); }).catch(() => { $('screensRow').hidden = true; });
+$('screens').onchange = () => { $('screens').checked = false; window.getScreenDetails().catch(() => toast('Chrome n\'a pas donné l\'autorisation : les fenêtres s\'ouvriront sur l\'écran de la page.')); };
+$('light').onchange = () => { store.set('light', $('light').checked ? '1' : ''); for (const [id, s] of watching) if (s.sid && s.view) sendView(id, s); };
 $('auto').onchange = () => { store.set('auto', $('auto').checked ? '1' : ''); if ($('auto').checked) $('all').onclick(); };
+$('back').onclick = attachAll;
 $('grid').onclick = () => { focused = null; layout(); };
 $('help').onclick = () => $('helpBox').showModal();
-const showHud = on => { $('hudOn').checked = on; $('stage').classList.toggle('nohud', !on); store.set('hud', on ? '1' : '0'); };
+const showHud = on => { $('hudOn').checked = on; $('stage').classList.toggle('nohud', !on); for (const s of watching.values()) s.win?.document.body.classList.toggle('nohud', !on); store.set('hud', on ? '1' : '0'); };
 $('hudOn').onchange = () => showHud($('hudOn').checked);
-addEventListener('keydown', e => { if (e.key.toLowerCase() === 'i' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.target.matches('input[type=text],select')) showHud(!$('hudOn').checked); });
+const hudKey = e => { if (e.key.toLowerCase() === 'i' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.target.matches('input[type=text],select')) showHud(!$('hudOn').checked); };
+addEventListener('keydown', hudKey);
 $('miniRow').hidden = !('documentPictureInPicture' in window);
 $('mini').onchange = toggleMini;
 
@@ -1119,14 +1221,14 @@ $('copy').onclick = async () => {
 };
 $('leave').onclick = () => { stopStream(); store.set('code', ''); location.hash = ''; location.reload(); };
 function sayBye() { if (room.bye) room.links.forEach(l => l.send(room.bye)); }
-addEventListener('pagehide', sayBye);
+addEventListener('pagehide', () => { sayBye(); for (const s of watching.values()) s.win?.close(); });
 addEventListener('beforeunload', e => { if (local) e.preventDefault(); });
 
 $('name').value = store.get('name') || '';
 $('code').value = pretty(location.hash) || pretty(store.get('code') || '');
 $('quality').value = store.get('quality') || 'std'; $('budget').value = store.get('budget') || '0';
 $('mode').value = store.get('mode') || 'screen'; $('sound').checked = store.get('sound') !== '0';
-$('auto').checked = store.get('auto') === '1'; showHud(store.get('hud') !== '0');
+$('auto').checked = store.get('auto') === '1'; $('light').checked = store.get('light') === '1'; showHud(store.get('hud') !== '0');
 {
   const chromium = !!navigator.userAgentData?.brands?.some(b => b.brand === 'Chromium');
   if (!navigator.mediaDevices?.getDisplayMedia || !window.RTCPeerConnection || !crypto.subtle) {
