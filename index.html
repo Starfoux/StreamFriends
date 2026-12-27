@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- Seul le script de ce fichier peut s'exécuter, et il ne peut contacter que ces deux serveurs. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kIWh/pY6KNUPfzBcI73HcwhLMWMX8fzbRsuarqPyF/M='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamFriends</title>
+<style>
+:root{
+  --bg:#14161b;--panel:#1c1f26;--panel2:#262a33;--line:#343945;--text:#eceef2;--dim:#a0a7b5;
+  --live:#ff6b4a;--ok:#5fd39a;--warn:#f3c05b;--r:10px;color-scheme:dark
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button.main{background:var(--live);border-color:var(--live);color:#1d0b06;font-weight:650}
+button.main:hover{filter:brightness(1.08)}
+:focus-visible{outline:2px solid var(--live);outline-offset:2px}
+input[type=text],select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+label{display:block;font-size:13px;color:var(--dim)}
+label>input[type=text],label>select{margin-top:5px;color:var(--text);font-size:15px}
+.dim{color:var(--dim)}.small{font-size:13px}
+
+#join{max-width:430px;margin:0 auto;padding:11vh 20px 40px;display:grid;gap:18px}
+#join h1{font-size:32px;letter-spacing:-.02em}
+#join form{display:grid;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.row{display:flex;gap:8px;align-items:end}.row>label{flex:1}
+.notice{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:14px}
+
+#app{display:grid;grid-template-columns:290px 1fr;height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:22px;overflow:auto;scrollbar-width:thin}
+aside h1{font-size:19px}
+aside h2{font-size:13px;font-weight:600;color:var(--dim);margin-bottom:9px}
+.stack{display:grid;gap:10px}
+.peer{display:flex;align-items:center;gap:9px;padding:9px 10px;background:var(--panel2);border-radius:8px}
+.peer b{flex:1;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.peer button{padding:4px 10px;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.dot.live{background:var(--live)}.dot.off{background:var(--dim)}
+.stats{font-size:13px;color:var(--dim);display:grid;gap:4px}
+.stats .good{color:var(--ok)}.stats .bad{color:var(--warn)}
+.foot{margin-top:auto;display:grid;gap:8px}
+main{padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+#tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}#tools button{padding:6px 12px;font-size:14px}
+.gap{flex:1}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-size:14px}.check input{accent-color:var(--live);margin:0}
+#stage{position:relative;flex:1;min-height:0;background:var(--bg)}
+.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;color:var(--dim)}
+.empty h2{color:var(--text);font-size:21px}
+.tile{position:absolute;background:#000;border-radius:var(--r);overflow:hidden}
+#stage:fullscreen .tile{border-radius:0}
+.multi .tile video{cursor:pointer}
+.hud{position:absolute;top:8px;right:8px;padding:2px 7px;border-radius:6px;background:#0009;color:#fff;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nohud .hud{display:none}
+.tile video{width:100%;height:100%;object-fit:contain;display:block}
+.tile .msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px;color:var(--text);background:#000a}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:26px 12px 10px;background:linear-gradient(transparent,#000d);opacity:0;transition:opacity .15s}
+.tile:hover .bar,.tile:focus-within .bar{opacity:1}
+.bar .who{font-weight:600}.bar .info{flex:1;font-size:12.5px;color:#cdd2dc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar button{padding:5px 11px;font-size:13px;background:#0009}.bar input{width:90px;accent-color:var(--live)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px 16px;max-width:min(90vw,560px)}
+@media(max-width:760px){#app{grid-template-columns:1fr}#app{height:auto}aside{border-right:0;border-bottom:1px solid var(--line)}main{height:85vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="join">
+  <div>
+    <h1>StreamFriends</h1>
+    <p class="dim">Partage ton écran à tes amis, en direct de PC à PC.</p>
+  </div>
+  <p id="compat" class="notice" hidden></p>
+  <form id="joinForm">
+    <label>Ton pseudo<input type="text" id="name" maxlength="24" required autocomplete="off"></label>
+    <div class="row">
+      <label>Code du groupe<input type="text" id="code" required autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label>
+      <button type="button" id="gen">Créer</button>
+    </div>
+    <button class="main">Rejoindre</button>
+    <p class="dim small">Une seule personne crée le code, puis l'envoie aux autres. Tous ceux qui l'ont peuvent regarder et streamer.</p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <aside>
+    <div>
+      <h1>StreamFriends</h1>
+      <p id="net" class="small dim" role="status">Connexion…</p>
+    </div>
+
+    <div>
+      <h2>Mon stream</h2>
+      <div class="stack">
+        <label>Qualité<select id="quality">
+          <option value="eco">1080p, 60 images/s (8 Mb/s)</option>
+          <option value="std">1440p, 60 images/s (16 Mb/s)</option>
+          <option value="max">4K, 60 images/s (35 Mb/s)</option>
+        </select></label>
+        <label>Envoi maximum, tous spectateurs compris<select id="budget">
+          <option value="0">Sans limite</option>
+          <option value="20">20 Mb/s</option>
+          <option value="50">50 Mb/s</option>
+          <option value="100">100 Mb/s</option>
+        </select></label>
+        <button id="go" class="main">Streamer mon écran</button>
+        <div id="myStats" class="stats" hidden></div>
+        <p id="tip" class="small dim">Choisis la fenêtre du jeu plutôt que l'écran entier : tes amis n'entendront pas leur propre voix en écho.</p>
+      </div>
+    </div>
+
+    <div>
+      <h2>Amis connectés</h2>
+      <div id="peers" class="stack"></div>
+    </div>
+
+    <div>
+      <h2>Indicateurs</h2>
+      <div class="stack">
+        <label class="check"><input type="checkbox" id="hudOn">Afficher sur les streams (touche I)</label>
+        <button id="mini">Mini-fenêtre par-dessus le jeu</button>
+        <p id="usage" class="stats"></p>
+      </div>
+    </div>
+
+    <div class="foot">
+      <button id="update" class="main" hidden>Installer la nouvelle version</button>
+      <button id="copy">Copier le code du groupe</button>
+      <button id="leave">Quitter le groupe</button>
+    </div>
+  </aside>
+  <main>
+    <div id="tools">
+      <button id="all" class="main" hidden>Tout regarder</button>
+      <label class="check"><input type="checkbox" id="auto">Ouvrir les streams automatiquement</label>
+      <span class="gap"></span>
+      <button id="grid" hidden>Revenir à la grille</button>
+      <button id="wall" hidden>Tout en plein écran</button>
+    </div>
+    <div id="stage">
+      <div class="empty" id="empty"><h2>Aucun stream ouvert</h2><p>Quand un ami streame, clique sur « Regarder » à côté de son nom.</p></div>
+    </div>
+  </main>
+</div>
+<div id="toast" role="alert" hidden></div>
+
+<script>
+'use strict';
+// Refuse de tourner caché dans la page d'un autre site.
+if (window.top !== window.self) { document.body.textContent = 'Ouvre StreamFriends directement, pas dans une autre page.'; throw new Error('cadre refusé'); }
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+/* ---------- Réglages ---------- */
+const VERSION = '3';
+// Serveurs publics servant uniquement à mettre les PC en relation. Les messages y sont chiffrés
+// avec le code du groupe ; la vidéo n'y passe jamais.
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+const PRESETS = {
+  eco: { w: 1920, h: 1080, mbps: 8 },
+  std: { w: 2560, h: 1440, mbps: 16 },
+  max: { w: 3840, h: 2160, mbps: 35 }
+};
+const FPS = 60, HEARTBEAT = 20000, PEER_TIMEOUT = 150000, MAX_VIEWERS = 8;
+const AUDIO_KBPS = 192;
+// Hauteur d'image envoyée selon le débit disponible (Mb/s). Le navigateur sait le faire seul,
+// mais il tombe en 720p alors que le débit suffit largement au 1440p.
+const RUNGS = [[2160, 14], [1440, 7], [1080, 4], [720, 1.5], [540, 0]];
+// Débit maximum utile (Mb/s) selon la taille à laquelle le spectateur affiche le stream.
+const USEFUL = { 540: 4, 720: 6, 1080: 10, 1440: 16, 2160: 35 };
+
+/* ---------- Petit client MQTT 3.1.1 (QoS 0) ---------- */
+class Mqtt {
+  constructor(url, topic, onData, onState) {
+    Object.assign(this, { url, topic, onData, onState, ready: false, closed: false, wait: 1000 });
+    this.open();
+  }
+  static str(s) { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; }
+  static packet(type, ...parts) {
+    let n = parts.reduce((a, p) => a + p.length, 0); const len = [];
+    do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; len.push(d); } while (n);
+    const out = new Uint8Array(1 + len.length + parts.reduce((a, p) => a + p.length, 0));
+    out[0] = type; out.set(len, 1); let o = 1 + len.length;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+  open() {
+    if (this.closed) return;
+    this.buf = new Uint8Array(0);
+    const ws = this.ws = new WebSocket(this.url, 'mqtt'); ws.binaryType = 'arraybuffer';
+    const guard = setTimeout(() => { if (!this.ready) ws.close(); }, 10000);
+    ws.onopen = () => ws.send(Mqtt.packet(0x10, Mqtt.str('MQTT'), [4, 2, 0, 180], Mqtt.str('sf' + rnd(9))));
+    ws.onmessage = e => this.feed(new Uint8Array(e.data));
+    ws.onclose = () => {
+      clearTimeout(guard); clearInterval(this.ping); this.ready = false; this.onState();
+      if (!this.closed) { setTimeout(() => this.open(), this.wait); this.wait = Math.min(this.wait * 2, 30000); }
+    };
+  }
+  feed(chunk) {
+    const b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length);
+    let p = 0;
+    for (;;) {
+      let len = 0, mul = 1, i = p + 1, d;
+      do { if (i >= b.length) { this.buf = b.slice(p); return; } d = b[i++]; len += (d & 127) * mul; mul *= 128; } while (d & 128);
+      if (i + len > b.length) { this.buf = b.slice(p); return; }
+      this.handle(b[p], b.subarray(i, i + len)); p = i + len;
+    }
+  }
+  handle(head, body) {
+    const type = head >> 4;
+    if (type === 2) {
+      if (body[1] !== 0) return this.ws.close();
+      this.ws.send(Mqtt.packet(0x82, [0, 1], Mqtt.str(this.topic), [0]));
+    } else if (type === 9) {
+      this.ready = true; this.wait = 1000;
+      this.ping = setInterval(() => this.ws.send(new Uint8Array([0xc0, 0])), 50000);
+      this.onState(true);
+    } else if (type === 3) {
+      this.onData(body.slice(2 + (body[0] << 8 | body[1])));
+    }
+  }
+  send(payload) { if (this.ready && this.ws.readyState === 1) this.ws.send(Mqtt.packet(0x30, Mqtt.str(this.topic), payload)); }
+  close() { this.closed = true; this.ws.close(); }
+}
+
+/* ---------- Salon chiffré ---------- */
+const room = {
+  me: rnd(8), name: '', key: null, links: [], seen: new Set(), queue: Promise.resolve(), bye: null,
+  async open(code) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('StreamFriends v1'), iterations: 200000 }, base, 512));
+    this.key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    const topic = 'streamfriends/1/' + [...bits.slice(32, 52)].map(b => b.toString(16).padStart(2, '0')).join('');
+    // Préparé d'avance : au moment où la page se ferme, il est trop tard pour chiffrer.
+    this.bye = await this.seal({ t: 'bye' });
+    this.links = BROKERS.map(u => new Mqtt(u, topic, d => this.receive(d), up => { renderNet(); if (up) hello(null, true); }));
+  },
+  async seal(msg) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = enc.encode(JSON.stringify({ ...msg, id: rnd(8), from: this.me }));
+    const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, data));
+    const out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12); return out;
+  },
+  async send(msg) { const p = await this.seal(msg); this.links.forEach(l => l.send(p)); },
+  receive(d) {
+    this.queue = this.queue.then(async () => {
+      let m;
+      try { m = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, this.key, d.slice(12)))); }
+      catch { return; }
+      // Le même message arrive par chaque serveur : on ne le traite qu'une fois.
+      if (m.from === this.me || this.seen.has(m.id) || (m.to && m.to !== this.me)) return;
+      this.seen.add(m.id); if (this.seen.size > 2000) this.seen.delete(this.seen.values().next().value);
+      onMessage(m);
+    }).catch(e => console.error(e));
+  }
+};
+
+/* ---------- Présence et messages ---------- */
+const peers = new Map();   // id -> {name, live, seen}
+const viewers = new Map(); // id -> {pc, sid}      ceux à qui j'envoie mon stream
+const watching = new Map();// id -> {pc, sid, ...} les streams que je regarde
+let local = null;          // mon MediaStream en cours
+
+const hello = (to, ask) => room.send({ t: 'hello', to, ask, name: room.name, live: !!local });
+
+function onMessage(m) {
+  if (!m || !/^[0-9a-f]{16}$/.test(m.from) || (m.sid !== undefined && !/^[0-9a-f]{12}$/.test(m.sid))) return;
+  if (!peers.has(m.from) && peers.size >= 30) return;
+  if (m.t === 'bye') return dropPeer(m.from);
+  if (m.t === 'hello') {
+    const old = peers.get(m.from), live = !!m.live;
+    peers.set(m.from, { name: String(m.name || 'Ami').slice(0, 24), live, seen: Date.now() });
+    if (m.ask) hello(m.from, false);
+    if (!old) toast(`${peers.get(m.from).name} est dans le groupe.`);
+    if (live && !(old && old.live)) toast(`${peers.get(m.from).name} streame son écran.`);
+    if (!live && watching.has(m.from)) unwatch(m.from);
+    if (live && !(old && old.live) && $('auto').checked) watch(m.from);
+    return renderPeers();
+  }
+  const p = peers.get(m.from); if (p) p.seen = Date.now();
+  if (m.t === 'watch') serve(m.from, m).catch(e => console.error('serve', e));
+  else if (m.t === 'unwatch') { if (viewers.get(m.from)?.sid === m.sid) closeViewer(m.from); }
+  else if (m.t === 'offer') onOffer(m).catch(e => console.error('offer', e));
+  else if (m.t === 'answer') onAnswer(m).catch(e => console.error('answer', e));
+  else if (m.t === 'cand') {
+    const s = m.role === 'streamer' ? watching.get(m.from) : viewers.get(m.from);
+    if (s && s.sid === m.sid) addCand(s, m.c);
+  } else if (m.t === 'view') {
+    const s = viewers.get(m.from); if (s?.sid === m.sid) setView(s, m.h);
+  } else if (m.t === 'full') { unwatch(m.from); toast('Ce stream a déjà le nombre maximum de spectateurs.'); }
+}
+function dropPeer(id) { closeViewer(id); unwatch(id); peers.delete(id); renderPeers(); }
+
+setInterval(() => {
+  if (!room.key) return;
+  hello(null, false);
+  for (const [id, p] of peers) {
+    const connected = viewers.get(id)?.pc.connectionState === 'connected' || watching.get(id)?.pc?.connectionState === 'connected';
+    if (!connected && Date.now() - p.seen > PEER_TIMEOUT) dropPeer(id);
+  }
+}, HEARTBEAT);
+
+/* ---------- WebRTC : parties communes ---------- */
+function addCand(s, c) {
+  if (s.pc?.remoteDescription) s.pc.addIceCandidate(c).catch(() => {}); else (s.pending ??= []).push(c);
+}
+function flushCands(s) { (s.pending || []).forEach(c => s.pc.addIceCandidate(c).catch(() => {})); s.pending = []; }
+// Regroupe les adresses réseau trouvées en 1,2 s ; les retardataires partent ensuite une par une.
+function gather(s, to, role) {
+  s.pc.onicecandidate = e => { if (e.candidate && s.sent) room.send({ t: 'cand', to, role, sid: s.sid, c: e.candidate.toJSON() }); };
+  return Promise.race([sleep(1200), new Promise(r => {
+    s.pc.addEventListener('icegatheringstatechange', () => s.pc.iceGatheringState === 'complete' && r());
+  })]);
+}
+const stereo = sdp => sdp.replace(/useinbandfec=1/g, `useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=${AUDIO_KBPS * 1000}`);
+// Sans ceci, le débit part de 300 kb/s et l'image reste floue plusieurs secondes.
+const fastStart = (sdp, kbps) => {
+  let video = false;
+  return sdp.split('\r\n').map(l => {
+    if (l.startsWith('m=')) video = l.startsWith('m=video');
+    return video && l.startsWith('a=fmtp:') && !l.includes('apt=') ? `${l};x-google-start-bitrate=${kbps}` : l;
+  }).join('\r\n');
+};
+
+/* ---------- Choix du codec : matériel des deux côtés ---------- */
+const CODECS = { AV1: 'video/AV1', H265: 'video/H265', H264: 'video/H264;codecs=avc1.640034' };
+const probe = {};
+async function efficient(kind) { // 'encode' ou 'decode'
+  const q = PRESETS[$('quality').value], cacheKey = kind + q.h;
+  return probe[cacheKey] ??= (async () => {
+    const good = [];
+    for (const [name, mime] of Object.entries(CODECS)) {
+      const contentType = name === 'H264' ? 'video/H264;level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=640034' : mime;
+      const video = { contentType, width: q.w, height: q.h, bitrate: q.mbps * 1e6, framerate: FPS };
+      try {
+        const r = await (kind === 'encode' ? navigator.mediaCapabilities.encodingInfo({ type: 'webrtc', video })
+                                           : navigator.mediaCapabilities.decodingInfo({ type: 'webrtc', video }));
+        if (r.supported && r.powerEfficient) good.push(name);
+      } catch {}
+    }
+    return good;
+  })();
+}
+function orderCodecs(wanted) {
+  const all = RTCRtpSender.getCapabilities('video').codecs;
+  const rank = c => {
+    const n = c.mimeType.split('/')[1].toUpperCase(), i = wanted.indexOf(n);
+    if (i < 0) return n === 'H264' ? 50 : 90;
+    const f = c.sdpFmtpLine || '';
+    return i * 10 + (n === 'H264' ? (f.includes('profile-level-id=64') ? 0 : 2) + (f.includes('packetization-mode=1') ? 0 : 1) : 0);
+  };
+  return all.map((c, i) => [rank(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+}
+
+/* ---------- Envoyer mon écran ---------- */
+async function serve(id, m) {
+  if (!local) return hello(id, false);
+  if (!viewers.has(id) && viewers.size >= MAX_VIEWERS) return room.send({ t: 'full', to: id });
+  closeViewer(id);
+  const s = { sid: m.sid, pc: new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }), prev: {}, low: 0, high: 0, view: Object.hasOwn(USEFUL, m.view) ? +m.view : 2160 };
+  s.height = Math.min(1080, bestHeight(perViewer(s) / 1e6, s.view));
+  viewers.set(id, s); pace();
+  const mine = await efficient('encode'), theirs = Array.isArray(m.dec) ? m.dec : [];
+  if (viewers.get(id) !== s || !local) return;
+  const [track] = local.getVideoTracks(), [audio] = local.getAudioTracks();
+  const tx = s.pc.addTransceiver(track, { direction: 'sendonly', streams: [local], sendEncodings: [{ maxBitrate: perViewer(s), maxFramerate: FPS, scaleResolutionDownBy: s.scale = scaleFor(s.height) }] });
+  s.sender = tx.sender;
+  try { tx.setCodecPreferences(orderCodecs(mine.filter(c => theirs.includes(c)))); } catch (e) { console.warn('codecs', e); }
+  if (audio) s.pc.addTransceiver(audio, { direction: 'sendonly', streams: [local] });
+  s.pc.onconnectionstatechange = () => { if (s.pc.connectionState === 'failed' && viewers.get(id) === s) closeViewer(id); renderMine(); };
+  const offer = await s.pc.createOffer();
+  const ready = gather(s, id, 'streamer');
+  await s.pc.setLocalDescription({ type: 'offer', sdp: stereo(offer.sdp) });
+  await ready;
+  if (viewers.get(id) !== s) return;
+  s.sent = true; room.send({ t: 'offer', to: id, sid: s.sid, sdp: s.pc.localDescription.sdp });
+  retune();
+}
+async function onAnswer(m) {
+  const s = viewers.get(m.from); if (!s || s.sid !== m.sid || s.pc.signalingState !== 'have-local-offer') return;
+  await s.pc.setRemoteDescription({ type: 'answer', sdp: fastStart(m.sdp, Math.round(perViewer(s) / 2000)) });
+  flushCands(s);
+}
+function closeViewer(id) { const s = viewers.get(id); if (!s) return; viewers.delete(id); s.pc.close(); pace(); retune(); renderMine(); }
+
+function perViewer(s) {
+  const want = Math.min(PRESETS[$('quality').value].mbps, USEFUL[s.view]), cap = +$('budget').value;
+  return Math.round((cap ? Math.min(want, cap / Math.max(1, viewers.size)) : want) * 1e6);
+}
+const bestHeight = (mbps, view) => RUNGS.find(([h, need]) => h <= Math.min(view, PRESETS[$('quality').value].h) && mbps >= need)[0];
+function setView(s, h) { // en multiplex, inutile d'envoyer du 1440p pour une vignette
+  if (!Object.hasOwn(USEFUL, h) || +h === s.view) return;
+  s.view = h = +h; s.height = bestHeight(Math.min(s.mbps || 4, perViewer(s) / 1e6), h); s.low = s.high = 0; tune(s);
+}
+let source = [0, 0]; // taille réelle de l'image capturée
+function scaleFor(height) {
+  const [w, h] = source, base = Math.max(1, h / height, w / (height * 16 / 9));
+  // Les encodeurs des cartes graphiques refusent les dimensions impaires : le navigateur
+  // passerait alors sur le processeur. On prend l'échelle voisine qui donne deux nombres pairs.
+  // On exige une petite marge pour tomber juste que le navigateur tronque ou arrondisse.
+  const even = x => x % 2 < 0.45;
+  for (let s = base; s < base * 1.08; s += 0.0001) if (even(w / s) && even(h / s)) return s;
+  return base;
+}
+async function measure(stream) { // getSettings() annonce la taille de l'écran, pas celle de la fenêtre
+  const v = el('video', { muted: true, srcObject: stream });
+  await Promise.race([new Promise(r => { v.onloadedmetadata = r; }), sleep(1500)]);
+  source = [v.videoWidth, v.videoHeight]; v.srcObject = null;
+}
+async function tune(s) {
+  if (!s.sender) return;
+  const p = s.sender.getParameters(); if (!p.encodings?.length) return;
+  s.scale = scaleFor(s.height);
+  Object.assign(p.encodings[0], { maxBitrate: perViewer(s), maxFramerate: FPS, scaleResolutionDownBy: s.scale });
+  p.degradationPreference = 'maintain-framerate-and-resolution';
+  await s.sender.setParameters(p).catch(async () => {
+    p.degradationPreference = 'maintain-framerate'; // navigateurs plus anciens
+    await s.sender.setParameters(p).catch(e => console.warn('réglage', e));
+  });
+}
+async function retune() {
+  for (const s of viewers.values()) { s.height = Math.min(s.height, bestHeight(perViewer(s) / 1e6, s.view)); s.low = s.high = 0; await tune(s); }
+}
+// Appelé toutes les 2 s : baisse après 6 s de débit insuffisant, remonte après 6 s de marge.
+function adapt(s, mbps) {
+  if (!mbps) return;
+  s.mbps = mbps;
+  s.low = bestHeight(mbps, s.view) < s.height ? s.low + 1 : 0;
+  s.high = bestHeight(mbps / 1.25, s.view) > s.height ? s.high + 1 : 0;
+  if (s.low >= 3) s.height = bestHeight(mbps, s.view);
+  else if (s.high >= 3) s.height = bestHeight(mbps / 1.25, s.view);
+  else if (Math.abs(scaleFor(s.height) - s.scale) < 0.0001) return; // la fenêtre capturée a pu changer de taille
+  s.low = s.high = 0; tune(s);
+}
+// On capture en taille native : réduire ici se ferait sur le processeur et ferait perdre des images.
+// 90 et non 60, car la capture plafonnée à 60 n'en livre en pratique que 40 à 55.
+const CAPTURE = { frameRate: { ideal: 90, max: 90 } }, IDLE = { frameRate: { ideal: 2, max: 2 } };
+// Personne ne regarde : la capture tourne au ralenti pour laisser la machine au jeu.
+const pace = () => local?.getVideoTracks()[0].applyConstraints(viewers.size ? CAPTURE : IDLE).catch(e => console.warn('capture', e));
+
+// La capture peut rester coincée au ralenti après une reprise : changer son réglage la relance.
+// Sans effet visible si l'image est simplement immobile.
+let slowTicks = 0, lastKick = 0;
+async function unstick(fps) {
+  slowTicks = fps < 5 ? slowTicks + 1 : 0;
+  if (slowTicks < 3 || Date.now() - lastKick < 30000) return;
+  slowTicks = 0; lastKick = Date.now();
+  const track = local?.getVideoTracks()[0]; if (!track) return;
+  await track.applyConstraints({ frameRate: { ideal: 60, max: 60 } }).catch(() => {});
+  await sleep(500); pace();
+}
+
+async function startStream() {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: CAPTURE,
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, restrictOwnAudio: true },
+      systemAudio: 'include', windowAudio: 'window', selfBrowserSurface: 'exclude', surfaceSwitching: 'include'
+    });
+  } catch (e) {
+    if (e.name !== 'NotAllowedError') toast(`Impossible de capturer l'écran : ${e.message}`);
+    return;
+  }
+  await measure(stream);
+  if (stream.getVideoTracks()[0].readyState === 'ended') return;
+  local = stream;
+  const v = stream.getVideoTracks()[0];
+  v.contentHint = 'motion';
+  v.onended = stopStream;
+  stream.getAudioTracks().forEach(a => a.contentHint = 'music');
+  if (!stream.getAudioTracks().length) toast('Stream lancé sans le son. Pour l\'ajouter, relance et active le partage audio dans la fenêtre de choix.');
+  pace(); hello(null, false); renderMine();
+}
+function stopStream() {
+  if (!local) return;
+  local.getTracks().forEach(t => { t.onended = null; t.stop(); }); local = null;
+  [...viewers.keys()].forEach(closeViewer);
+  hello(null, false); renderMine();
+}
+
+/* ---------- Regarder un ami ---------- */
+function watch(id) {
+  if (watching.has(id)) return;
+  const s = { tries: 0, prev: {}, tile: makeTile(id) };
+  watching.set(id, s); layout(); renderPeers(); connect(id, s);
+}
+async function connect(id, s) {
+  if (watching.get(id) !== s) return;
+  clearTimeout(s.timer); s.pc?.close(); s.pc = null; s.pending = []; s.sent = false; s.prev = {}; s.sid = rnd(6);
+  const sid = s.sid;
+  s.tile.say(s.tries < 3 ? (s.tries ? 'Reconnexion…' : 'Connexion…')
+    : 'La connexion directe ne passe pas. Je continue d\'essayer.\nSi ça dure, l\'une des deux box ou un VPN la bloque sans doute.');
+  s.timer = setTimeout(() => retry(id, s, sid), 14000);
+  const dec = await efficient('decode');
+  s.sentView = s.view; room.send({ t: 'watch', to: id, sid, dec, view: s.view });
+}
+function retry(id, s, sid) {
+  if (watching.get(id) !== s || s.sid !== sid) return;
+  clearTimeout(s.timer); s.sid = null; s.tries++;
+  s.tile.say('Reconnexion…');
+  s.timer = setTimeout(() => connect(id, s), Math.min(500 * 2 ** (s.tries - 1), 10000));
+}
+async function onOffer(m) {
+  const id = m.from, s = watching.get(id); if (!s || s.sid !== m.sid || s.pc) return;
+  const pc = s.pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }), sid = s.sid;
+  pc.ontrack = e => {
+    // Petite réserve d'images : assez pour rattraper les paquets perdus, sans délai gênant.
+    try { e.receiver.jitterBufferTarget = 100; } catch {}
+    if (s.tile.video.srcObject !== e.streams[0]) s.tile.video.srcObject = e.streams[0];
+    s.tile.video.play().catch(() => {});
+  };
+  pc.onconnectionstatechange = () => {
+    if (s.pc !== pc) return;
+    const st = pc.connectionState;
+    if (st === 'connected') { clearTimeout(s.timer); s.tries = 0; s.tile.say(''); }
+    else if (st === 'failed') retry(id, s, sid);
+    else if (st === 'disconnected') { clearTimeout(s.timer); s.timer = setTimeout(() => { if (pc.connectionState !== 'connected') retry(id, s, sid); }, 4000); }
+  };
+  await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); flushCands(s);
+  const answer = await pc.createAnswer();
+  const ready = gather(s, id, 'viewer');
+  await pc.setLocalDescription({ type: 'answer', sdp: stereo(answer.sdp) });
+  await ready;
+  if (s.pc !== pc) return;
+  s.sent = true; room.send({ t: 'answer', to: id, sid, sdp: pc.localDescription.sdp });
+}
+function unwatch(id) {
+  const s = watching.get(id); if (!s) return;
+  watching.delete(id); clearTimeout(s.timer); s.pc?.close(); s.tile.el.remove();
+  if (s.sid) room.send({ t: 'unwatch', to: id, sid: s.sid });
+  layout(); renderPeers();
+}
+
+/* ---------- Interface ---------- */
+function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
+function makeTile(id) {
+  const name = peers.get(id)?.name || 'Ami';
+  const video = el('video', { autoplay: true, playsInline: true }), msg = el('div', { className: 'msg' });
+  msg.style.whiteSpace = 'pre-line';
+  const info = el('span', { className: 'info' });
+  const vol = el('input', { type: 'range', min: 0, max: 100, value: 100, title: 'Volume' }); vol.setAttribute('aria-label', `Volume de ${name}`);
+  vol.oninput = () => { video.volume = vol.value / 100; };
+  const box = el('div', { className: 'tile' }), hud = el('div', { className: 'hud' });
+  const mute = el('button', { textContent: 'Couper le son', onclick: () => { video.muted = !video.muted; mute.textContent = video.muted ? 'Remettre le son' : 'Couper le son'; } });
+  video.onclick = () => { if (watching.size > 1) { focused = focused === id ? null : id; layout(); } };
+  const full = () => document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen();
+  video.ondblclick = full;
+  box.append(video, hud, msg, el('div', { className: 'bar' }, el('span', { className: 'who', textContent: name }), info, mute, vol,
+    el('button', { textContent: 'Plein écran', onclick: full }), el('button', { textContent: 'Fermer', onclick: () => unwatch(id) })));
+  $('stage').append(box);
+  return { el: box, video, info, hud, name, say: t => { msg.textContent = t; msg.hidden = !t; } };
+}
+let focused = null, viewTimer;
+// Place les streams pour qu'ils soient tous visibles et le plus grands possible, sans défilement.
+function layout() {
+  const stage = $('stage'), n = watching.size, W = stage.clientWidth, H = stage.clientHeight;
+  const G = document.fullscreenElement === stage ? 4 : 10, R = 16 / 9;
+  if (!watching.has(focused)) focused = null;
+  const big = n > 1 ? focused : null;
+  $('empty').hidden = n > 0; $('wall').hidden = !n; $('grid').hidden = !big;
+  stage.classList.toggle('multi', n > 1);
+  if (!n || !W || !H) return;
+  const put = (s, x, y, w, h) => {
+    Object.assign(s.tile.el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    const px = (document.fullscreenElement === s.tile.el ? screen.height : Math.min(h, w / R)) * devicePixelRatio * 0.85;
+    s.view = Object.keys(USEFUL).map(Number).find(r => r >= px) || 2160;
+  };
+  if (big) {
+    const side = W / H > 1.2, k = n - 1; // vignettes à droite, ou en bas si la page est étroite
+    const w = side ? Math.min(W * 0.22, ((H - G * (k - 1)) / k) * R) : Math.min(H * 0.22 * R, (W - G * (k - 1)) / k), h = w / R;
+    put(watching.get(big), 0, 0, side ? W - w - G : W, side ? H : H - h - G);
+    let i = 0;
+    for (const [id, s] of watching) if (id !== big) { side ? put(s, W - w, i * (h + G), w, h) : put(s, i * (w + G), H - h, w, h); i++; }
+  } else {
+    let best = { w: 0 };
+    for (let c = 1; c <= n; c++) {
+      const r = Math.ceil(n / c), w = Math.min((W - G * (c - 1)) / c, ((H - G * (r - 1)) / r) * R);
+      if (w > best.w) best = { w, c, r };
+    }
+    const { w, c, r } = best, h = w / R, top = (H - r * h - G * (r - 1)) / 2;
+    [...watching.values()].forEach((s, i) => {
+      const row = Math.floor(i / c), inRow = Math.min(c, n - row * c), left = (W - inRow * w - G * (inRow - 1)) / 2;
+      put(s, left + (i % c) * (w + G), top + row * (h + G), w, h);
+    });
+  }
+  clearTimeout(viewTimer);
+  viewTimer = setTimeout(() => {
+    for (const [id, s] of watching) if (s.sid && s.view !== s.sentView) { s.sentView = s.view; room.send({ t: 'view', to: id, sid: s.sid, h: s.view }); }
+  }, 800);
+}
+new ResizeObserver(layout).observe($('stage'));
+document.addEventListener('fullscreenchange', layout);
+function renderNet() {
+  const n = room.links.filter(l => l.ready).length;
+  $('net').textContent = n ? 'Connecté au groupe' : 'Connexion au groupe…';
+}
+function renderPeers() {
+  const closed = [...peers].filter(([id, p]) => p.live && !watching.has(id)).length;
+  $('all').hidden = !closed; $('all').textContent = closed > 1 ? `Tout regarder (${closed})` : 'Regarder le stream';
+  $('peers').replaceChildren(...(peers.size ? [...peers].map(([id, p]) => {
+    const r = el('div', { className: 'peer' }, el('span', { className: 'dot' + (p.live ? ' live' : '') }), el('b', { textContent: p.name, title: p.name }));
+    if (p.live) r.append(watching.has(id) ? el('button', { textContent: 'Fermer', onclick: () => unwatch(id) })
+                                          : el('button', { className: 'main', textContent: 'Regarder', onclick: () => watch(id) }));
+    return r;
+  }) : [el('p', { className: 'dim small', textContent: 'Personne pour l\'instant. Envoie-leur le fichier et le code du groupe.' })]));
+}
+function renderMine() {
+  $('go').textContent = local ? 'Arrêter mon stream' : 'Streamer mon écran';
+  $('go').classList.toggle('main', !local);
+  $('myStats').hidden = !local; $('tip').hidden = !!local;
+  if (local && !viewers.size) $('myStats').replaceChildren(el('span', { textContent: 'En direct. Personne ne regarde : la capture est au ralenti.' }));
+  document.title = local ? '● StreamFriends' : 'StreamFriends';
+}
+let toastTimer;
+function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 7000); }
+
+const num = (n, d = 1) => n.toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: d });
+const rate = (prev, r, field) => prev.ts ? Math.max(0, (r[field] - prev[field]) * 8 / (r.timestamp - prev.ts) / 1000) : 0;
+window.lastStats = {};
+const used = { up: 0, down: 0 }; // octets de vidéo depuis l'ouverture
+const size = b => b >= 1e9 ? `${num(b / 1e9, 2)} Go` : `${num(b / 1e6, 0)} Mo`;
+let cpu = '';
+try { // charge du PC entier, par paliers : le navigateur ne donne pas de pourcentage
+  const po = new PressureObserver(r => { cpu = { nominal: 'légère', fair: 'moyenne', serious: 'élevée', critical: 'critique' }[r.at(-1).state] || ''; });
+  po.observe('cpu', { sampleInterval: 2000 }).catch(() => {});
+} catch {}
+
+let mini = null;
+const miniText = { up: '', down: '' };
+async function toggleMini() {
+  if (mini) return mini.close();
+  try { mini = await documentPictureInPicture.requestWindow({ width: 270, height: 74 }); }
+  catch (e) { return toast(`Mini-fenêtre impossible : ${e.message}`); }
+  mini.document.title = 'StreamFriends';
+  mini.document.head.append(el('style', { textContent: 'body{margin:0;padding:6px 10px;background:#14161b;color:#eceef2;font:12.5px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}.dim{color:#a0a7b5}.bad{color:#f3c05b}' }));
+  mini.addEventListener('pagehide', () => { mini = null; $('mini').textContent = 'Mini-fenêtre par-dessus le jeu'; });
+  $('mini').textContent = 'Fermer la mini-fenêtre';
+  renderUsage();
+}
+function renderUsage() {
+  const load = cpu && `Processeur : charge ${cpu}`, hot = cpu === 'élevée' || cpu === 'critique';
+  $('usage').replaceChildren(el('span', { textContent: `${size(used.up)} envoyés, ${size(used.down)} reçus` }), ...(load ? [el('span', { className: hot ? 'bad' : '', textContent: load })] : []));
+  if (!mini) return;
+  const lines = [miniText.up, miniText.down].filter(Boolean).map(x => el('div', { textContent: x }));
+  if (!lines.length) lines.push(el('div', { textContent: 'Aucun stream en cours' }));
+  if (load) lines.push(el('div', { className: hot ? 'bad' : 'dim', textContent: load }));
+  mini.document.body.replaceChildren(...lines);
+}
+setInterval(async () => {
+  miniText.up = local ? 'Envoi : personne ne regarde' : ''; miniText.down = '';
+  if (local && viewers.size) {
+    let total = 0, srcFps = null, slowest = Infinity, soft = false; const lines = [];
+    for (const [id, s] of viewers) {
+      if (s.pc.connectionState !== 'connected') continue;
+      const st = await s.pc.getStats(); let v, rtt, codec, loss = 0;
+      st.forEach(r => {
+        if (r.type === 'outbound-rtp' && r.kind === 'video') v = r;
+        if (r.type === 'media-source' && r.kind === 'video' && r.width) { source = [r.width, r.height]; srcFps = r.framesPerSecond || 0; }
+        if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') rtt = r.currentRoundTripTime * 1000;
+        if (r.type === 'remote-inbound-rtp' && r.kind === 'video') loss = (r.fractionLost || 0) * 100;
+      });
+      if (!v) continue;
+      adapt(s, (v.targetBitrate || 0) / 1e6);
+      codec = st.get(v.codecId)?.mimeType.split('/')[1] || '?';
+      used.up += Math.max(0, v.bytesSent - (s.prev.bytesSent || 0));
+      const mbps = rate(s.prev, v, 'bytesSent'); s.prev = { ts: v.timestamp, bytesSent: v.bytesSent }; total += mbps;
+      const hw = v.powerEfficientEncoder === true; soft ||= !hw; slowest = Math.min(slowest, Math.round(v.framesPerSecond || 0));
+      window.lastStats['out:' + id] = { codec, hw, impl: v.encoderImplementation, w: v.frameWidth, h: v.frameHeight, fps: v.framesPerSecond, mbps, loss, rtt, limit: v.qualityLimitationReason,
+        encodeMs: v.framesEncoded ? 1000 * v.totalEncodeTime / v.framesEncoded : 0 };
+      lines.push(el('span', { textContent: `${peers.get(id)?.name || 'Ami'} : ${v.frameHeight || '?'}p, ${Math.round(v.framesPerSecond || 0)} IPS, ${num(mbps)} Mb/s` + (loss >= 1 ? `, ${num(loss)} % de pertes` : '') }));
+      lines.push(el('span', { className: hw ? 'good' : 'bad', textContent: hw ? `Encodé par la carte graphique (${codec})` : `Encodé par le processeur (${codec}) : tes jeux peuvent ralentir` }));
+    }
+    if (srcFps !== null) unstick(srcFps);
+    if (local && lines.length) miniText.up = `Envoi : ${slowest} IPS · ${num(total)} Mb/s · ${lines.length / 2} spect.${soft ? ' · encodage lent' : ''}`;
+    if (local && lines.length) $('myStats').replaceChildren(el('span', { textContent: `En direct, ${num(total)} Mb/s envoyés` }), ...lines);
+  }
+  let down = 0, seen = 0, low = Infinity;
+  for (const [id, s] of watching) {
+    if (s.pc?.connectionState !== 'connected') { s.tile.hud.textContent = s.tile.name; continue; }
+    const st = await s.pc.getStats(); let v, rtt = 0;
+    st.forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'video') v = r; if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') rtt = r.currentRoundTripTime * 1000; });
+    if (!v) continue;
+    used.down += Math.max(0, v.bytesReceived - (s.prev.bytesReceived || 0));
+    const mbps = rate(s.prev, v, 'bytesReceived'); down += mbps; seen++; low = Math.min(low, Math.round(v.framesPerSecond || 0)); s.prev = { ts: v.timestamp, bytesReceived: v.bytesReceived };
+    const codec = st.get(v.codecId)?.mimeType.split('/')[1] || '?';
+    window.lastStats['in:' + id] = { codec, hw: v.powerEfficientDecoder, impl: v.decoderImplementation, w: v.frameWidth, h: v.frameHeight, fps: v.framesPerSecond, mbps, rtt,
+      dropped: v.framesDropped, freezes: v.freezeCount, lost: v.packetsLost, jitterMs: v.jitterBufferEmittedCount ? 1000 * v.jitterBufferDelay / v.jitterBufferEmittedCount : 0 };
+    s.tile.hud.textContent = `${s.tile.name} · ${Math.round(v.framesPerSecond || 0)} IPS · ${num(mbps)} Mb/s`;
+    s.tile.info.textContent = `${v.frameHeight || '?'}p, ${codec}, ping ${Math.round(rtt)} ms`;
+  }
+  if (seen) miniText.down = `Réception : ${low} IPS · ${num(down)} Mb/s · ${seen} stream${seen > 1 ? 's' : ''}`;
+  renderUsage();
+}, 2000);
+
+/* ---------- Démarrage ---------- */
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 signes sans I, O, 0, 1 : 20 signes = 100 bits
+const clean = c => c.toUpperCase().replace(/[^A-Z0-9]/g, '');
+const pretty = c => clean(c).match(/.{1,5}/g)?.join('-') || '';
+const store = { get: k => { try { return localStorage.getItem('sf.' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('sf.' + k, v); } catch {} } };
+
+$('gen').onclick = () => { $('code').value = pretty([...crypto.getRandomValues(new Uint8Array(20))].map(b => ALPHA[b & 31]).join('')); };
+$('joinForm').onsubmit = async e => {
+  e.preventDefault();
+  const code = clean($('code').value);
+  if (code.length !== 20) return toast('Le code du groupe doit faire 20 caractères. Clique sur « Créer » pour en générer un.');
+  room.name = $('name').value.trim() || 'Ami';
+  store.set('name', room.name); store.set('code', code);
+  $('join').hidden = true; $('app').hidden = false; renderPeers(); renderMine();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {} // le code ne reste pas dans la barre d'adresse
+  await room.open(code);
+};
+$('go').onclick = () => local ? stopStream() : startStream();
+$('quality').onchange = () => { store.set('quality', $('quality').value); retune(); };
+$('budget').onchange = () => { store.set('budget', $('budget').value); retune(); };
+$('all').onclick = () => { for (const [id, p] of peers) if (p.live) watch(id); };
+$('auto').onchange = () => { store.set('auto', $('auto').checked ? '1' : ''); if ($('auto').checked) $('all').onclick(); };
+$('grid').onclick = () => { focused = null; layout(); };
+$('wall').onclick = () => $('stage').requestFullscreen().catch(() => toast('Le navigateur a refusé le plein écran. Essaie la touche F11.'));
+const showHud = on => { $('hudOn').checked = on; $('stage').classList.toggle('nohud', !on); store.set('hud', on ? '1' : '0'); };
+$('hudOn').onchange = () => showHud($('hudOn').checked);
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'i' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.target.matches('input[type=text],select')) showHud(!$('hudOn').checked); });
+$('mini').hidden = !('documentPictureInPicture' in window);
+$('mini').onclick = toggleMini;
+
+// Version en ligne : un seul lien, toujours à jour. Le code du groupe est après le # du lien,
+// partie que le navigateur n'envoie jamais au site.
+const online = location.protocol === 'https:';
+if (online) {
+  $('copy').textContent = 'Copier le lien d\'invitation';
+  const check = async () => {
+    try {
+      const v = (await (await fetch(location.pathname, { cache: 'no-store' })).text()).match(/const VERSION = '([^']+)'/)?.[1];
+      if (v && v !== VERSION) $('update').hidden = false;
+    } catch {}
+  };
+  setInterval(check, 600000);
+  $('update').onclick = () => location.reload();
+}
+$('copy').onclick = async () => {
+  const pure = pretty(store.get('code') || $('code').value), code = online ? `${location.origin}${location.pathname}#${pure}` : pure;
+  try { await navigator.clipboard.writeText(code); toast(`${online ? 'Lien' : 'Code'} copié. Envoie-le uniquement à tes amis.`); } catch { toast(`Code du groupe : ${pure}`); }
+};
+$('leave').onclick = () => { stopStream(); store.set('code', ''); location.hash = ''; location.reload(); };
+function sayBye() { if (room.bye) room.links.forEach(l => l.send(room.bye)); }
+addEventListener('pagehide', sayBye);
+addEventListener('beforeunload', e => { if (local) e.preventDefault(); });
+
+$('name').value = store.get('name') || '';
+$('code').value = pretty(location.hash) || pretty(store.get('code') || '');
+$('quality').value = store.get('quality') || 'std'; $('budget').value = store.get('budget') || '0';
+$('auto').checked = store.get('auto') === '1'; showHud(store.get('hud') !== '0');
+{
+  const chromium = !!navigator.userAgentData?.brands?.some(b => b.brand === 'Chromium');
+  if (!navigator.mediaDevices?.getDisplayMedia || !window.RTCPeerConnection || !crypto.subtle) {
+    $('compat').textContent = 'Ce navigateur ne peut pas faire tourner StreamFriends. Ouvre ce fichier avec Chrome ou Edge.'; $('compat').hidden = false;
+  } else if (!chromium) {
+    $('compat').textContent = 'Utilise plutôt Chrome ou Edge : ailleurs, le son et l\'encodage par la carte graphique peuvent manquer.'; $('compat').hidden = false;
+  }
+}
+</script>
+</body>
+</html>
