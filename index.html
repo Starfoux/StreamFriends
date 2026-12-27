@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Seul le script de ce fichier peut s'exécuter, et il ne peut contacter que ces deux serveurs. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xAvVK/J8LTYqnW/bwPnkNddlTYEtO1QRw4bBOeXFWC4='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fFZ6HNZFHflFRttGTjZIVCXO3MI1J/SWwehoJKA0fA8='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -354,7 +354,7 @@ const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toStr
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 /* ---------- Réglages ---------- */
-const VERSION = '5';
+const VERSION = '6';
 // Serveurs publics servant uniquement à mettre les PC en relation. Les messages y sont chiffrés
 // avec le code du groupe ; la vidéo n'y passe jamais.
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
@@ -1206,14 +1206,21 @@ $('mini').onchange = toggleMini;
 const online = location.protocol === 'https:';
 if (online) {
   $('copyText').textContent = 'Copier le lien d\'invitation';
-  const check = async () => {
+  let latest = VERSION;
+  // Adresse propre à chaque version : le navigateur ne peut pas ressortir une ancienne page gardée en mémoire.
+  const install = () => location.replace(`${location.pathname}?v=${encodeURIComponent(latest)}${location.hash}`);
+  const check = async first => {
     try {
-      const v = (await (await fetch(location.pathname, { cache: 'no-store' })).text()).match(/const VERSION = '([^']+)'/)?.[1];
-      if (v && v !== VERSION) $('update').hidden = false;
+      const v = (await (await fetch(location.pathname, { cache: 'no-store' })).text()).match(/const VERSION = '(\d+)'/)?.[1];
+      if (!v || +v <= +VERSION) return;
+      latest = v; $('update').hidden = false;
+      // À l'ouverture, on se met à jour tout seul ; ensuite, jamais sans un clic, pour ne rien couper.
+      if (first && !local && !watching.size && new URLSearchParams(location.search).get('v') !== v) install();
     } catch {}
   };
-  setInterval(check, 600000);
-  $('update').onclick = () => location.reload();
+  check(true); setInterval(check, 600000, false);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(false); });
+  $('update').onclick = install;
 }
 $('copy').onclick = async () => {
   const pure = pretty(store.get('code') || $('code').value), code = online ? `${location.origin}${location.pathname}#${pure}` : pure;
