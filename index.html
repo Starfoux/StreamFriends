@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Seul le script de ce fichier peut s'exécuter, et il ne peut contacter que ces deux serveurs. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; manifest-src 'self'; script-src 'sha256-4HTXHiN/cPRjvkHd3Zg025HvapEud0gwNFqZih4UGNo='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; manifest-src 'self'; script-src 'sha256-AT1JwQAUazTqWgXXKklb+c2AWEay+YvBNbKl114fLT8='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -133,10 +133,10 @@ header h2{font-size:23px;line-height:1.25}
 .salon{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;padding:12px;background:#11152b;border:1px solid #262c52;border-radius:18px}
 .salon.in{border-color:#4a4fb0}
 .salon h2{font-size:16px;line-height:1.3}.salon p{font-size:12.5px;color:var(--dim)}
-.mine{display:flex;gap:6px}.mine button{height:38px}.mine .sq{flex:1;width:auto;min-width:0;border-radius:10px}.mine .sq svg.i{width:20px;height:20px}
+.mine{display:flex;gap:6px}.salon.in .mine{gap:4px}.mine button{height:38px}.mine .sq{flex:1;width:auto;min-width:0;border-radius:10px}.mine .sq svg.i{width:20px;height:20px}
 .salon:not(.in) .mine .sq{flex:0 0 42px}#voiceGo:not(.sq){order:-1;flex:1;padding-inline:8px;font-size:14.5px}
-#voices{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px;border-radius:12px;background:#0b0e22}#voices[hidden]{display:none}
-#voices button{justify-content:flex-start;gap:6px;min-width:0;padding:4px 6px;border-color:transparent;border-radius:8px;background:#ffffff0d;font-size:13px;white-space:nowrap}#voices button:hover{background:#ffffff1f}#voices button[aria-pressed=true]{background:var(--grad);border-color:#8f9bff}#voices i{width:18px;font-style:normal;text-align:center}#voices svg.i{width:18px;height:18px}#voices .tune{grid-column:1/-1;justify-content:center;border-color:#4d5690}
+:is(#voices,#pads){display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px;border-radius:12px;background:#0b0e22}:is(#voices,#pads)[hidden]{display:none}
+:is(#voices,#pads) button{justify-content:flex-start;gap:6px;min-width:0;padding:4px 6px;border-color:transparent;border-radius:8px;background:#ffffff0d;font-size:13px;white-space:nowrap}:is(#voices,#pads) button:hover{background:#ffffff1f}:is(#voices,#pads) button[aria-pressed=true]{background:var(--grad);border-color:#8f9bff}:is(#voices,#pads) i{width:18px;font-style:normal;text-align:center}:is(#voices,#pads) svg.i{width:18px;height:18px}:is(#voices,#pads) .tune{grid-column:1/-1;justify-content:center;border-color:#4d5690}
 #fxBtn[aria-expanded=true]{border-color:#8f9bff}
 #seats{display:grid;grid-template-columns:minmax(0,1fr);gap:21px;padding-top:20px}
 .seat{--c:#39405f;position:relative;height:60px;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:start;gap:3px;padding:0 74px 0 8px;border:1.5px solid #ffffff1f;border-radius:14px;background:linear-gradient(90deg,#181d3e 30%,color-mix(in srgb,var(--c) 65%,#181d3e))}
@@ -224,7 +224,19 @@ header h2{font-size:23px;line-height:1.25}
 #memeDrop{display:grid;place-items:center;gap:10px;min-height:150px;padding:14px;border:2px dashed #4d5690;border-radius:16px;text-align:center}#memeDrop.over{border-color:var(--sky);background:#171c38}
 #memeView canvas{display:block;max-width:100%;max-height:220px;border-radius:10px}
 .card .tool{flex:none;padding:8px;border-radius:10px}#blocks{display:grid;gap:9px}
-@media(prefers-reduced-motion:reduce){.meme,.meme.fall,.meme.spin,.meme.shake,.meme.cross{left:50%!important;animation:none}}
+/* « Max est en ligne » : un petit panneau en bas à droite, au-dessus de la barre de commande */
+.pokes{position:fixed;inset:auto 0 122px auto;margin:0;padding:6px 0 6px 40px;border:0;background:none;overflow:hidden;display:none;gap:10px;justify-items:end;color:inherit;pointer-events:none}.pokes:popover-open{display:grid}
+.poke{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:12px;max-width:min(320px,86vw);padding:9px 20px 9px 11px;border:1px solid #5b5fd8;border-right:0;border-radius:16px 0 0 16px;background:#171c38;box-shadow:0 8px 30px #0009;font-size:15px;animation:slip .45s cubic-bezier(.2,1.3,.4,1) both,away .4s 5.600s ease-in forwards}
+:fullscreen~.pokes,:root:has(:fullscreen) .pokes,.solo .pokes{bottom:22px}.tel .pokes{bottom:calc(72px + env(safe-area-inset-bottom))}
+#pokeAsk{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:13px 16px;border:1px solid #5b5fd8;border-radius:16px;background:#171c38}#pokeAsk[hidden]{display:none}#pokeAsk p{flex:1 1 260px}
+.poke .avatar{overflow:hidden}.poke span{min-width:0}.poke b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.poke small{display:flex;align-items:center;gap:7px;color:#cdd2ea;font-size:13.5px}
+.poke.ask{display:grid;gap:10px;padding:12px 14px;cursor:default;animation:slip .45s cubic-bezier(.2,1.3,.4,1) both}.poke.ask>div{display:flex;align-items:center;gap:9px}.poke.ask b{flex:1}.poke.ask button{padding:7px 13px;font-size:14px}.poke.ask .x{padding:3px;border:0;background:none}.poke.ask .x svg.i{width:18px;height:18px}
+.poke.again{animation:nudge .4s ease-out,away .4s 5.600s ease-in forwards}@keyframes nudge{40%{transform:translateX(-12px)}}
+@keyframes slip{from{transform:translateX(105%)}}@keyframes away{to{transform:translateX(105%)}}
+@media(prefers-reduced-motion:reduce){.poke,.poke.again{animation:none}}
+#pads{max-height:290px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a3050 transparent}.seat .sfx{position:absolute;right:74px;top:-9px;font-style:normal;font-size:21px;pointer-events:none;animation:pop .3s cubic-bezier(.2,1.7,.4,1) both}
+#sndFromRow{display:flex;align-items:center;gap:14px}#sndFromRow input{flex:1;min-width:0}#sndIcons{display:flex;flex-wrap:wrap;gap:6px}#sndIcons button{width:40px;height:38px;padding:0;font-size:19px}#sndIcons button[aria-pressed=true]{background:var(--grad);border-color:#8f9bff}
+@media(prefers-reduced-motion:reduce){.seat .sfx{animation:none}.meme,.meme.fall,.meme.spin,.meme.shake,.meme.cross{left:50%!important;animation:none}}
 /* streams */
 #stage{position:absolute;inset:14px}
 #stage:fullscreen{background:#000}
@@ -260,7 +272,7 @@ header h2{font-size:23px;line-height:1.25}
 dialog{width:min(92vw,560px);padding:28px 30px;border:1px solid #5b5fd8;border-radius:22px;background:#0d1124;color:var(--text)}
 dialog::backdrop{background:#03040ccc}
 kbd{flex:none;max-width:100%;padding:1px 7px;border:1px solid #4d5690;border-bottom-width:2px;border-radius:6px;background:#0b0e22;font-family:inherit;font-size:12px;font-weight:600;line-height:1.5;color:#dfe3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#voices kbd{margin-left:auto;padding:0 4px;font-size:10.5px;text-align:center;min-width:19px}#voices button:has(kbd.long) i{display:none}#voices button span{overflow:hidden;text-overflow:ellipsis}.chip kbd{font-size:11px;padding:0 6px;margin-right:-5px}
+:is(#voices,#pads) kbd{margin-left:auto;padding:0 4px;font-size:10.5px;text-align:center;min-width:19px}:is(#voices,#pads) button:has(kbd.long) i{display:none}:is(#voices,#pads) button span{overflow:hidden;text-overflow:ellipsis}.chip kbd{font-size:11px;padding:0 6px;margin-right:-5px}
 #keyRows{display:grid;gap:7px}.keyRow{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;align-items:center;gap:7px;font-size:14px}.keyRow button{padding:4px 9px;border-radius:8px}.keyRow button.none{color:var(--dim);font-size:13px}.keyRow .del{padding:4px 0;color:var(--dim)}
 #keyMenu{position:fixed;margin:0;inset:auto;padding:6px;border:1px solid #5b5fd8;border-radius:12px;background:#0d1124;color:var(--text);box-shadow:0 10px 30px #000a}#keyMenu:popover-open{display:grid;gap:4px}#keyMenu button{justify-content:flex-start;padding:7px 13px;border-color:transparent;background:none;font-size:14px}#keyMenu button:is(:hover,:focus-visible){background:#ffffff1a}
 #keyBox{text-align:center}#keyHint{display:grid;place-content:center;min-height:88px;margin:4px 0 14px;border:1px dashed #5b5fd8;border-radius:14px;font-size:20px;font-weight:600;outline:none}#keyBox .makerEnd{justify-content:center;margin-top:18px}
@@ -286,7 +298,7 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
 @media(max-width:1500px){.num{min-width:0}.dock{gap:14px 20px;padding-inline:16px}.pill{min-width:200px}.group{gap:12px}}
 @media(max-width:1300px){.num svg.i,.dock .sep{display:none}}
 @media(max-width:1200px){.dock{gap:10px 14px;padding-inline:12px}.group{gap:8px}.sq{width:44px}.pill{min-width:0;padding-inline:18px}}
-@media(max-width:1000px){#app{grid-template-columns:250px minmax(0,1fr)}.dock{flex-wrap:wrap}.sq{width:46px}aside{padding-inline:10px}aside .brand{padding:0 6px;gap:11px}.brand .logo{width:36px;height:40px}aside h1{font-size:20px}nav button{gap:11px;padding-inline:12px;white-space:nowrap;font-size:14.5px}.salon{padding-inline:9px}.mine{gap:4px}#voices{padding:5px;gap:4px}#voices button{gap:4px;padding-inline:4px;font-size:11.5px}#voices i{width:16px}#copy{font-size:13px;gap:7px;padding-inline:8px}.fold .stack{padding-inline:11px}aside .check.small{gap:8px;font-size:12.5px}}
+@media(max-width:1000px){#app{grid-template-columns:250px minmax(0,1fr)}.dock{flex-wrap:wrap}.sq{width:46px}aside{padding-inline:10px}aside .brand{padding:0 6px;gap:11px}.brand .logo{width:36px;height:40px}aside h1{font-size:20px}nav button{gap:11px;padding-inline:12px;white-space:nowrap;font-size:14.5px}.salon{padding-inline:9px}.mine{gap:4px}:is(#voices,#pads){padding:5px;gap:4px}:is(#voices,#pads) button{gap:4px;padding-inline:4px;font-size:11.5px}:is(#voices,#pads) i{width:16px}#copy{font-size:13px;gap:7px;padding-inline:8px}.fold .stack{padding-inline:11px}aside .check.small{gap:8px;font-size:12.5px}}
 @media(max-width:720px){#app{height:auto;grid-template-columns:minmax(0,1fr)}aside{border-right:0}main{height:100vh}}
 @media(max-height:900px){aside{gap:11px;padding-block:15px 13px}nav button{padding-block:5px}.stack{gap:9px}}
 @media(max-height:800px){aside{gap:8px;padding-block:12px 10px}nav button{padding-block:3px}.foot button,.stack button{padding-block:5px}.fold summary{padding-block:6px}aside select{padding-block:5px}.field{gap:4px}.stack{gap:7px}.center{padding-block:18px;gap:10px}.center h2{font-size:26px;margin-top:4px}.screen{width:92px;height:74px}main{gap:13px;padding-block:12px}.dock{padding-block:11px}}
@@ -380,11 +392,13 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
         <button id="deafBtn" class="sq" hidden></button>
         <button id="camBtn" class="sq" data-i="cam" title="Caméra" aria-label="Caméra" hidden></button>
         <button id="fxBtn" class="sq" data-i="wave" title="Changer ma voix" aria-label="Changer ma voix" aria-controls="voices" aria-expanded="false"></button>
+        <button id="sndBtn" class="sq" data-i="pads" title="Boîte à sons" aria-label="Boîte à sons" aria-controls="pads" aria-expanded="false" hidden></button>
         <button id="faceBtn" class="sq" data-i="face" title="Mon personnage" aria-label="Mon personnage"></button>
         <button id="voiceGo" class="main">Rejoindre le salon</button>
       </div>
       <p id="linkHelp" role="status" hidden></p>
       <div id="voices" role="group" aria-label="Choisir ma voix" hidden></div>
+      <div id="pads" role="group" aria-label="Boîte à sons" hidden></div>
       <div id="people"><div id="seats" hidden></div><div id="others" hidden></div></div>
     </section>
 
@@ -446,6 +460,7 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
       <section class="page" id="p-home">
         <div class="home">
           <div class="homeTop"><h3>Amis connectés</h3><span class="gap"></span><button id="memeAll" data-i="meme" hidden>Envoyer un mème ou un texte</button></div>
+          <div id="pokeAsk" hidden><p>Voir quand un ami arrive ou rejoint le salon vocal, en bas à droite de ton écran, même quand StreamFriends est derrière ?</p><button type="button" id="pokeYes" class="main">Activer</button><button type="button" id="pokeNo">Non merci</button></div>
           <div class="cards" id="peers"></div>
         </div>
       </section>
@@ -478,13 +493,15 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
       <section class="page" id="p-settings" hidden>
         <div class="cards">
           <div class="set"><h3>Mon pseudo</h3><input type="text" id="rename" maxlength="24" autocomplete="off" aria-label="Mon pseudo"><p>Tes amis voient le changement tout de suite.</p></div>
-          <div class="set"><h3>Regarder</h3><label class="check"><input type="checkbox" class="switch" id="light">Recevoir en 30 images/s</label><p>Allège ton appareil et ta connexion, sans rien changer pour les autres spectateurs.</p><label class="check pcOnly" id="screensRow"><input type="checkbox" class="switch" id="screens">Rouvrir chaque fenêtre sur son écran</label></div>
+          <div class="set"><h3>Regarder</h3><label class="check"><input type="checkbox" class="switch" id="light">Recevoir en 30 images/s</label><p>Allège ton appareil et ta connexion, sans rien changer pour les autres spectateurs.</p><label class="check pcOnly" id="screensRow"><input type="checkbox" class="switch" id="screens">Rouvrir chaque fenêtre sur son écran</label><label class="check"><input type="checkbox" class="switch" id="duckOn">Baisser le son du stream quand un ami parle</label><label class="check" id="clipRow"><input type="checkbox" class="switch" id="clipOn">Pouvoir garder un clip de 30 secondes</label></div>
           <div class="set"><h3>Salon vocal</h3><label class="field"><span>Micro</span><select id="micSel"><option value="">Micro par défaut de Windows</option></select></label><label class="check"><input type="checkbox" class="switch" id="denoise">Réduire le bruit de fond</label><label class="slide gain"><span>Gain du micro</span><input type="range" id="gain" min="20" max="300" step="10"><b class="nums" id="gainText"></b></label><meter id="gauge" min="0" max="1" low="0.42" high="0.92" optimum="0.7" aria-label="Niveau de mon micro"></meter><p id="gaugeText" role="status"></p><button id="micTest"></button></div>
           <div class="set"><h3>Mèmes et textes</h3><label class="check"><input type="checkbox" class="switch" id="memesOn">Accepter ceux de mes amis</label><label class="check"><input type="checkbox" class="switch" id="tuneOn">Musique de l'effet Giga Chad</label><div id="blocks"></div></div>
+          <div class="set"><h3>Boîte à sons</h3><label class="check"><input type="checkbox" class="switch" id="sndOn">Entendre les sons du salon</label><label class="slide"><span>Volume</span><input type="range" id="sndVol" min="0" max="100" aria-label="Volume de la boîte à sons"></label><p>La boîte est commune : un son ajouté par l'un apparaît chez tous. Clic droit sur un son : raccourci, ou retrait.</p></div>
+          <div class="set"><h3>Amis en ligne</h3><label class="check"><input type="checkbox" class="switch" id="pokeOn">Me prévenir quand un ami arrive</label><p>Aussi quand il rejoint ou quitte le salon vocal, et quand il lance un stream.</p><label class="check"><input type="checkbox" class="switch" id="pokeSound">Avec un petit son</label><label class="check pcOnly"><input type="checkbox" class="switch" id="pokeAway">Aussi quand StreamFriends est derrière</label><p class="pcOnly">L'annonce sort alors en bas à droite de ton écran, par les notifications de Windows. Pendant un jeu en plein écran, Windows peut les bloquer.</p><button type="button" id="pokeTry">Voir un exemple</button></div>
           <div class="set nums"><h3>Consommation</h3><p id="usage"></p><p id="cpu"></p></div>
           <div class="set" id="deskSet" hidden><h3>Icône sur le bureau</h3><p>StreamFriends s'ouvre alors dans sa propre fenêtre, comme un logiciel, et reste toujours à jour.</p><button id="desk" class="main">Mettre sur le bureau</button></div>
           <div class="set pcOnly" id="keySet"><h3>Raccourcis clavier</h3><div id="keyRows"></div><select id="keyAdd" aria-label="Ajouter un raccourci pour une voix ou un effet"></select><p>Ils marchent quand StreamFriends, ou une de ses fenêtres, est devant. Pas encore pendant un jeu.</p></div>
-          <div class="set pcOnly"><h3>Souris</h3><p>Clic droit sur une voix ou un effet de caméra : lui donner un raccourci clavier.</p><p>Clic sur un stream ou une caméra : l'agrandir. Double-clic : plein écran.</p><p>Caméra ou personnage posé sur un stream : glisse-le où tu veux. Molette ou coins : changer sa taille. Double-clic : taille normale.</p><p>Survol d'un stream, puis la flèche : l'ouvrir dans sa propre fenêtre, à poser sur l'écran de ton choix.</p></div>
+          <div class="set pcOnly"><h3>Souris</h3><p>Clic droit sur une voix, un son ou un effet de caméra : lui donner un raccourci clavier.</p><p>Clic sur un stream ou une caméra : l'agrandir. Double-clic : plein écran.</p><p>Caméra ou personnage posé sur un stream : glisse-le où tu veux. Molette ou coins : changer sa taille. Double-clic : taille normale.</p><p>Survol d'un stream, puis la flèche : l'ouvrir dans sa propre fenêtre, à poser sur l'écran de ton choix.</p></div>
           <div class="set"><h3>Confidentialité</h3><p>L'image et le son vont directement d'un PC à l'autre, chiffrés. Toute personne qui a le code peut entrer : envoie-le seulement en privé.</p></div>
           <div class="set"><h3>Nouveautés</h3><p>Ce qui a changé dans les dernières versions.</p><button type="button" id="news">Voir les nouveautés</button></div>
         </div>
@@ -501,6 +518,15 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
   <p class="dim small">Une touche seule, ou une combinaison : Ctrl + Maj + 1, Alt + V, ou même K + L. Relâche pour valider, Échap pour annuler.</p>
   <form method="dialog" class="makerEnd"><button>Annuler</button></form>
 </dialog>
+<dialog id="sndBox" aria-labelledby="sndTitle">
+  <h2 id="sndTitle">Ajouter un son pour tous</h2>
+  <div class="boxBody"><label class="field"><span>Nom</span><input type="text" id="sndName" maxlength="20" autocomplete="off"></label>
+    <div id="sndIcons" role="group" aria-label="Dessin"></div>
+    <label class="slide" id="sndFromRow"><span>Début</span><input type="range" id="sndFrom" min="0" step="0.1"><b id="sndFromText" class="nums"></b></label>
+    <p class="dim small" id="sndHint"></p></div>
+  <div class="makerEnd"><button type="button" id="sndTry">Écouter</button><button type="button" id="sndNo">Annuler</button><button type="button" id="sndAdd" class="main">Ajouter pour tous</button></div>
+</dialog>
+<input type="file" id="sndFile" accept="audio/*,video/mp4,video/webm" hidden>
 <dialog id="newsBox" aria-labelledby="newsTitle">
   <h2 id="newsTitle">Quoi de neuf ?</h2>
   <div id="newsList" tabindex="0"></div>
@@ -560,7 +586,7 @@ const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toStr
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 /* ---------- Réglages ---------- */
-const VERSION = '10';
+const VERSION = '11';
 // Serveurs publics servant uniquement à mettre les PC en relation. Les messages y sont chiffrés
 // avec le code du groupe ; la vidéo n'y passe jamais.
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
@@ -643,6 +669,7 @@ const makeRoom = (onMsg, onState) => ({
     const bits = new Uint8Array(await crypto.subtle.deriveBits(
       { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('StreamFriends v1'), iterations: 200000 }, base, 512));
     this.key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    this.tag = [...bits.slice(52, 60)].map(b => b.toString(16).padStart(2, '0')).join('');
     const topic = 'streamfriends/1/' + [...bits.slice(32, 52)].map(b => b.toString(16).padStart(2, '0')).join('');
     // Préparé d'avance : au moment où la page se ferme, il est trop tard pour chiffrer.
     this.bye = await this.seal({ t: 'bye' });
@@ -668,7 +695,67 @@ const makeRoom = (onMsg, onState) => ({
   },
   close() { this.links.forEach(l => l.close()); }
 });
-const room = makeRoom(m => onMessage(m), up => { renderNet(); if (up) hello(null, true); });
+const room = makeRoom(m => onMessage(m), up => { renderNet(); if (up) { upAt = Date.now(); hello(null, true); } });
+
+/* ---------- « Max est en ligne » ---------- */
+let upAt = 0; const leftAt = new Map(); // pseudo -> dernière fois qu'on l'a vu
+const whoKey = n => n.trim().toLowerCase();
+// Une vraie arrivée : ni les amis déjà là quand j'arrive (ils répondent à mon bonjour), ni une page rechargée, ni un deuxième appareil.
+function cameIn(id, name, asks) {
+  if (!asks && Date.now() - upAt < 8000) return false;
+  if (Date.now() - (leftAt.get(whoKey(name)) || 0) < 120000) return false;
+  return ![...peers].some(([k, p]) => k !== id && whoKey(p.name) === whoKey(name));
+}
+function pokeLayer(doc) { // au-dessus de tout, même d'un stream en plein écran
+  let l = doc.querySelector('body>.pokes');
+  if (!l) { l = doc.createElement('div'); l.className = 'pokes'; l.popover = 'manual'; l.setAttribute('role', 'status'); doc.body.append(l); }
+  if (!l.childElementCount) { if (l.matches(':popover-open')) l.hidePopover(); l.showPopover(); }
+  return l;
+}
+const NEWSTATE = { on: ['on', 'est en ligne'], voice: ['on', 'a rejoint le salon vocal'], out: ['', 'a quitté le salon vocal'], live: ['live', 'streame son écran'], clip: ['', 'a gardé un clip de ton stream'], clipAll: ['', 'a gardé un clip de ton stream, avec les voix'], clipVoice: ['', 'a gardé un clip avec les voix du salon'] };
+const clippedAt = new Map();
+// Un seul panneau par ami : si son état change pendant qu'il est affiché, le texte change sur place.
+function poke(name, face, state) {
+  if (!$('pokeOn').checked) return;
+  const [dot, text] = NEWSTATE[state], key = whoKey(name);
+  if (state.startsWith('clip')) return panel(key, name, face, dot, text);
+  if ($('pokeSound').checked && !voice.deaf && state !== 'out' && !(state === 'voice' && voice.id)) ding(); // dans le salon, son propre son d'entrée joue déjà
+  panel(key, name, face, dot, text);
+  if (!document.hidden && document.hasFocus()) return; // StreamFriends n'est pas devant : on prévient aussi en bas à droite de l'écran
+  if (mini) { whisper = `${name} ${text}`; renderDocks(); clearTimeout(whisperTimer); whisperTimer = setTimeout(() => { whisper = ''; renderDocks(); }, 6000); }
+  if ($('pokeAway').checked && canNote()) sayNote(key, `${name} ${text}`);
+}
+function panel(key, name, face, dot, text) {
+  for (const doc of [...(document.hidden ? [] : [document]), ...openWins().map(w => w.document)]) {
+    const l = pokeLayer(doc), what = () => [el('i', { className: 'dot ' + dot }), text]; let e = [...l.children].find(x => x.who === key);
+    if (e) { e.querySelector('small').replaceChildren(...what()); e.classList.add('again'); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; }
+    else {
+      e = el('div', { className: 'poke', title: 'Fermer', who: key }, el('div', { className: 'avatar' }, makeHead(face).svg), el('span', {}, el('b', { textContent: name }), el('small', {}, ...what())));
+      e.onclick = () => { clearTimeout(e.timer); e.remove(); if (!l.childElementCount && l.matches(':popover-open')) l.hidePopover(); };
+      if (l.childElementCount > 3) l.firstElementChild.onclick(); l.append(e);
+    }
+    clearTimeout(e.timer); e.timer = setTimeout(e.onclick, 6000);
+  }
+}
+const noteOf = new Map(); // la notification de Windows affichée pour chaque ami : elle aussi est remplacée, jamais empilée
+function sayNote(key, text) {
+  try {
+    const n = new Notification(text, { body: 'StreamFriends', tag: 'ami-' + key, renotify: true, silent: true, ...(location.protocol === 'https:' ? { icon: 'icone-192.png' } : {}) });
+    noteOf.set(key, n); n.onclick = () => { window.focus(); n.close(); }; setTimeout(() => { if (noteOf.get(key) === n) { noteOf.delete(key); n.close(); } }, 8000);
+  } catch (e) { console.warn('notification', e); }
+}
+const canNote = () => !isPhone && 'Notification' in window && Notification.permission === 'granted';
+async function ding() { // deux notes douces et brèves ; un lecteur à part, pour ne rien changer au vocal
+  let a; try {
+    a = new AudioContext(); await Promise.race([a.resume(), sleep(1500)]); if (a.state !== 'running') return; // Chrome attend un premier clic dans la page
+    [784, 1175].forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + 0.03 + i * 0.09;
+      o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.34);
+    });
+    await sleep(700);
+  } catch {} finally { a?.close().catch(() => {}); }
+}
 
 /* ---------- Présence et messages ---------- */
 const peers = new Map();   // id -> {name, live, seen}
@@ -676,22 +763,23 @@ const viewers = new Map(); // id -> {pc, sid}      ceux à qui j'envoie mon stre
 const watching = new Map();// id -> {pc, sid, ...} les streams que je regarde
 let local = null;          // mon MediaStream en cours
 
-const hello = (to, ask) => room.send({ t: 'hello', to, ask, name: room.name, live: !!local, voice: voice.id, muted: voice.muted, face: myFace, cam: !!(voice.id && cam.track), memes: memesOn() });
+const hello = (to, ask) => room.send({ t: 'hello', to, ask, name: room.name, live: !!local, voice: voice.id, muted: voice.muted, face: myFace, cam: !!(voice.id && cam.track), memes: memesOn(), snd: true });
 const okVoice = v => typeof v === 'string' && /^[0-9a-f]{12}$/.test(v);
 
 function onMessage(m) {
   if (!m || !/^[0-9a-f]{16}$/.test(m.from) || (m.sid !== undefined && !/^[0-9a-f]{12}$/.test(m.sid))) return;
   if (!peers.has(m.from) && peers.size >= 30) return;
-  if (m.t === 'bye') return dropPeer(m.from);
+  if (m.t === 'bye') { const p = peers.get(m.from); if (p) p.seen = Date.now(); return dropPeer(m.from); }
   if (m.t === 'hello') {
     const old = peers.get(m.from), live = !!m.live;
     const name = String(m.name || 'Ami').slice(0, 24), inside = okVoice(m.voice) ? m.voice : '';
-    peers.set(m.from, { name, live, seen: Date.now(), voice: inside, muted: m.muted === true, face: okFace(m.face) || faceFor(name), cam: m.cam === true, memes: m.memes === true, job: old?.job });
+    peers.set(m.from, { name, live, seen: Date.now(), voice: inside, muted: m.muted === true, face: okFace(m.face) || faceFor(name), cam: m.cam === true, memes: m.memes === true, snd: m.snd === true, job: old?.job });
+    if (!old && m.snd === true) room.send({ t: 'sndWant', to: m.from }); // chacun demande la liste de l'autre, une fois qu'il le connaît
     if (m.ask) hello(m.from, false);
-    if (!old) toast(`${peers.get(m.from).name} est dans le groupe.`);
-    if (live && !(old && old.live)) toast(`${peers.get(m.from).name} streame son écran.`);
-    if (inside && !old?.voice) { toast(`${name} est dans le salon vocal.`); if (voice.id) chime(true); }
-    else if (!inside && old?.voice && voice.id) { toast(`${name} a quitté le salon vocal.`); chime(false); }
+    if (!old && cameIn(m.from, name, m.ask === true)) poke(name, peers.get(m.from).face, 'on');
+    if (live && !old) toast(`${name} streame son écran.`); else if (live && !old.live) poke(name, peers.get(m.from).face, 'live');
+    if (inside && !old?.voice) { if (old) poke(name, peers.get(m.from).face, 'voice'); if (voice.id) chime(true); }
+    else if (!inside && old?.voice) { poke(name, peers.get(m.from).face, 'out'); if (voice.id) chime(false); }
     syncCalls();
     if (!live && watching.has(m.from)) unwatch(m.from);
     if (live && !(old && old.live) && $('auto').checked) watch(m.from);
@@ -703,6 +791,11 @@ function onMessage(m) {
   else if (m.t === 'offer') onOffer(m).catch(e => console.error('offer', e));
   else if (m.t === 'meme') gotMeme(m.from, m);
   else if (m.t === 'tune') gotTune(m.from);
+  else if (m.t === 'snd') gotPad(m.from, m);
+  else if (m.t === 'sndList') gotPads(m.from, m);
+  else if (m.t === 'sndWant') sharePads(m.from);
+  else if (m.t === 'sndAsk') gotPadAsk(m.from, m);
+  else if (m.t === 'clip') { const mine = viewers.has(m.from), heardMe = m.v === true && calls.has(m.from); if (p && (mine || heardMe) && Date.now() - (clippedAt.get(m.from) || 0) > 5000) { clippedAt.set(m.from, Date.now()); poke(p.name, p.face, !mine ? 'clipVoice' : heardMe ? 'clipAll' : 'clip'); } }
   else if (m.t === 'poffer') onPostOffer(m).catch(e => console.error('poffer', e));
   else if (m.t === 'panswer') onPostAnswer(m).catch(e => console.error('panswer', e));
   else if (m.t === 'voffer') onVoiceOffer(m).catch(e => console.error('voffer', e));
@@ -717,7 +810,7 @@ function onMessage(m) {
     const s = viewers.get(m.from); if (s?.sid === m.sid) setView(s, m.h, m.fps);
   } else if (m.t === 'full') { unwatch(m.from); toast('Ce stream a déjà le nombre maximum de spectateurs.'); }
 }
-function dropPeer(id) { const p = peers.get(id); if (p?.voice && voice.id) chime(false); closeViewer(id); unwatch(id); endCall(id); closePost(outbox, id); closePost(inbox, id); peers.delete(id); renderPeers(); }
+function dropPeer(id) { const p = peers.get(id); if (p) leftAt.set(whoKey(p.name), p.seen); if (p?.voice && voice.id) { chime(false); poke(p.name, p.face, 'out'); } closeViewer(id); unwatch(id); endCall(id); closePost(outbox, id); closePost(inbox, id); peers.delete(id); renderPeers(); }
 
 setInterval(() => {
   if (!room.key) return;
@@ -1058,10 +1151,164 @@ async function onOffer(m) {
 }
 function unwatch(id) {
   const s = watching.get(id); if (!s) return;
-  watching.delete(id); clearTimeout(s.timer); s.pc?.close(); s.tile.el.remove(); s.win?.close();
+  watching.delete(id); clearTimeout(s.timer); s.pc?.close(); s.tile.clip?.stop(); s.tile.el.remove(); s.win?.close();
   if (s.sid) room.send({ t: 'unwatch', to: id, sid: s.sid });
   layout(); renderPeers();
 }
+
+/* ---------- Clip : les 30 dernières secondes d'un stream, gardées chez celui qui regarde ---------- */
+// 720p, 30 images/s, moins de 10 Mo : le fichier s'envoie partout. La puce vidéo de la carte graphique fait le travail, rien ne change chez celui qui streame.
+const CLIP = { s: 30, h: 720, fps: 30, video: 2200000, audio: 128000, lag: 60000, mixLag: 60000 }; // lag : avance à rendre au son (µs), mesurée
+const canClip = !isPhone && ['MediaStreamTrackProcessor', 'VideoEncoder', 'AudioEncoder'].every(k => k in window);
+// Le son du jeu mêlé aux voix du salon vocal, telles qu'on les entend, et à la sienne. Rien ne sort des haut-parleurs.
+function makeMix(track) {
+  const a = new AudioContext({ sampleRate: 48000 }), lim = limiter(a), funs = new Set(), dest = a.createMediaStreamDestination(), game = a.createGain(), src = new Map(); lim.out.connect(dest); game.gain.value = duck; game.connect(lim.in);
+  if (track) a.createMediaStreamSource(new MediaStream([track])).connect(game);
+  let fun = null; const drop = id => { const x = src.get(id); src.delete(id); x.node.disconnect(); x.gain.disconnect(); };
+  return { a, track: dest.stream.getAudioTracks()[0], at: -1e9, play(b, v) { if (!fun) { fun = limiter(a); fun.out.connect(lim.in); } const n = a.createBufferSource(), g = a.createGain(); n.buffer = b; g.gain.value = v; n.connect(g).connect(fun.in); if (funs.size >= SND.live) [...funs][0].stop(); funs.add(n); n.onended = () => { funs.delete(n); g.disconnect(); }; n.start(); }, duck(v) { game.gain.setTargetAtTime(v, a.currentTime, 0.04); }, stop() { a.close().catch(() => {}); },
+    sync() {
+      if (a.state === 'suspended') a.resume().catch(() => {});
+      const now = new Map(); if (voice.id) { if (sentTrack || voice.mic) now.set('', [sentTrack || voice.mic.getAudioTracks()[0], voice.muted ? 0 : 1]); for (const [id, c] of calls) { const t = c.audio?.srcObject?.getAudioTracks()[0]; if (t) now.set(id, [t, voice.deaf || peers.get(id)?.muted ? 0 : voiceVol(peers.get(id)?.name || '') / 100]); } this.at = performance.now(); }
+      for (const [id, x] of [...src]) if (now.get(id)?.[0] !== x.t) drop(id);
+      for (const [id, [t, v]] of now) { if (!src.has(id)) { const node = a.createMediaStreamSource(new MediaStream([t])), gain = a.createGain(); gain.gain.value = 0; node.connect(gain).connect(lim.in); src.set(id, { t, node, gain }); } src.get(id).gain.gain.setTargetAtTime(v, a.currentTime, 0.02); }
+    } };
+}
+function makeClip(stream, seen) {
+  let run = null, seenAt = 0;
+  const begin = () => {
+    const me = { on: true, v: [], sounds: [], readers: [], enc: null }, fail = e => { console.warn('clip', e); end(me); };
+    // Chaque piste a sa propre horloge : on les ramène toutes les deux à l'heure d'arrivée, sans suivre les petites irrégularités.
+    const clock = () => { let n = 0; return { off: 0, see(ts) { const o = performance.now() * 1000 - ts; if (n && Math.abs(o - this.off) > 300000) { me.v = []; for (const k of me.sounds) k.a = []; lastKey = -1e12; n = 0; } n = Math.min(n + 1, 500); this.off += (o - this.off) / n; } }; };
+    const pump = async (track, use) => {
+      const r = new MediaStreamTrackProcessor({ track }).readable.getReader(); me.readers.push(r);
+      for (;;) { const { done, value } = await r.read(); if (done) return; try { if (me.on) use(value); } finally { value.close(); } }
+    };
+    const vc = me.vc = clock(); let shape = 0, busy = false, next = 0, lastKey = -1e12;
+    const setVideo = async ar => {
+      busy = true; shape = ar; if (me.enc) { me.enc.close(); me.enc = null; } me.v = [];
+      const w = Math.round(CLIP.h * ar / 2) * 2, base = { width: w, height: CLIP.h, bitrate: CLIP.video, framerate: CLIP.fps, bitrateMode: 'constant', latencyMode: 'realtime', avc: { format: 'avc' } };
+      for (const [codec, hardwareAcceleration] of [['avc1.64002a', 'prefer-hardware'], ['avc1.4d002a', 'prefer-hardware'], ['avc1.64002a', 'no-preference'], ['avc1.42002a', 'no-preference']]) {
+        const cfg = { ...base, codec, hardwareAcceleration }; if (!(await VideoEncoder.isConfigSupported(cfg).catch(() => null))?.supported) continue;
+        if (!me.on) return; let last = 0;
+        const enc = new VideoEncoder({ error: fail, output: (c, meta) => {
+          if (me.enc !== enc) return; if (meta?.decoderConfig?.description) me.avcC = copyOf(meta.decoderConfig.description);
+          const data = new Uint8Array(c.byteLength); c.copyTo(data); if (!me.v.length && c.type !== 'key') return; last = me.v.length ? Math.max(last + 1000, c.timestamp) : c.timestamp; me.v.push({ t: last, key: c.type === 'key', data });
+          let from = 0; for (let i = 1; i < me.v.length && me.v[i].t <= last - CLIP.s * 1e6; i++) if (me.v[i].key) from = i;
+          if (from) { me.v.splice(0, from); for (const x of me.sounds) { const t0 = me.v[0].t + vc.off - x.clock.off - 5e5; let k = 0; while (k < x.a.length && x.a[k].t < t0) k++; x.a.splice(0, k); } }
+        } });
+        enc.configure(cfg); me.enc = enc; me.w = w; me.how = hardwareAcceleration; lastKey = -1e12; busy = false; return;
+      }
+      fail(new Error('pas d\'encodeur H.264'));
+    };
+    const [vt] = stream.getVideoTracks(), [at] = stream.getAudioTracks();
+    pump(vt, f => {
+      const ar = f.displayWidth / f.displayHeight, ts = f.timestamp; vc.see(ts); if (busy) return;
+      if (Math.abs(ar - shape) > 0.02) return void setVideo(ar).catch(fail);
+      if (ts < next - 4000 && next - ts < 1e6) return; // 60 images/s reçues, 30 gardées
+      next = Math.abs(ts - next) < 1e6 ? next + 1e6 / CLIP.fps : ts + 1e6 / CLIP.fps;
+      if (me.enc.encodeQueueSize > 3) return;
+      const keyFrame = ts - lastKey >= 2e6 || ts < lastKey; if (keyFrame) lastKey = ts; me.enc.encode(f, { keyFrame });
+    }).catch(fail);
+    const hear = (track, lag) => { // une piste de son : le jeu seul, ou le mélange avec les voix
+      const k = { a: [], clock: clock(), lag, enc: null }; let kind = '', late = false; me.sounds.push(k);
+      pump(track, d => {
+        k.clock.see(d.timestamp); const what = d.sampleRate + '/' + d.numberOfChannels;
+        if (what !== kind) {
+          kind = what; if (k.enc && k.enc.state !== 'closed') k.enc.close(); k.a = []; k.rate = d.sampleRate; k.ch = Math.min(2, d.numberOfChannels); late = true;
+          const cfg = { codec: 'mp4a.40.2', sampleRate: d.sampleRate, numberOfChannels: d.numberOfChannels, bitrate: CLIP.audio }, enc = k.enc = new AudioEncoder({ error: e => { console.warn('son du clip', e); k.a = []; }, output: (c, meta) => {
+            if (k.enc !== enc) return; if (meta?.decoderConfig?.description) k.asc = copyOf(meta.decoderConfig.description);
+            const data = new Uint8Array(c.byteLength); c.copyTo(data); k.a.push({ t: c.timestamp, data });
+          } });
+          AudioEncoder.isConfigSupported(cfg).then(r => { if (r.supported && me.on && k.enc === enc) { enc.configure(cfg); late = false; } }).catch(() => {});
+        }
+        if (!late && k.enc.state === 'configured' && k.enc.encodeQueueSize < 50) k.enc.encode(d);
+      }).catch(e => console.warn('son du clip', e));
+      return k;
+    };
+    if (at) me.game = hear(at, CLIP.lag);
+    try { me.mix = makeMix(at); me.all = hear(me.mix.track, CLIP.mixLag); } catch (e) { console.warn('voix du clip', e); }
+    return me;
+  };
+  const end = me => { if (!me?.on) return; me.on = false; me.readers.forEach(r => r.cancel().catch(() => {})); me.mix?.stop(); for (const e of [me.enc, ...me.sounds.map(k => k.enc)]) if (e && e.state !== 'closed') e.close(); if (run === me) run = null; };
+  const tick = () => { // caché depuis 15 secondes, on arrête : rien à garder, et le jeu a toute la place
+    const now = performance.now(), ok = stream.getVideoTracks()[0]?.readyState === 'live'; if (seen()) seenAt = now;
+    if (ok && $('clipOn').checked && seenAt && now - seenAt < 15000) { run ??= begin(); run?.mix?.sync(); } else end(run);
+  };
+  const timer = setInterval(tick, 1000);
+  return { stream, stop() { clearInterval(timer); end(run); }, duck(v) { run?.mix?.duck(v); }, sound(b, v) { run?.mix?.play(b, v); }, get state() { return run && { how: run.how, v: run.v.length, a: run.sounds.map(k => k.a.length), voix: run.mix?.a.state }; },
+    grab() { // fige les 30 dernières secondes ; le fichier se fabrique ensuite, avec ou sans les voix
+      const r = run; if (!r?.avcC || r.v.length < CLIP.fps * 2) return null;
+      const v = r.v.slice(), t0 = v[0].t, { w, avcC } = r, snap = k => k?.asc && { asc: k.asc, rate: k.rate, ch: k.ch, a: k.a.map(x => ({ data: x.data, t: x.t + k.clock.off - r.vc.off - k.lag })).filter(x => x.t >= t0) }, game = snap(r.game), all = snap(r.all);
+      return { s: Math.round((v.at(-1).t - t0) / 1e6), voices: all?.a.length > 5 && performance.now() - r.mix.at < CLIP.s * 1000, make(withVoices) { const k = (withVoices && all) || game; return makeMp4({ w, avcC, asc: k?.asc, rate: k?.rate, ch: k?.ch }, v, k?.a || []); } };
+    } };
+}
+const copyOf = b => new Uint8Array(ArrayBuffer.isView(b) ? b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) : b.slice(0));
+// Fabrique un fichier .mp4 ordinaire, lisible partout : l'index d'abord, puis l'image et le son mêlés seconde par seconde.
+function makeMp4({ w, avcC, asc, rate, ch }, video, audio) {
+  const be = (n, size) => Array.from({ length: size }, (_, i) => Math.floor(n / 256 ** (size - 1 - i)) & 255), u32 = (...n) => n.flatMap(x => be(x, 4)), u16 = (...n) => n.flatMap(x => be(x, 2)), txt = s => [...s].map(c => c.charCodeAt(0)), zero = n => Array(n).fill(0);
+  const join = parts => { const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out; };
+  const box = (type, ...parts) => { const b = join(parts); return join([u32(b.length + 8), txt(type), b]); }, full = (type, flags, ...parts) => box(type, u32(flags), ...parts);
+  const t0 = video[0].t, MATRIX = u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
+  const track = (id, list, scale, extra) => {
+    const delay = Math.max(0, (list[0].t - t0) / 1e6), at = list.map(x => Math.round((x.t - list[0].t) * scale / 1e6)), d = at.map((x, i) => i + 1 < at.length ? Math.max(1, at[i + 1] - x) : 0); d[d.length - 1] = d.at(-2) || 1;
+    return { id, list, scale, d, delay, total: d.reduce((a, b) => a + b, 0), chunks: [], ...extra };
+  };
+  const len = (tag, ...b) => { const x = b.flat(); return [tag, x.length, ...x]; };
+  const tracks = [track(1, video, 90000, { video: true, entry: box('avc1', zero(6), u16(1), zero(16), u16(w, CLIP.h), u32(0x480000, 0x480000, 0), u16(1), zero(32), u16(0x18, 0xffff), box('avcC', avcC)) })];
+  if (audio.length > 5) tracks.push(track(2, audio, rate, { entry: box('mp4a', zero(6), u16(1), zero(8), u16(ch, 16), zero(4), u16(rate, 0), full('esds', 0, len(3, u16(2), [0], len(4, [0x40, 0x15], zero(3), u32(CLIP.audio, CLIP.audio), len(5, [...asc])), len(6, [2])))) }));
+  const media = []; let size = 0; tracks.forEach(k => { k.i = 0; });
+  for (let sec = 1; tracks.some(k => k.i < k.list.length); sec++) for (const k of tracks) {
+    const from = k.i; let at = size; while (k.i < k.list.length && k.list[k.i].t - t0 < sec * 1e6) { media.push(k.list[k.i].data); size += k.list[k.i].data.length; k.i++; }
+    if (k.i > from) k.chunks.push([at, k.i - from]);
+  }
+  const ms = Math.round(Math.max(...tracks.map(k => (k.delay + k.total / k.scale) * 1000)));
+  const moov = base => box('moov', full('mvhd', 0, u32(0, 0, 1000, ms, 0x10000), u16(0x100), zero(10), MATRIX, zero(24), u32(3)), ...tracks.map(k => {
+    const mine = Math.round(k.total / k.scale * 1000), runs = []; for (const x of k.d) if (runs.at(-1)?.[1] === x) runs.at(-1)[0]++; else runs.push([1, x]);
+    const keys = k.video ? k.list.flatMap((x, i) => x.key ? [i + 1] : []) : null;
+    return box('trak', full('tkhd', 3, u32(0, 0, k.id, 0, Math.round(k.delay * 1000) + mine), zero(8), u16(0, 0, k.video ? 0 : 0x100, 0), MATRIX, u32(k.video ? w * 65536 : 0, k.video ? CLIP.h * 65536 : 0)),
+      ...(k.delay > 0.03 ? [box('edts', full('elst', 0, u32(2, Math.round(k.delay * 1000), 0xffffffff, 0x10000, mine, 0, 0x10000)))] : []),
+      box('mdia', full('mdhd', 0, u32(0, 0, k.scale, k.total), u16(0x55c4, 0)), full('hdlr', 0, u32(0), txt(k.video ? 'vide' : 'soun'), zero(12), txt('StreamFriends'), [0]),
+        box('minf', k.video ? full('vmhd', 1, zero(8)) : full('smhd', 0, zero(4)), box('dinf', full('dref', 0, u32(1), full('url ', 1))),
+          box('stbl', full('stsd', 0, u32(1), k.entry), full('stts', 0, u32(runs.length), runs.flatMap(r => u32(...r))), ...(keys ? [full('stss', 0, u32(keys.length), u32(...keys))] : []),
+            full('stsc', 0, u32(k.chunks.length), k.chunks.flatMap(([, n], i) => u32(i + 1, n, 1))), full('stsz', 0, u32(0, k.list.length), u32(...k.list.map(x => x.data.length))), full('stco', 0, u32(k.chunks.length), u32(...k.chunks.map(([o]) => base + o)))))));
+  }));
+  const ftyp = box('ftyp', txt('isom'), u32(512), txt('isomiso2avc1mp41')), head = moov(ftyp.length + moov(0).length + 8);
+  return new Blob([ftyp, head, new Uint8Array(u32(size + 8)), 'mdat', ...media], { type: 'video/mp4' });
+}
+const clipTitle = name => (/^[aeiouyhàâéèêëîïôûü]/i.test(name) ? 'Clip d\'' : 'Clip de ') + name;
+function saveClip(id) {
+  const s = watching.get(id); if (!s) return; const got = s.tile.clip?.grab();
+  if (!got) return toast($('clipOn').checked ? 'Pas encore assez d\'images. Réessaie dans quelques secondes.' : 'Active d\'abord les clips dans Paramètres, « Regarder ».');
+  if (got.voices) askClip(id, s, got); else keepIt(id, s.tile.name, got, false);
+}
+function askClip(id, s, got) { // quelqu'un était au salon vocal : avec ou sans les voix ?
+  const name = s.tile.name, l = pokeLayer(s.win && !s.win.closed ? s.win.document : document), key = 'ask:' + whoKey(name); [...l.children].find(x => x.who === key)?.onclick();
+  const b = (text, withVoices, className) => el('button', { type: 'button', className, textContent: text, onclick: () => { keepIt(id, name, got, withVoices); close(); } }), no = iconButton('close', 'Ne pas garder ce clip', () => close(), 'x');
+  const e = el('div', { className: 'poke ask', who: key }, el('div', {}, el('b', { textContent: `${clipTitle(name)} (${got.s} s)` }), no), el('div', {}, b('Avec les voix', true, 'main'), b('Sans les voix', false, '')));
+  const close = () => { clearTimeout(e.timer); e.remove(); if (!l.childElementCount && l.matches(':popover-open')) l.hidePopover(); };
+  e.onclick = ev => { if (!ev) close(); }; e.timer = setTimeout(close, 45000); l.append(e);
+}
+function keepIt(id, name, got, withVoices) {
+  const two = n => String(n).padStart(2, '0'), d = new Date(), a = el('a', { href: URL.createObjectURL(got.make(withVoices)), download: `StreamFriends ${name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'ami'} ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}h${two(d.getMinutes())}m${two(d.getSeconds())}.mp4` });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  panel('clip:' + whoKey(name), clipTitle(name), peers.get(id)?.face || faceFor(name), '', `dans tes téléchargements (${got.s} s)`);
+  // Celui qui streame le sait toujours. Avec les voix, tous ceux du salon vocal aussi.
+  for (const to of new Set([id, ...(withVoices ? calls.keys() : [])])) if (peers.has(to)) room.send({ t: 'clip', to, v: withVoices });
+}
+function clipNow() { // le raccourci : le stream de la fenêtre active, sinon celui agrandi, sinon celui sous la souris, sinon le premier
+  const all = [...watching], pick = all.find(([, s]) => s.win?.document.hasFocus()) || all.find(([id]) => id === focused) || all.find(([, s]) => s.tile.el.classList.contains('awake')) || all[0];
+  if (pick) saveClip(pick[0]); else toast('Regarde d\'abord un stream pour en garder un clip.');
+}
+
+/* ---------- Le son des streams baisse pendant qu'un ami parle dans le salon vocal ---------- */
+let duck = 1, spokeAt = -1e9, spokeRun = 0, duckAt = 0;
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(1.2, (now - duckAt) / 1000), on = voice.id && !voice.deaf && watching.size && $('duckOn').checked; duckAt = now;
+  const talks = on && [...calls.keys()].some(id => { const p = peers.get(id); return p && !p.muted && voiceVol(p.name) > 0 && friendLevel(id) > 0.02; });
+  spokeRun = talks ? spokeRun + 1 : 0; if (spokeRun > 1) spokeAt = now; // un bruit bref ne compte pas
+  const want = on && now - spokeAt < 900 ? 0.35 : 1, to = want < duck ? Math.max(want, duck - 2.5 * dt) : Math.min(want, duck + 0.8 * dt);
+  if (to !== duck) { duck = to; watching.forEach(s => { s.tile.loud(); s.tile.clip?.duck(duck); }); }
+}, 100);
 
 /* ---------- Personnages ---------- */
 // Un personnage = huit nombres : quatre pièces et leurs couleurs. On ne reçoit jamais une image d'un ami, seulement ces nombres, vérifiés.
@@ -1198,7 +1445,7 @@ async function joinVoice() {
   if (voice.id || voice.busy) return;
   voice.busy = true; renderVoice();
   try {
-    ac ??= new AudioContext(); ac.resume().catch(() => {});
+    ac ??= new AudioContext(); ac.resume().catch(() => {}); warmPads();
     stopProbe(); voice.mic = await openMic(); listen(voice.mic); voice.id = rnd(6);
     hello(null, false); syncCalls(); chime(true); listMics();
   } catch (e) {
@@ -1221,7 +1468,7 @@ function setDeaf(on, keep) {
   if (!keep) setMuted(on);
 }
 // Page cachée par le jeu : personne ne voit les têtes, inutile d'analyser le micro. La voix, elle, passe toujours.
-const restAudio = () => { if (ac) (document.hidden && !voice.fx && !trial && !song && ![...calls.values()].some(c => c.boost) ? ac.suspend() : ac.resume()).catch(() => {}); };
+const restAudio = () => { if (ac) (document.hidden && !voice.fx && !trial && !song && !padsLive.size && ![...calls.values()].some(c => c.boost) ? ac.suspend() : ac.resume()).catch(() => {}); };
 document.addEventListener('visibilitychange', restAudio);
 function chime(up) { // petit son d'entrée ou de sortie
   if (!ac || voice.deaf) return;
@@ -1235,8 +1482,8 @@ function chime(up) { // petit son d'entrée ou de sortie
 const voiceKey = name => 'voix.' + name.trim().toLowerCase();
 const voiceVol = name => { const v = parseInt(store.get(voiceKey(name)) ?? '100', 10); return v >= 0 && v <= 300 ? v : 100; };
 // Empêche un son augmenté de saturer. Le compresseur de Chrome remonte le volume de lui-même : la sortie compense.
-function limiter() {
-  const c = ac.createDynamicsCompressor(), out = ac.createGain(); c.threshold.value = -9; c.knee.value = 0; c.ratio.value = 20; c.attack.value = 0.002; c.release.value = 0.12;
+function limiter(on = ac) {
+  const c = on.createDynamicsCompressor(), out = on.createGain(); c.threshold.value = -9; c.knee.value = 0; c.ratio.value = 20; c.attack.value = 0.002; c.release.value = 0.12;
   out.gain.value = 10 ** (-9 * 0.95 * 0.6 / 20); c.connect(out); return { in: c, out };
 }
 // Jusqu'à 100 %, le lecteur suffit. Au-delà, le son passe par un amplificateur.
@@ -1370,7 +1617,7 @@ function renderVoice() {
     : others ? `${plural(others, 'ami')} ${others > 1 ? 'discutent' : 'discute'} en ce moment.` : 'Personne pour l\'instant.';
   const go = $('voiceGo'); go.disabled = voice.busy; go.className = voice.id ? 'stop sq' : 'main';
   if (voice.id) setIcon(go, 'hangup', 'Quitter le salon'); else { delete go.dataset.icon; go.title = ''; go.removeAttribute('aria-label'); go.textContent = voice.busy ? 'Ouverture du micro…' : 'Rejoindre le salon'; }
-  for (const b of [$('micBtn'), $('deafBtn'), $('camBtn')]) b.hidden = !voice.id;
+  for (const b of [$('micBtn'), $('deafBtn'), $('camBtn'), $('sndBtn')]) b.hidden = !voice.id; $('pads').hidden = !voice.id || store.get('pads') !== '1';
   $('camBtn').classList.toggle('main', !!cam.track); $('fxBtn').classList.toggle('main', fxOn()); $('memeAll').hidden = ![...peers.values()].some(p => p.memes);
   setIcon($('micBtn'), voice.muted ? 'micoff' : 'mic', voice.muted ? 'Remettre mon micro (touche M)' : 'Couper mon micro (touche M)'); $('micBtn').classList.toggle('off', voice.muted);
   setIcon($('deafBtn'), voice.deaf ? 'earoff' : 'ear', voice.deaf ? 'Entendre à nouveau' : 'Ne plus entendre personne'); $('deafBtn').classList.toggle('off', voice.deaf);
@@ -1631,7 +1878,8 @@ function openFx() {
 // action -> [touches, étiquette]. Actions : mic, cam, hud, « voice:nom » et « lens:numéro ».
 let keys = { mic: ['m', 'M'], hud: ['i', 'I'] };
 const actName = id => {
-  if (id === 'mic') return 'Couper ou remettre le micro'; if (id === 'cam') return 'Couper ou remettre la caméra'; if (id === 'hud') return 'Afficher ou masquer les indicateurs'; if (id === 'voice:own') return 'Voix : Ma création';
+  if (id === 'mic') return 'Couper ou remettre le micro'; if (id === 'cam') return 'Couper ou remettre la caméra'; if (id === 'hud') return 'Afficher ou masquer les indicateurs'; if (id === 'voice:own') return 'Voix : Ma création'; if (id === 'clip') return 'Garder un clip du stream';
+  if (id.startsWith('sound:')) return padName(id.slice(6)) && 'Son : ' + padName(id.slice(6));
   const [, kind, what] = /^(voice|lens):(.+)$/.exec(id) || [], name = kind === 'voice' ? VOICES.find(v => v[0] === what)?.[0] : kind === 'lens' ? LENSES[what] : '';
   return name ? `${kind === 'voice' ? 'Voix' : 'Effet'} : ${name}` : '';
 };
@@ -1667,7 +1915,7 @@ function setKey(id, key) { // key : [touches, étiquette], ou rien pour retirer
   store.set('keys', JSON.stringify(keys)); renderKeys(); renderVoices(); showCam?.(); if ($('fxBox').open) showFx?.();
 }
 function renderKeys() {
-  const at = document.activeElement?.dataset?.for, always = ['mic', 'cam', 'hud'], ids = [...always, ...Object.keys(keys).filter(id => !always.includes(id)).sort((a, b) => actName(a).localeCompare(actName(b)))];
+  const at = document.activeElement?.dataset?.for, always = ['mic', 'cam', 'hud', ...(canClip ? ['clip'] : [])], ids = [...always, ...Object.keys(keys).filter(id => !always.includes(id)).sort((a, b) => actName(a).localeCompare(actName(b)))];
   $('keyRows').replaceChildren(...ids.map(id => {
     const name = actName(id), set = el('button', { type: 'button', className: keys[id] ? '' : 'none', onclick: () => askKey(id) }, ...(keys[id] ? kbdFor(id) : ['Choisir'])); set.dataset.for = id; set.setAttribute('aria-label', `${name} : ${keys[id] ? keys[id][1] + ', changer' : 'choisir une touche'}`);
     const del = el('button', { type: 'button', className: 'del', textContent: '✕', title: 'Retirer ce raccourci', onclick: () => setKey(id) }); del.setAttribute('aria-label', `Retirer le raccourci ${name}`); if (!keys[id]) del.style.visibility = 'hidden';
@@ -1675,7 +1923,7 @@ function renderKeys() {
   }));
   if (at) [...$('keyRows').querySelectorAll('button')].find(b => b.dataset.for === at)?.focus();
   const group = (label, list) => { const g = el('optgroup', { label }); g.append(...list.filter(([id]) => !keys[id]).map(([value, textContent]) => el('option', { value, textContent }))); return g; };
-  $('keyAdd').replaceChildren(el('option', { value: '', textContent: 'Ajouter une voix ou un effet…' }), group('Voix', [...VOICES.map(([n]) => ['voice:' + n, n]), ...(ownFx ? [['voice:own', 'Ma création']] : [])]), group('Effets de caméra', LENSES.map((n, i) => ['lens:' + i, n])));
+  $('keyAdd').replaceChildren(el('option', { value: '', textContent: 'Ajouter une voix, un son ou un effet…' }), group('Boîte à sons', [...padsHere().map(p => ['sound:' + p.id, p.n]), ...PADS.map(p => ['sound:' + p[0], p[2]])]), group('Voix', [...VOICES.map(([n]) => ['voice:' + n, n]), ...(ownFx ? [['voice:own', 'Ma création']] : [])]), group('Effets de caméra', LENSES.map((n, i) => ['lens:' + i, n])));
 }
 let asking = '', typed = null; // typed : la plus longue combinaison tapée jusqu'ici
 function askKey(id) {
@@ -1693,7 +1941,7 @@ function hearKey(e) { // on enfonce les touches une à une ; la première relâc
 function keyMenu(e) { // clic droit sur une voix ou un effet
   const b = e.target.closest?.('[data-act]'), id = b?.dataset.act; if (!id || phoneKey) return; e.preventDefault(); $('keyMenu')?.remove();
   const menu = el('div', { id: 'keyMenu', popover: 'auto' }), item = (textContent, run) => el('button', { type: 'button', textContent, onclick: () => { menu.hidePopover(); run(); } });
-  menu.append(item(keys[id] ? `Changer le raccourci (${keys[id][1]})` : 'Ajouter un raccourci', () => askKey(id)), ...(keys[id] ? [item('Retirer le raccourci', () => setKey(id))] : []));
+  menu.append(item(keys[id] ? `Changer le raccourci (${keys[id][1]})` : 'Ajouter un raccourci', () => askKey(id)), ...(keys[id] ? [item('Retirer le raccourci', () => setKey(id))] : []), ...(pads.has(id.slice(6)) && id.startsWith('sound:') ? [item('Retirer ce son pour tout le monde', () => dropPad(id.slice(6)))] : []));
   menu.addEventListener('toggle', v => { if (v.newState === 'closed') menu.remove(); });
   (b.closest('dialog') || document.body).append(menu); menu.showPopover(); // dans la fenêtre ouverte, sinon il ne serait pas cliquable
   const r = b.getBoundingClientRect(), x = e.clientX || r.left, y = e.clientY || r.bottom; menu.style.left = Math.max(6, Math.min(x, innerWidth - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(6, Math.min(y, innerHeight - menu.offsetHeight - 6)) + 'px'; menu.firstChild.focus();
@@ -1702,7 +1950,9 @@ function doKey(id) { // une voix ou un effet déjà actif : la même touche le r
   if (id === 'hud') return showHud(!$('hudOn').checked);
   if (id === 'mic') { if (voice.id) setMuted(!voice.muted); return; }
   if (id === 'cam') return toggleCam();
+  if (id === 'clip') return clipNow();
   const [kind, what] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
+  if (kind === 'sound') return playPad(what);
   if (kind === 'voice') {
     const v = what === 'own' ? ownFx : VOICES.find(q => q[0] === what)?.slice(1); if (!v) return toast('Crée d\'abord ta voix avec « Personnaliser ».');
     const off = sameFx(v); setFx(off ? VOICES[0].slice(1) : v); if ($('fxBox').open) showFx?.(); toast(off ? 'Voix normale' : actName(id));
@@ -1730,6 +1980,11 @@ function resumePhone() {
 
 /* ---------- Nouveautés : montrées une seule fois, au premier lancement d'une version ---------- */
 const NEWS = [
+  [11, [
+    ['🎺', 'La boîte à sons', 'Dans le salon vocal, clique sur la note de musique : un clic sur un bruitage et tout le salon l\'entend. Ajoute les vôtres : ils apparaissent chez tout le groupe. Volume et coupure dans Paramètres.'],
+    ['✂️', 'Garde les 30 dernières secondes', 'Une action de fou chez un ami ? Clique sur les ciseaux, dans la barre de son stream : la vidéo arrive dans tes téléchargements, avec ou sans vos voix.'],
+    ['🔉', 'On s\'entend mieux', 'Le son du stream baisse tout seul quand un ami parle dans le salon vocal, puis remonte. À couper dans Paramètres, « Regarder ».'],
+    ['👋', 'Qui vient d\'arriver ?', 'Quand un ami se connecte, rejoint ou quitte le salon vocal, ou lance un stream, un petit panneau sort en bas à droite de l\'écran, avec un son discret. Clique sur « Activer », sur l\'accueil, pour le voir aussi quand StreamFriends est derrière. Tout se règle, ou se coupe, dans Paramètres, « Amis en ligne ».']]],
   [10, [
     ['⌨️', 'Tes raccourcis clavier', 'Micro, caméra, voix, effets : choisis une touche ou une combinaison (Ctrl + 1, K + L…) dans Paramètres. Ou fais un clic droit sur une voix ou un effet, puis « Ajouter un raccourci ». Appuie une deuxième fois pour revenir à la normale.'],
     ['🔍', 'Une vignette à ta taille', 'La caméra ou le personnage posé sur un stream s\'agrandit avec la molette ou en tirant un coin. Double-clic : taille normale.'],
@@ -2251,7 +2506,7 @@ function postTo(id) {
   return c.open;
 }
 async function onPostOffer(m) {
-  const p = peers.get(m.from); if (!p || !memesOn() || isBlocked(p.name)) return;
+  const p = peers.get(m.from); if (!p || isBlocked(p.name)) return;
   closePost(inbox, m.from);
   const pc = new RTCPeerConnection({ iceServers: ICE }), c = { sid: m.sid, pc, pending: [] }; inbox.set(m.from, c);
   c.timer = setTimeout(() => closePost(inbox, m.from, c), 20000);
@@ -2261,10 +2516,10 @@ async function onPostOffer(m) {
     e.channel.onmessage = ({ data }) => {
       if (typeof data === 'string') { // annonce : on vérifie tout avant d'accepter l'image
         head = null; parts = []; got = 0; if (data.length > 1000) return;
-        try { const h = JSON.parse(data); if (PIC.includes(h.type) && Number.isInteger(h.size) && h.size > 0 && h.size <= PIC_MAX) head = h; } catch {}
+        try { const h = JSON.parse(data); if (Number.isInteger(h.size) && h.size > 0 && (h.type === 'son' ? h.size <= SND.bytes && padsWanted.get(h.id)?.from === m.from : PIC.includes(h.type) && h.size <= PIC_MAX && memesOn())) head = h; } catch {}
       } else if (head) {
         got += data.byteLength; if (got > head.size) { head = null; parts = []; return; }
-        parts.push(data); if (got === head.size) { gotMeme(m.from, head, new Blob(parts, { type: head.type })); head = null; parts = []; }
+        parts.push(data); if (got === head.size) { if (head.type === 'son') gotPadData(m.from, head.id, new Blob(parts)).catch(e => console.warn('sons', e)); else gotMeme(m.from, head, new Blob(parts, { type: head.type })); head = null; parts = []; }
       }
     };
   };
@@ -2396,6 +2651,144 @@ function renderBlocks() {
   }));
 }
 
+/* ---------- Boîte à sons, commune à tout le groupe ---------- */
+// Les bruitages de départ sont calculés par la page. Les sons ajoutés vont directement d'un PC à l'autre, puis chacun les garde.
+const SND = { rate: 32000, s: 8, max: 40, live: 24 }; SND.bytes = SND.rate * SND.s * 2;
+const PADICONS = ['🔊', '😂', '💀', '🔥', '🎵', '📣', '🐸', '🐔', '👻', '🤡', '💥', '🚀', '😭', '😎', '🥳', '🍕'];
+const PADS = [
+  ['b0', '📯', 'Klaxon', 1.7, k => { for (const [t, l] of [[0, 0.14], [0.2, 0.14], [0.4, 1.1]]) for (const f of [466, 470, 587, 698]) k.tone('sawtooth', f, t, l, 0.2, { bend: f * 0.97, soft: 3200 }); }],
+  ['b1', '🥁', 'Ba dum tss', 1.9, k => { k.tone('sine', 210, 0, 0.25, 0.9, { bend: 95 }); k.tone('sine', 150, 0.2, 0.3, 0.9, { bend: 65 }); k.hiss(0, 0.05, 'bandpass', 1500, 0.3); k.hiss(0.2, 0.05, 'bandpass', 1200, 0.3); k.hiss(0.48, 1.3, 'highpass', 6500, 0.55); k.tone('sine', 90, 0.48, 0.3, 0.8, { bend: 45 }); }],
+  ['b2', '❌', 'Raté', 1, k => { for (const f of [104, 110, 156]) k.tone('sawtooth', f, 0, 0.85, 0.3, { flat: true, soft: 1800 }); }],
+  ['b3', '✅', 'Bien joué', 1.3, k => { for (const [t, f] of [[0, 1175], [0.14, 1760]]) { k.tone('sine', f, t, 0.9, 0.5); k.tone('sine', f * 2.76, t, 0.3, 0.12); } }],
+  ['b4', '🎺', 'Trombone triste', 2.9, k => { [[0, 294, 0.42], [0.48, 277, 0.42], [0.96, 262, 0.42], [1.44, 247, 1.3]].forEach(([t, f, l], i) => { for (const d of [0.997, 1.003]) k.tone('sawtooth', f * d, t, l, 0.3, { flat: true, soft: 1100, wob: i === 3 ? 11 : 0, bend: i === 3 ? f * 0.93 : 0 }); }); }],
+  ['b5', '😱', 'Suspense', 3.2, k => { for (const [t, l, n] of [[0, 0.35, 0], [0.45, 0.35, -1], [0.9, 2.2, -4]]) for (const x of [0, 3, 6, 12, 15]) k.tone('sawtooth', 131 * 2 ** ((n + x) / 12), t, l, 0.16, { soft: 1500 }); k.tone('sine', 55, 0.9, 2, 0.6, { bend: 38 }); k.hiss(0.9, 0.8, 'lowpass', 500, 0.4); }],
+  ['b6', '🦗', 'Grillons', 3, k => { for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) k.tone('sine', 4300 + i * 12, r * 0.95 + i * 0.055, 0.045, 0.4); }],
+  ['b7', '💨', 'Prout', 1.2, k => { let t = 0; for (let i = 0; t < 1; i++) { const l = 0.018 + 0.022 * Math.abs(Math.sin(i * 1.7)) + t * 0.012; k.tone('sawtooth', 95 - 35 * t + 14 * Math.sin(i), t, l * 1.5, 0.7 * (1 - t * 0.55), { soft: 620 }); t += l; } }],
+  ['b8', '🤸', 'Boing', 1.2, k => { k.tone('triangle', 130, 0, 1.1, 0.8, { bend: 520, wob: 24, deep: 0.16 }); }],
+  ['b9', '👏', 'Applaudissements', 3.8, k => { for (let i = 0; i < 420; i++) { const t = 3.4 * k.rnd(), v = Math.min(1, t * 3) * Math.min(1, (3.6 - t) * 0.9); k.hiss(t, 0.022 + 0.02 * k.rnd(), 'bandpass', 900 + 1900 * k.rnd(), 0.4 * v * (0.4 + k.rnd())); } }],
+  ['b10', '🎉', 'Victoire', 2.1, k => { [[0, 523], [0.13, 659], [0.26, 784], [0.39, 1047], [0.65, 784], [0.78, 1047]].forEach(([t, f], i) => { const l = i === 5 ? 1.2 : 0.16; k.tone('square', f, t, l, 0.28, { soft: 4200 }); k.tone('square', f / 2, t, l, 0.18, { soft: 2500 }); if (i === 5) k.tone('square', 1319, t, l, 0.16, { soft: 4200 }); }); }],
+  ['b11', '🚨', 'Alerte', 2.1, k => { for (let i = 0; i < 4; i++) { k.tone('sawtooth', 620, i * 0.5, 0.26, 0.35, { bend: 1150, flat: true, soft: 3000 }); k.tone('sawtooth', 1150, i * 0.5 + 0.25, 0.26, 0.35, { bend: 620, flat: true, soft: 3000 }); } }]
+];
+const pads = new Map(); // empreinte -> { id, n: nom, i: dessin, by, at, gone, data } ; un son retiré reste noté, sinon il reviendrait
+const padsWanted = new Map(), padsLive = new Set(), padBufs = new Map();
+const padHash = async data => [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+const padLine = id => { const b = PADS.find(p => p[0] === id); if (b) return { i: b[1], n: b[2] }; const p = pads.get(id); return p && !p.gone ? p : null; };
+const padName = id => padLine(id)?.n || (/^[0-9a-f]{16}$/.test(id) ? 'Son retiré' : '');
+const padsHere = () => [...pads.values()].filter(p => !p.gone).sort((a, b) => a.at - b.at);
+
+/* Rangement sur ce PC, un tiroir par groupe */
+const padDb = () => new Promise((ok, no) => { const r = indexedDB.open('streamfriends', 1); r.onupgradeneeded = () => r.result.createObjectStore('sons'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function keepPad(p) { try { const db = await padDb(), x = db.transaction('sons', 'readwrite'); x.objectStore('sons').put(p, room.tag + '/' + p.id); x.oncomplete = () => db.close(); } catch (e) { console.warn('sons', e); } }
+async function loadPads() {
+  try {
+    const db = await padDb(), all = await new Promise((ok, no) => { const r = db.transaction('sons').objectStore('sons').getAll(IDBKeyRange.bound(room.tag + '/', room.tag + '0', false, true)); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); db.close();
+    for (const p of all) if (okPad(p) && (p.gone || p.data?.byteLength <= SND.bytes) && !(pads.get(p.id)?.at >= p.at)) pads.set(p.id, p);
+  } catch (e) { console.warn('sons', e); }
+  renderPads(); renderKeys(); for (const [id, p] of peers) if (p.snd) sharePads(id);
+}
+/* Mise en commun : chacun annonce sa liste, l'autre demande ce qui lui manque. Le plus récent des deux gagne. */
+const okPad = x => x && typeof x.id === 'string' && /^[0-9a-f]{16}$/.test(x.id) && typeof x.n === 'string' && x.n.trim() && x.n.length <= 20 && PADICONS.includes(x.i) && typeof x.by === 'string' && x.by.length <= 24 && Number.isFinite(x.at) && x.at > 0;
+const padCard = ({ id, n, i, by, at, gone }) => ({ id, n, i, by, at, gone: !!gone });
+function sharePads(to, list = [...pads.values()]) { list = list.sort((a, b) => b.at - a.at).slice(0, 80); for (let k = 0; k < list.length; k += 25) room.send({ t: 'sndList', to, list: list.slice(k, k + 25).map(padCard) }); }
+function gotPads(from, m) {
+  const p = peers.get(from); if (!p || isBlocked(p.name) || !Array.isArray(m.list)) return; let news = false;
+  for (const x of m.list.slice(0, 25)) {
+    if (!okPad(x)) continue; const c = padCard(x), old = pads.get(c.id); c.at = Math.min(c.at, Date.now()); if (old && old.at >= c.at) continue;
+    if (c.gone) { if (pads.size > 300 && !old) continue; pads.set(c.id, c); padBufs.delete(c.id); padsWanted.delete(c.id); keepPad(c); news = true; }
+    else if (old?.data) { const q = { ...c, data: old.data }; pads.set(c.id, q); keepPad(q); news = true; }
+    else if (padsHere().length + padsWanted.size < SND.max && !(Date.now() - padsWanted.get(c.id)?.since < 40000)) { padsWanted.set(c.id, { c, from, since: Date.now() }); room.send({ t: 'sndAsk', to: from, snd: c.id }); }
+  }
+  if (news) { renderPads(); renderKeys(); }
+}
+const padSent = new Map();
+function gotPadAsk(from, m) {
+  const p = peers.get(from), x = pads.get(m.snd); if (!p || isBlocked(p.name) || !x?.data || x.gone) return;
+  const key = from + m.snd, now = Date.now(); if (now - (padSent.get(key) || 0) < 20000) return; padSent.set(key, now); // pas de demandes en rafale
+  postPic(from, { type: 'son', id: x.id }, new Uint8Array(x.data)).catch(e => console.warn('envoi du son', e));
+}
+async function gotPadData(from, id, blob) { // l'empreinte garantit que c'est bien le son annoncé ; ce ne sont que des nombres, rien à ouvrir ni à lancer
+  const w = padsWanted.get(id); if (!w || w.from !== from) return; const data = await blob.arrayBuffer(); if (data.byteLength % 2 || await padHash(data) !== id || padsWanted.get(id) !== w) return;
+  padsWanted.delete(id); if (pads.get(id)?.at >= w.c.at || padsHere().length >= SND.max) return;
+  const p = { ...w.c, data }; pads.set(id, p); keepPad(p); renderPads(); renderKeys(); if (Date.now() - p.at < 60000) toast(`${p.by} a ajouté « ${p.n} » à la boîte à sons.`);
+}
+function dropPad(id) {
+  const p = pads.get(id); if (!p || p.gone) return; const c = { ...padCard(p), at: Math.max(Date.now(), p.at + 1), gone: true };
+  pads.set(id, c); padBufs.delete(id); keepPad(c); room.send({ t: 'sndList', list: [padCard(c)] }); if (keys['sound:' + id]) setKey('sound:' + id); renderPads(); renderKeys(); toast(`« ${p.n} » est retiré pour tout le monde.`);
+}
+
+/* Jouer */
+async function drawPad(len, draw) { // calcule un bruitage de départ
+  const a = new OfflineAudioContext(1, Math.ceil(len * SND.rate), SND.rate), out = a.createGain(); out.connect(a.destination); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const noise = a.createBuffer(1, SND.rate, SND.rate), h = noise.getChannelData(0); for (let i = 0; i < h.length; i++) h[i] = rnd() * 2 - 1;
+  const env = (t, l, top, flat) => { const g = a.createGain(), up = Math.min(0.008, l / 4); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(top, t + up); if (flat) { g.gain.setValueAtTime(top, t + l - 0.05); g.gain.linearRampToValueAtTime(0.0001, t + l); } else g.gain.exponentialRampToValueAtTime(0.0008, t + l); g.connect(out); return g; };
+  draw({ rnd,
+    tone(type, f, t, l, top, { bend, soft, flat, wob, deep = 0.03 } = {}) { const o = a.createOscillator(); let to = env(t, l, top, flat); if (soft) { const q = a.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = soft; q.connect(to); to = q; } o.type = type; o.frequency.setValueAtTime(f, t); if (bend) o.frequency.exponentialRampToValueAtTime(bend, t + l); if (wob) { const v = a.createOscillator(), d = a.createGain(); v.frequency.value = wob / 2; d.gain.value = f * deep; v.connect(d).connect(o.frequency); v.start(t); v.stop(t + l); } o.connect(to); o.start(t); o.stop(t + l + 0.02); },
+    hiss(t, l, type, f, top) { const n = a.createBufferSource(), q = a.createBiquadFilter(); n.buffer = noise; n.loop = true; q.type = type; q.frequency.value = f; n.connect(q).connect(env(t, l, top)); n.start(t, rnd() * 0.9); n.stop(t + l + 0.02); } });
+  const b = await a.startRendering(), x = b.getChannelData(0); levelPad(x); return b;
+}
+function levelPad(x) { // même force pour tous les sons, sans claquement au début ni à la fin
+  let peak = 0, e = 0; for (const v of x) { peak = Math.max(peak, Math.abs(v)); e += v * v; } if (peak < 1e-4) return false;
+  const k = Math.min(0.85 / peak, 0.2 / Math.sqrt(e / x.length)), f = Math.min(200, x.length >> 2); for (let i = 0; i < x.length; i++) x[i] *= k * Math.min(1, (i + 1) / f, (x.length - i) / f); return true;
+}
+function padBuf(id) { // une fois préparé, le son est gardé en mémoire
+  if (!padBufs.has(id)) {
+    const b = PADS.find(p => p[0] === id), d = pads.get(id)?.data; if (!b && !d) return null;
+    padBufs.set(id, b ? drawPad(b[3], b[4]) : (async () => { const s = new Int16Array(d), a = new AudioBuffer({ length: Math.max(1, s.length), sampleRate: SND.rate, numberOfChannels: 1 }), x = a.getChannelData(0); for (let i = 0; i < s.length; i++) x[i] = s[i] / 32768; return a; })());
+  }
+  return padBufs.get(id);
+}
+// Aucun délai : les sons se superposent. Le limiteur commun garde un volume supportable, même quand tout le monde appuie partout.
+let padBus = null; const warmPads = () => { for (const p of PADS) padBuf(p[0]); for (const p of padsHere()) padBuf(p.id); };
+const sndVol = () => +$('sndVol').value / 100;
+async function firePad(who, id) {
+  const line = padLine(id), wait = padBuf(id); if (!line || !wait) return; const b = await wait; if (!voice.id || !ac) return;
+  const s = seats.get(who), tag = s && !document.hidden && el('i', { className: 'sfx', textContent: line.i }); if (tag) { s.bar.querySelector('.sfx')?.remove(); s.bar.append(tag); setTimeout(() => tag.remove(), Math.max(1500, b.duration * 1000)); }
+  if (!$('sndOn').checked || voice.deaf || !sndVol()) return;
+  const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; g.gain.value = sndVol(); if (!padBus) { padBus = limiter(); padBus.out.connect(ac.destination); } n.connect(g).connect(padBus.in);
+  if (padsLive.size >= SND.live) [...padsLive][0].stop(); padsLive.add(n); // jamais de refus : au-delà, le plus ancien laisse sa place ac.resume().catch(() => {});
+  const end = () => { if (!padsLive.delete(n)) return; g.disconnect(); restAudio(); }; n.onended = end; setTimeout(end, b.duration * 1000 + 1500); n.start(); watching.forEach(w => w.tile.clip?.sound(b, sndVol()));
+}
+function playPad(id) {
+  if (!voice.id) return toast('Rejoins d\'abord le salon vocal pour lancer un son.'); if (!padLine(id)) return toast('Ce son n\'est plus dans la boîte.');
+  room.send({ t: 'snd', snd: id }); firePad(room.me, id);
+  const b = $('pads').querySelector(`[data-act="sound:${id}"]`); b?.animate?.([{ background: '#7c3aed' }, {}], 350);
+}
+function gotPad(from, m) {
+  const p = peers.get(from); if (!p?.voice || !voice.id || isBlocked(p.name) || typeof m.snd !== 'string') return;
+  firePad(from, m.snd); // « id » est déjà pris par le numéro du message
+}
+
+/* Le panneau et l'ajout d'un son */
+function renderPads() {
+  const at = document.activeElement?.closest?.('#pads') && document.activeElement.dataset.act, pick = (id, i, n, by) => { const act = 'sound:' + id, b = el('button', { type: 'button', title: tipFor(act, by ? `${n}, ajouté par ${by}` : n), onclick: () => playPad(id) }, el('i', { textContent: i }), el('span', { textContent: n }), ...kbdFor(act)); b.dataset.act = act; return b; };
+  $('pads').replaceChildren(el('button', { type: 'button', className: 'tune', title: 'Ajouter un son de ton PC, pour tout le groupe', onclick: () => $('sndFile').click() }, icon('pads'), el('span', { textContent: 'Ajouter un son pour tous' })), ...padsHere().map(p => pick(p.id, p.i, p.n, p.by)), ...PADS.map(([id, i, n]) => pick(id, i, n)));
+  if (at) $('pads').querySelector(`[data-act="${at}"]`)?.focus();
+}
+function showPads(on) { $('pads').hidden = !on || !voice.id; $('sndBtn').setAttribute('aria-expanded', on); store.set('pads', on ? '1' : '0'); }
+let padDraft = null; // le fichier choisi, une fois lu : { x, from, icon }
+async function openPad(file) {
+  $('sndFile').value = ''; if (!file) return; if (padsHere().length >= SND.max) return toast(`La boîte est pleine (${SND.max} sons). Retires-en un d'abord, d'un clic droit.`);
+  let b; try { if (file.size > 6e7) throw new Error('fichier trop gros (60 Mo au plus)'); b = await new OfflineAudioContext(1, 1, SND.rate).decodeAudioData(await file.arrayBuffer()); if (b.duration < 0.05) throw new Error('il est vide'); }
+  catch (e) { return toast(`Son impossible à ouvrir : ${/decode|EncodingError/i.test(e.name + e.message) ? 'format non reconnu. Essaie un MP3 ou un WAV.' : e.message}`); }
+  const x = new Float32Array(b.length); for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[i] / b.numberOfChannels; }
+  padDraft = { x, icon: PADICONS[0], stop: null }; const over = b.duration - SND.s, from = $('sndFrom');
+  $('sndName').value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 20); from.max = Math.max(0, over); from.value = 0; $('sndFromRow').hidden = over <= 0.05;
+  $('sndHint').textContent = over > 0.05 ? `Ce fichier dure ${Math.round(b.duration)} s : choisis où commencent les ${SND.s} secondes gardées.` : 'Tes amis le recevront tout de suite, ou à leur prochaine connexion en même temps que toi.';
+  $('sndIcons').replaceChildren(...PADICONS.map(i => { const k = el('button', { type: 'button', textContent: i, onclick: () => { padDraft.icon = i; $('sndIcons').querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === k)); } }); k.setAttribute('aria-pressed', i === PADICONS[0]); return k; }));
+  from.oninput = () => { const s = +from.value; $('sndFromText').textContent = `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }; from.oninput(); if (!$('sndBox').open) $('sndBox').showModal();
+}
+function cutPad() { const s = Math.round(+$('sndFrom').value * SND.rate), x = padDraft.x.slice(s, s + SND.rate * SND.s); return levelPad(x) ? x : null; }
+function tryPad() { // pour soi seul
+  padDraft.stop?.(); const x = cutPad(); if (!x) return toast('Ce passage est silencieux.');
+  const a = new AudioContext(), b = a.createBuffer(1, x.length, SND.rate), n = a.createBufferSource(), g = a.createGain(); b.copyToChannel(x, 0); n.buffer = b; g.gain.value = sndVol() || 0.5; n.connect(g).connect(a.destination); n.start(); padDraft.stop = () => a.close().catch(() => {}); n.onended = padDraft.stop;
+}
+async function addPad() {
+  const n = $('sndName').value.trim().slice(0, 20), x = cutPad(), icon = padDraft.icon; if (!n) { $('sndName').focus(); return toast('Donne-lui un nom.'); } if (!x) return toast('Ce passage est silencieux.');
+  const s = new Int16Array(x.length); for (let i = 0; i < x.length; i++) s[i] = Math.max(-1, Math.min(1, x[i])) * 32767;
+  const id = await padHash(s.buffer), old = pads.get(id); if (old && !old.gone) return toast(`Ce son est déjà dans la boîte : « ${old.n} ».`);
+  const p = { id, n, i: icon, by: room.name.slice(0, 24), at: Math.max(Date.now(), (old?.at || 0) + 1), gone: false, data: s.buffer }; pads.set(id, p); keepPad(p); room.send({ t: 'sndList', list: [padCard(p)] }); $('sndBox').close(); renderPads(); renderKeys(); toast(`« ${n} » est dans la boîte de tout le groupe.`);
+}
+
 /* ---------- Interface ---------- */
 function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
 const ICONS = {
@@ -2422,6 +2815,7 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="9.500"/><path d="M12 11v6M12 7.200v.1"/>',
   sound: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',
   mute: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM16 9.500l5 5M21 9.500l-5 5"/>',
+  clip: '<circle cx="6" cy="6.500" r="2.800"/><circle cx="6" cy="17.500" r="2.800"/><path d="M8.400 8L20 17.500M8.400 16L20 6.500"/>',
   pip: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect class="f" x="11.500" y="12" width="7" height="5.500" rx="1"/>',
   full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   out: '<path d="M11 5H5a1.500 1.500 0 0 0-1.500 1.500v12A1.500 1.500 0 0 0 5 20h12a1.500 1.500 0 0 0 1.500-1.500V13M14.500 3.500h6v6M20 4l-8.500 8.500"/>',
@@ -2430,6 +2824,7 @@ const ICONS = {
   down: '<path d="M6 9l6 6 6-6"/>',
   hangup: '<path d="M3.500 14.800c-.6-1.700-.2-3.300 1.100-4.300 4.300-3.300 10.500-3.300 14.800 0 1.300 1 1.700 2.600 1.100 4.300-.3.800-1.100 1.200-1.900 1l-2.700-.7c-.7-.2-1.200-.8-1.200-1.500v-1.700c-1.800-.6-3.600-.6-5.400 0v1.700c0 .7-.5 1.300-1.200 1.500l-2.700.7c-.8.2-1.600-.2-1.900-1Z"/>',
   play: '<path class="f" d="M7 4.500v15L20 12Z"/>',
+  pads: '<path d="M9 17.500V5.500L20 3.500v12"/><circle cx="6.300" cy="17.500" r="2.700"/><circle cx="17.300" cy="15.500" r="2.700"/>',
   stop: '<rect class="f" x="5" y="5" width="14" height="14" rx="2"/>',
   pulse: '<path d="M2.500 12.500H7l2.500-7 4.500 13 2.500-6h5"/>',
   send: '<path d="M12 15.500V4M7.500 8L12 3.500 16.500 8M3.500 14.500V19A1.500 1.500 0 0 0 5 20.500h14a1.500 1.500 0 0 0 1.500-1.500v-4.500"/>'
@@ -2554,9 +2949,9 @@ function makeTile(id) {
   // Volume retenu sur ce PC pour chaque ami. Un nouvel ami démarre au dernier volume choisi.
   const volKey = 'vol.' + name.trim().toLowerCase(), saved = store.get(volKey) ?? store.get('vol'), level = saved === null ? NaN : parseInt(saved, 10);
   if (level >= 0 && level <= 100) vol.value = level;
-  video.volume = vol.value / 100; video.muted = !!store.get(volKey)?.endsWith('m');
+  t.loud = () => { video.volume = vol.value / 100 * duck; }; t.loud(); video.muted = !!store.get(volKey)?.endsWith('m');
   const keepVol = () => store.set(volKey, vol.value + (video.muted ? 'm' : ''));
-  vol.oninput = () => { video.volume = vol.value / 100; store.set('vol', vol.value); keepVol(); };
+  vol.oninput = () => { t.loud(); store.set('vol', vol.value); keepVol(); };
   const box = el('div', { className: 'tile' }), hud = el('div', { className: 'hud' });
   const showMute = () => setIcon(mute, video.muted ? 'mute' : 'sound', video.muted ? 'Remettre le son' : 'Couper le son');
   const mute = iconButton('sound', 'Couper le son', () => { video.muted = !video.muted; showMute(); keepVol(); }, ''); showMute();
@@ -2565,12 +2960,14 @@ function makeTile(id) {
   const full = () => { const b = t.solo?.parentNode || box, d = b.ownerDocument; d.fullscreenElement ? d.exitFullscreen() : b.requestFullscreen().then(() => isPhone && screen.orientation?.lock?.('landscape')).catch(() => {}); };
   const out = iconButton('out', 'Ouvrir dans sa propre fenêtre', () => watching.get(id)?.win ? watching.get(id).win.close() : detach(id), '');
   out.hidden = isPhone; video.ondblclick = full;
-  const bar = el('div', { className: 'bar' }, el('span', { className: 'who', textContent: name }), info, mute, vol, who,
+  const keep = t.keep = iconButton('clip', 'Garder les 30 dernières secondes', () => saveClip(id), ''); keep.hidden = !canClip || !$('clipOn').checked;
+  const bar = el('div', { className: 'bar' }, el('span', { className: 'who', textContent: name }), info, keep, mute, vol, who,
     out, iconButton('full', 'Plein écran', full, ''), iconButton('close', 'Fermer ce stream', () => unwatch(id), ''));
   box.append(video, hud, msg, bar); autoHide(box);
   $('stage').append(box); t.badge = makeBadge(name, box);
   return Object.assign(t, { el: box, info, hud, out, who, say: (x, more) => { msg.replaceChildren(x, ...(more ? [el('small', { textContent: more })] : [])); msg.classList.toggle('why', !!more); msg.hidden = !x; },
-    feed(stream) { for (const v of [video, t.solo]) if (v) { if (v.srcObject !== stream) v.srcObject = stream; playLoud(v); } },
+    feed(stream) { for (const v of [video, t.solo]) if (v) { if (v.srcObject !== stream) v.srcObject = stream; playLoud(v); }
+      if (canClip && t.clip?.stream !== stream) { t.clip?.stop(); t.clip = makeClip(stream, () => { const w = watching.get(id)?.win; return w ? !w.document.hidden : !document.hidden; }); } },
     // Une vidéo déplacée d'une fenêtre à l'autre se fige dans Chrome. L'originale reste donc dans la page,
     // cachée, et c'est elle qui joue le son : Chrome bloque une vidéo sonore dans une fenêtre où l'on n'a pas
     // cliqué. La fenêtre affiche une seconde vue, muette, avec les commandes.
@@ -2904,7 +3301,7 @@ try { voiceFx = okFx(JSON.parse(store.get('fx'))) || voiceFx; } catch {}
 try { ownFx = okFx(JSON.parse(store.get('fxOwn'))); } catch {}
 loadKeys(); renderKeys(); renderVoices(); showVoices(store.get('voices') === '1');
 $('keyAdd').onchange = () => { const id = $('keyAdd').value; $('keyAdd').value = ''; if (id) askKey(id); }; for (const type of ['keydown', 'keyup']) $('keyBox').addEventListener(type, hearKey); $('camBack').onclick = resumePhone;
-for (const id of ['voices', 'fxPick', 'camTools']) $(id).addEventListener('contextmenu', keyMenu);
+for (const id of ['voices', 'pads', 'fxPick', 'camTools']) $(id).addEventListener('contextmenu', keyMenu);
 if (!store.get('name')) store.set('news', VERSION); // tout nouveau venu : rien à comparer
 $('news').onclick = () => openNews(); $('newsBox').onclose = () => store.set('news', VERSION);
 { const g = parseInt(store.get('gain') ?? '100', 10); if (g >= 20 && g <= 300) micGain = g; }
@@ -2912,6 +3309,9 @@ $('gain').value = micGain; $('gainText').textContent = micGain + ' %';
 $('gain').oninput = () => { micGain = +$('gain').value; $('gainText').textContent = micGain + ' %'; store.set('gain', micGain); loudest = 0; routeVoice(); };
 $('gain').ondblclick = () => { $('gain').value = 100; $('gain').oninput(); };
 $('micTest').onclick = testMic;
+$('sndBtn').onclick = () => showPads($('pads').hidden); $('sndBtn').setAttribute('aria-expanded', store.get('pads') === '1'); $('sndFile').onchange = () => openPad($('sndFile').files[0]);
+$('sndTry').onclick = tryPad; $('sndNo').onclick = () => $('sndBox').close(); $('sndAdd').onclick = addPad; $('sndBox').onclose = () => { padDraft?.stop?.(); padDraft = null; };
+$('sndOn').checked = store.get('snd') !== '0'; $('sndOn').onchange = () => store.set('snd', $('sndOn').checked ? '1' : '0'); { const v = parseInt(store.get('sndVol') ?? '60', 10); $('sndVol').value = v >= 0 && v <= 100 ? v : 60; } $('sndVol').oninput = () => store.set('sndVol', $('sndVol').value);
 $('fxBtn').onclick = () => showVoices($('voices').hidden); $('fxTry').onclick = tryVoice; $('fxBox').onclose = () => { if (trial) stopTrial(); renderKeys(); };
 try { camCfg = okCam(JSON.parse(store.get('cam'))) || camCfg; } catch {} lastLens = camCfg.e;
 $('camBtn').onclick = openCam; $('camPhone').onclick = () => camFromPhone().catch(e => { stopCam(); toast(`Téléphone : ${e.message}`); }); $('camPc').onclick = camFromPc; $('camStop').onclick = stopCam;
@@ -2919,6 +3319,22 @@ $('camBox').onclose = () => { if (cam.link && !cam.link.phone) stopCam(); };
 dragCam($('camView'), keepCam);
 try { const b = JSON.parse(store.get('blocked')); if (Array.isArray(b)) blocked = b.filter(x => typeof x === 'string').slice(0, 50); } catch {}
 $('memesOn').checked = store.get('memes') !== '0'; $('tuneOn').checked = tuneOn(); $('tuneOn').onchange = () => { store.set('tune', $('tuneOn').checked ? '1' : '0'); if (!tuneOn()) song?.stop(); };
+$('pokeOn').checked = store.get('poke') !== '0'; $('pokeSound').checked = store.get('pokeSound') !== '0'; $('pokeAway').checked = store.get('pokeAway') !== '0' && canNote();
+const pokeRows = () => { for (const k of ['pokeSound', 'pokeAway', 'pokeTry']) $(k).disabled = !$('pokeOn').checked; renderAsk(); };
+// Le navigateur n'accepte les notifications qu'après un clic : on le propose une fois, sur l'accueil.
+const renderAsk = () => { $('pokeAsk').hidden = isPhone || location.protocol === 'file:' || !$('pokeOn').checked || window.Notification?.permission !== 'default' || store.get('pokeAway') !== null; };
+$('pokeYes').onclick = () => { $('pokeAway').checked = true; $('pokeAway').onchange(); };
+$('pokeNo').onclick = () => { store.set('pokeAway', '0'); renderAsk(); }; pokeRows();
+$('pokeOn').onchange = () => { store.set('poke', $('pokeOn').checked ? '1' : '0'); pokeRows(); };
+$('pokeSound').onchange = () => store.set('pokeSound', $('pokeSound').checked ? '1' : '0');
+$('pokeAway').onchange = async () => {
+  if ($('pokeAway').checked && !canNote()) {
+    await window.Notification?.requestPermission().catch(() => {});
+    if (!canNote()) { $('pokeAway').checked = false; toast('Le navigateur n\'a pas le droit d\'afficher des notifications. Clique sur l\'icône à gauche de l\'adresse, autorise les notifications, puis réessaie.'); }
+  }
+  store.set('pokeAway', $('pokeAway').checked ? '1' : '0'); renderAsk();
+};
+$('pokeTry').onclick = () => { poke('Max', faceFor('Max'), 'on'); setTimeout(() => poke('Max', faceFor('Max'), 'voice'), 2500); };
 $('memesOn').onchange = () => { store.set('memes', memesOn() ? '1' : '0'); hello(null, false); };
 $('memeAll').onclick = () => openMeme(''); $('memeCancel').onclick = () => $('memeBox').close(); $('memeSend').onclick = sendMeme;
 $('memeBox').onclose = () => { picView?.stop(); picView = null; };
@@ -2941,7 +3357,7 @@ $('joinForm').onsubmit = async e => {
   store.set('name', room.name); store.set('code', code);
   $('join').hidden = true; $('app').hidden = false; showPage('home'); renderPeers(); renderMine(); renderUsage(); openNews(+store.get('news') || 0);
   try { history.replaceState(null, '', location.pathname + location.search); } catch {} // le code ne reste pas dans la barre d'adresse
-  await room.open(code);
+  await room.open(code); loadPads();
 };
 $('rename').onchange = () => { room.name = $('rename').value.trim() || room.name; $('rename').value = room.name; store.set('name', room.name); hello(null, false); renderVoice(); };
 $('launch').onclick = $('askGo').onclick = swapStream; // lance le stream s'il est arrêté
@@ -2956,6 +3372,8 @@ $('screensRow').hidden = !('getScreenDetails' in window);
 const allowScreens = p => { $('screens').checked = p.state === 'granted'; $('screens').disabled = p.state !== 'prompt'; };
 navigator.permissions?.query({ name: 'window-management' }).then(p => { allowScreens(p); p.onchange = () => allowScreens(p); }).catch(() => { $('screensRow').hidden = true; });
 $('screens').onchange = () => { $('screens').checked = false; window.getScreenDetails().catch(() => toast('Chrome n\'a pas donné l\'autorisation : les fenêtres s\'ouvriront sur l\'écran de la page.')); };
+$('duckOn').checked = store.get('duck') !== '0'; $('duckOn').onchange = () => store.set('duck', $('duckOn').checked ? '1' : '0');
+$('clipRow').hidden = !canClip; $('clipOn').checked = store.get('clip') !== '0'; $('clipOn').onchange = () => { store.set('clip', $('clipOn').checked ? '1' : '0'); watching.forEach(s => { s.tile.keep.hidden = !canClip || !$('clipOn').checked; }); };
 $('light').onchange = () => { store.set('light', $('light').checked ? '1' : ''); for (const [id, s] of watching) if (s.sid && s.view) sendView(id, s); };
 $('auto').onchange = () => { store.set('auto', $('auto').checked ? '1' : ''); if ($('auto').checked) $('all').onclick(); };
 $('back').onclick = attachAll;
