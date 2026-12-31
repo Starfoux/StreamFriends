@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Seul le script de ce fichier peut s'exécuter, et il ne peut contacter que ces deux serveurs. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; manifest-src 'self'; script-src 'sha256-nk1WVmXo5ojoz+SqKohxBsfry/oKQtz20I3mwEjX73U='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; manifest-src 'self'; script-src 'sha256-4HTXHiN/cPRjvkHd3Zg025HvapEud0gwNFqZih4UGNo='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -188,15 +188,20 @@ header h2{font-size:23px;line-height:1.25}
 .seat video{display:none;position:absolute;right:0;top:0;width:72px;height:100%;object-fit:cover;border-radius:0 12px 12px 0;background:#000;cursor:pointer}
 .cam .head{display:none}.seat.cam video{display:block}
 .camBig{position:absolute;overflow:hidden;border:2px solid #3a3f80;border-radius:26px;background:#000}.camBig.small{border-radius:18px}
-.camBig video{display:block;width:100%;height:100%;object-fit:cover}.multi .camBig video{cursor:pointer}.camBig.talks,.badge.talks{border-color:var(--ok)}
+.camBig video{display:block;width:100%;height:100%;object-fit:cover}.multi .camBig video{cursor:pointer}.camBig.talks{border-color:var(--ok)}
 .camBig .tag{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px)}.camBig>button{position:absolute;top:12px;left:50%;translate:-50%;white-space:nowrap}.camBig.small>button{top:8px;padding:4px 10px;font-size:13px}
 /* celui qui streame, posé sur son stream : sa caméra, sinon son personnage */
-.badge{--c:#39405f;position:absolute;z-index:2;left:calc(var(--x)*100%);top:calc(var(--y)*100%);translate:calc(var(--x)*-100%) calc(var(--y)*-100%);width:clamp(58px,15cqw,250px);aspect-ratio:1;overflow:hidden;border:2px solid #3a3f80;border-radius:18%;background:linear-gradient(160deg,#20264f 20%,color-mix(in srgb,var(--c) 70%,#181d3e));box-shadow:0 4px 18px #0008;cursor:grab;touch-action:none;user-select:none}
-.badge.large{width:clamp(96px,27cqw,460px)}.badge.held{cursor:grabbing;border-color:var(--sky)}
-.badge .head{position:absolute;left:14%;bottom:0;width:72%;pointer-events:none}.badge.cam .head{display:none}
-.tile .badge video{display:none;object-fit:cover;pointer-events:none}.tile .badge.cam video{display:block}
-.badge .tag{position:absolute;left:6%;bottom:6%;max-width:88%;padding:0 7px;background:#0b0e22d9;font-size:12.5px;pointer-events:none}
-@container (max-width:520px){.badge:not(.large) .tag{display:none}}
+.badge{position:absolute;z-index:2;left:calc(var(--x)*100%);top:calc(var(--y)*100%);translate:calc(var(--x)*-100%) calc(var(--y)*-100%);height:calc(var(--s)*100cqw);min-height:44px;max-height:100%;aspect-ratio:.8;container-type:size;border:2px solid transparent;border-radius:18%;cursor:grab;touch-action:none;user-select:none}
+.badge.cam{aspect-ratio:1;border-color:#3a3f80;background:#000;box-shadow:0 4px 18px #0008}.badge.cam.talks{border-color:var(--ok)}.badge.held{cursor:grabbing}.badge.cam.held{border-color:var(--sky)}
+/* sans caméra : pas de bulle, le personnage est posé sur l'image, et le bas de son buste s'y fond (sauf contre le bord du bas) */
+.badge .body{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(#000 80%,#0000)}.badge.low .body{bottom:-2px;mask-image:none}.badge.cam .body{display:none}
+.badge .head{position:absolute;left:5%;bottom:0;width:90%;filter:drop-shadow(0 1px 3px #0009)}
+.tile .badge video{display:none;object-fit:cover;pointer-events:none;border-radius:inherit}.tile .badge.cam video{display:block}
+.badge .tag{display:none;position:absolute;left:6%;bottom:6%;max-width:88%;padding:0 7px;background:#0b0e22d9;font-size:12.5px;pointer-events:none}.badge.cam .tag{display:block}
+@container (max-height:90px){.badge.cam .tag{display:none}}
+.grip{position:absolute;width:clamp(16px,26%,30px);aspect-ratio:1;opacity:0;transition:opacity .15s;touch-action:none}.grip:before{content:'';position:absolute;inset:3px;border:solid #fff;border-width:3px 0 0 3px;border-radius:7px 0 0;filter:drop-shadow(0 0 2px #000)}
+.grip.tl{left:-2px;top:-2px;cursor:nwse-resize}.grip.tr{right:-2px;top:-2px;rotate:90deg;cursor:nesw-resize}.grip.br{right:-2px;bottom:-2px;rotate:180deg;cursor:nwse-resize}.grip.bl{left:-2px;bottom:-2px;rotate:270deg;cursor:nesw-resize}
+.badge:is(:hover,:focus-visible,.held) .grip{opacity:.9}.tile:not(.awake) .grip{opacity:0!important}
 .seg{display:flex;padding:3px;border:1px solid var(--line);border-radius:12px;background:#0e1224}#tools .seg button{padding:4px 13px;border-color:transparent;border-radius:9px;background:none}#tools .seg button[aria-pressed=true]{background:var(--grad);border-color:#8f9bff}
 #camView{display:block;width:min(100%,300px);aspect-ratio:1;margin:auto;border-radius:18px;background:#000;cursor:grab;touch-action:none}
 #camPick{display:grid;grid-template-columns:1fr 1fr;gap:12px}#camPick button{display:grid;justify-items:center;gap:8px;padding:22px 12px}#camPick svg.i{width:34px;height:34px}
@@ -232,7 +237,7 @@ header h2{font-size:23px;line-height:1.25}
 .nohud .hud{display:none}
 .bar{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;align-items:center;gap:9px;padding:30px 12px 11px 16px;background:linear-gradient(transparent,#060815f2);opacity:0;pointer-events:none;transition:opacity .25s}
 .tile.awake .bar{opacity:1}.tile.awake .bar>:not(.info){pointer-events:auto}
-.tile:not(.awake),.tile:not(.awake) video,.tile:not(.awake) .badge{cursor:none}
+.tile:not(.awake),.tile:not(.awake) video,.tile:not(.awake) .badge,.tile:not(.awake) .grip{cursor:none}
 .bar .who{font-weight:600}.bar .info{flex:1;min-width:0;font-size:12.5px;color:#cdd2ea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar button{padding:7px;border-radius:9px}.bar input{width:84px;accent-color:#7c5cff}
 
@@ -254,6 +259,13 @@ header h2{font-size:23px;line-height:1.25}
 #toast{position:fixed;z-index:9;left:50%;bottom:132px;transform:translateX(-50%);background:#171c38;border:1px solid #5b5fd8;border-radius:12px;padding:12px 20px;max-width:min(90vw,600px);box-shadow:0 8px 30px #0009}
 dialog{width:min(92vw,560px);padding:28px 30px;border:1px solid #5b5fd8;border-radius:22px;background:#0d1124;color:var(--text)}
 dialog::backdrop{background:#03040ccc}
+kbd{flex:none;max-width:100%;padding:1px 7px;border:1px solid #4d5690;border-bottom-width:2px;border-radius:6px;background:#0b0e22;font-family:inherit;font-size:12px;font-weight:600;line-height:1.5;color:#dfe3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#voices kbd{margin-left:auto;padding:0 4px;font-size:10.5px;text-align:center;min-width:19px}#voices button:has(kbd.long) i{display:none}#voices button span{overflow:hidden;text-overflow:ellipsis}.chip kbd{font-size:11px;padding:0 6px;margin-right:-5px}
+#keyRows{display:grid;gap:7px}.keyRow{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;align-items:center;gap:7px;font-size:14px}.keyRow button{padding:4px 9px;border-radius:8px}.keyRow button.none{color:var(--dim);font-size:13px}.keyRow .del{padding:4px 0;color:var(--dim)}
+#keyMenu{position:fixed;margin:0;inset:auto;padding:6px;border:1px solid #5b5fd8;border-radius:12px;background:#0d1124;color:var(--text);box-shadow:0 10px 30px #000a}#keyMenu:popover-open{display:grid;gap:4px}#keyMenu button{justify-content:flex-start;padding:7px 13px;border-color:transparent;background:none;font-size:14px}#keyMenu button:is(:hover,:focus-visible){background:#ffffff1a}
+#keyBox{text-align:center}#keyHint{display:grid;place-content:center;min-height:88px;margin:4px 0 14px;border:1px dashed #5b5fd8;border-radius:14px;font-size:20px;font-weight:600;outline:none}#keyBox .makerEnd{justify-content:center;margin-top:18px}
+#newsBox{width:min(94vw,640px)}#newsList{display:grid;gap:18px;max-height:min(62vh,560px);overflow:auto;margin-bottom:22px;padding-right:6px;scrollbar-width:thin;scrollbar-color:#4d5690 #0000}#newsList h3{font-size:14px;color:#a9b2ff}#newsList section{display:grid;gap:13px}
+.new{display:grid;grid-template-columns:44px minmax(0,1fr);gap:13px;align-items:start}.new i{display:grid;place-items:center;height:44px;border-radius:13px;background:var(--grad);font:22px/1 system-ui}.new b{display:block;margin-bottom:2px}.new p{color:var(--dim);font-size:14.5px}
 dialog h2{font-size:21px;margin-bottom:14px}dialog dl{margin:0 0 22px;display:grid;gap:12px}dialog dt{font-weight:600}dialog dd{margin:2px 0 0;color:var(--dim)}
 
 /* stream dans sa propre fenêtre */
@@ -278,6 +290,20 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
 @media(max-width:720px){#app{height:auto;grid-template-columns:minmax(0,1fr)}aside{border-right:0}main{height:100vh}}
 @media(max-height:900px){aside{gap:11px;padding-block:15px 13px}nav button{padding-block:5px}.stack{gap:9px}}
 @media(max-height:800px){aside{gap:8px;padding-block:12px 10px}nav button{padding-block:3px}.foot button,.stack button{padding-block:5px}.fold summary{padding-block:6px}aside select{padding-block:5px}.field{gap:4px}.stack{gap:7px}.center{padding-block:18px;gap:10px}.center h2{font-size:26px;margin-top:4px}.screen{width:92px;height:74px}main{gap:13px;padding-block:12px}.dock{padding-block:11px}}
+/* téléphone : navigation en bas, le salon et les amis sur l'accueil, les streams en grand */
+.tel #app{display:block;height:100dvh;overflow:hidden auto;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.tel aside{padding:14px 12px 0;overflow:visible;background:none;border:0}.tel aside .brand{padding:0 4px}
+.tel nav{position:fixed;z-index:6;left:0;right:0;bottom:0;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));background:#0b0f20;border-top:1px solid #262c52}
+.tel nav button{position:relative;flex-direction:column;gap:1px;padding:5px 2px;font-size:12px;line-height:1.3}.tel nav button span{flex:none}.tel nav .count{position:absolute;top:2px;left:calc(50% + 9px);min-width:18px;padding:0 4px;font-size:11px;line-height:16px}
+.tel nav button[data-page=mine],.tel #castBox,.tel .pcOnly,.tel #headIcon,.tel #help{display:none}
+.tel #app:not([data-page=home]) aside{padding:0}.tel #app:not([data-page=home]) aside>:not(nav){display:none}
+.tel main{height:calc(100dvh - 60px - env(safe-area-inset-bottom));gap:9px;padding:10px}.tel header{gap:7px 14px;padding:0 4px;min-height:0}.tel header h2{font-size:19px}.tel #tools button{padding:5px 11px}
+.tel [data-page=home] main{display:block;height:auto}.tel [data-page=home] main header>div{display:none}.tel [data-page=home] main header{margin:2px 0 11px}.tel [data-page=home] #body{min-height:210px}.tel [data-page=home] #p-home{position:static}
+.tel #app:not([data-page=streams]) .dock{display:none}.tel .dock{padding:7px 12px}.tel .cards{padding:12px;grid-template-columns:minmax(0,1fr)}.tel #body{border-radius:18px}.tel #toast{bottom:76px;width:max-content}
+.tel .bar .info{display:none}.tel .bar .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tel .bar button{padding:9px}.tel .seat .see{opacity:1}
+@media(orientation:landscape){.tel #app[data-page=streams]{padding-bottom:0}.tel #app[data-page=streams] main{height:100dvh;padding:6px 6px 6px 76px;grid-template-rows:minmax(0,1fr)}.tel #app[data-page=streams] :is(header,.dock){display:none}.tel #app[data-page=streams] nav{top:0;right:auto;width:70px;grid-template-columns:minmax(0,1fr);align-content:center;border-top:0;border-right:1px solid #262c52}.tel #app[data-page=streams] nav button{padding:9px 2px}.tel #app[data-page=streams] nav button span:last-of-type{font-size:0}}
+.tile .msg small{display:block;margin-top:9px;font-size:11.5px;color:var(--dim)}.tile .msg.why{padding:12px 14px;font-size:clamp(12px,3.6cqw,16px);overflow:auto;white-space:normal}
+#linkHelp{padding:9px 11px;border:1px solid var(--warn);border-radius:11px;color:#ffe2ac;font-size:13px}#linkHelp small{display:block;margin-top:6px;color:var(--dim);font-size:11.5px}#linkHelp[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -357,6 +383,7 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
         <button id="faceBtn" class="sq" data-i="face" title="Mon personnage" aria-label="Mon personnage"></button>
         <button id="voiceGo" class="main">Rejoindre le salon</button>
       </div>
+      <p id="linkHelp" role="status" hidden></p>
       <div id="voices" role="group" aria-label="Choisir ma voix" hidden></div>
       <div id="people"><div id="seats" hidden></div><div id="others" hidden></div></div>
     </section>
@@ -451,13 +478,15 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
       <section class="page" id="p-settings" hidden>
         <div class="cards">
           <div class="set"><h3>Mon pseudo</h3><input type="text" id="rename" maxlength="24" autocomplete="off" aria-label="Mon pseudo"><p>Tes amis voient le changement tout de suite.</p></div>
-          <div class="set"><h3>Regarder</h3><label class="check"><input type="checkbox" class="switch" id="light">Recevoir en 30 images/s</label><p>Allège ton PC et ta connexion, sans rien changer pour les autres spectateurs.</p><label class="check" id="screensRow"><input type="checkbox" class="switch" id="screens">Rouvrir chaque fenêtre sur son écran</label></div>
+          <div class="set"><h3>Regarder</h3><label class="check"><input type="checkbox" class="switch" id="light">Recevoir en 30 images/s</label><p>Allège ton appareil et ta connexion, sans rien changer pour les autres spectateurs.</p><label class="check pcOnly" id="screensRow"><input type="checkbox" class="switch" id="screens">Rouvrir chaque fenêtre sur son écran</label></div>
           <div class="set"><h3>Salon vocal</h3><label class="field"><span>Micro</span><select id="micSel"><option value="">Micro par défaut de Windows</option></select></label><label class="check"><input type="checkbox" class="switch" id="denoise">Réduire le bruit de fond</label><label class="slide gain"><span>Gain du micro</span><input type="range" id="gain" min="20" max="300" step="10"><b class="nums" id="gainText"></b></label><meter id="gauge" min="0" max="1" low="0.42" high="0.92" optimum="0.7" aria-label="Niveau de mon micro"></meter><p id="gaugeText" role="status"></p><button id="micTest"></button></div>
           <div class="set"><h3>Mèmes et textes</h3><label class="check"><input type="checkbox" class="switch" id="memesOn">Accepter ceux de mes amis</label><label class="check"><input type="checkbox" class="switch" id="tuneOn">Musique de l'effet Giga Chad</label><div id="blocks"></div></div>
           <div class="set nums"><h3>Consommation</h3><p id="usage"></p><p id="cpu"></p></div>
           <div class="set" id="deskSet" hidden><h3>Icône sur le bureau</h3><p>StreamFriends s'ouvre alors dans sa propre fenêtre, comme un logiciel, et reste toujours à jour.</p><button id="desk" class="main">Mettre sur le bureau</button></div>
-          <div class="set"><h3>Raccourcis</h3><p>Touche M : couper ou remettre ton micro, quand StreamFriends est devant.</p><p>Touche I : afficher ou masquer les indicateurs.</p><p>Clic sur un stream ou une caméra : l'agrandir. Double-clic : plein écran.</p><p>Caméra ou personnage posé sur un stream : glisse-le où tu veux, clique pour l'agrandir.</p><p>Survol d'un stream, puis la flèche : l'ouvrir dans sa propre fenêtre, à poser sur l'écran de ton choix.</p></div>
+          <div class="set pcOnly" id="keySet"><h3>Raccourcis clavier</h3><div id="keyRows"></div><select id="keyAdd" aria-label="Ajouter un raccourci pour une voix ou un effet"></select><p>Ils marchent quand StreamFriends, ou une de ses fenêtres, est devant. Pas encore pendant un jeu.</p></div>
+          <div class="set pcOnly"><h3>Souris</h3><p>Clic droit sur une voix ou un effet de caméra : lui donner un raccourci clavier.</p><p>Clic sur un stream ou une caméra : l'agrandir. Double-clic : plein écran.</p><p>Caméra ou personnage posé sur un stream : glisse-le où tu veux. Molette ou coins : changer sa taille. Double-clic : taille normale.</p><p>Survol d'un stream, puis la flèche : l'ouvrir dans sa propre fenêtre, à poser sur l'écran de ton choix.</p></div>
           <div class="set"><h3>Confidentialité</h3><p>L'image et le son vont directement d'un PC à l'autre, chiffrés. Toute personne qui a le code peut entrer : envoie-le seulement en privé.</p></div>
+          <div class="set"><h3>Nouveautés</h3><p>Ce qui a changé dans les dernières versions.</p><button type="button" id="news">Voir les nouveautés</button></div>
         </div>
       </section>
     </div>
@@ -466,6 +495,17 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
   </main>
 </div>
 
+<dialog id="keyBox" aria-labelledby="keyTitle">
+  <h2 id="keyTitle"></h2>
+  <p id="keyHint" tabindex="-1" autofocus role="status"></p>
+  <p class="dim small">Une touche seule, ou une combinaison : Ctrl + Maj + 1, Alt + V, ou même K + L. Relâche pour valider, Échap pour annuler.</p>
+  <form method="dialog" class="makerEnd"><button>Annuler</button></form>
+</dialog>
+<dialog id="newsBox" aria-labelledby="newsTitle">
+  <h2 id="newsTitle">Quoi de neuf ?</h2>
+  <div id="newsList" tabindex="0"></div>
+  <form method="dialog" class="makerEnd"><button class="main" autofocus>C'est parti !</button></form>
+</dialog>
 <dialog id="helpBox" aria-labelledby="helpTitle">
   <h2 id="helpTitle">Bien régler son stream</h2>
   <dl>
@@ -493,7 +533,7 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
   <h2 id="camTitle">Caméra</h2>
   <div class="boxBody">
     <div id="camPick"><button type="button" id="camPhone" data-i="phone">Mon téléphone</button><button type="button" id="camPc" data-i="cam">Webcam du PC</button></div>
-    <div id="camPair" hidden><canvas id="camQr"></canvas><p id="camText" role="status"></p><p class="dim" id="camInfo" hidden></p></div>
+    <div id="camPair" hidden><canvas id="camQr"></canvas><p id="camText" role="status"></p><p class="dim" id="camInfo" hidden></p><button type="button" id="camBack" class="main" hidden>Remettre la caméra</button></div>
     <div id="camLive" hidden><video id="camView" muted autoplay playsinline></video><p class="dim small">Fais glisser l'image pour déplacer le cadrage, ou active le suivi.</p><div class="boxBody" id="camTools" style="margin:0"></div></div>
   </div>
   <form method="dialog" class="makerEnd"><button type="button" id="camStop" hidden></button><button class="main">Fermer</button></form>
@@ -520,7 +560,7 @@ const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toStr
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 /* ---------- Réglages ---------- */
-const VERSION = '9';
+const VERSION = '10';
 // Serveurs publics servant uniquement à mettre les PC en relation. Les messages y sont chiffrés
 // avec le code du groupe ; la vidéo n'y passe jamais.
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
@@ -670,7 +710,7 @@ function onMessage(m) {
   else if (m.t === 'answer') onAnswer(m).catch(e => console.error('answer', e));
   else if (m.t === 'cand') {
     const s = m.role === 'voice' ? calls.get(m.from) : m.role === 'post' ? inbox.get(m.from) : m.role === 'postback' ? outbox.get(m.from) : m.role === 'streamer' ? watching.get(m.from) : viewers.get(m.from);
-    if (s && s.sid === m.sid) addCand(s, m.c);
+    if (s && s.sid === m.sid) { s.roads = ((s.roads || '') + '\n' + String(m.c?.candidate).slice(0, 300)).slice(-6000); addCand(s, m.c); }
   } else if (m.t === 'pause') {
     const s = watching.get(m.from); if (s?.sid === m.sid && s.pc?.connectionState === 'connected') s.tile.say(m.on === true ? `${s.tile.name} change de fenêtre…` : '');
   } else if (m.t === 'view') {
@@ -687,6 +727,46 @@ setInterval(() => {
     if (!connected && Date.now() - p.seen > PEER_TIMEOUT) dropPeer(id);
   }
 }, HEARTBEAT);
+
+/* ---------- Téléphone, et explication quand une liaison directe ne passe pas ---------- */
+const isAndroid = /Android/.test(navigator.userAgent), isPhone = isAndroid || /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+document.documentElement.classList.toggle('tel', isPhone);
+const canCast = !isPhone && !!navigator.mediaDevices?.getDisplayMedia;
+// Écran éteint, le téléphone coupe le micro : on le garde allumé pendant le vocal.
+let screenLock = null;
+async function stayOn() {
+  const want = isPhone && !!voice.id && !document.hidden;
+  if (!want) { screenLock?.release?.().catch(() => {}); screenLock = null; return; }
+  if (screenLock) return;
+  screenLock = {}; try { const l = await navigator.wakeLock.request('screen'); screenLock = l; l.addEventListener('release', () => { if (screenLock === l) screenLock = null; }); } catch { screenLock = null; }
+}
+document.addEventListener('visibilitychange', () => stayOn());
+const pubs = sdp => new Set([...sdp.matchAll(/ (\d+\.\d+\.\d+\.\d+) \d+ typ srflx/g)].map(x => x[1]));
+const onCell = sdp => { const c = [...sdp.matchAll(/typ host.*?network-cost (\d+)/g)].map(x => +x[1]); return c.length > 0 && c.every(n => n >= 100 && n < 999); };
+const roadKind = sdp => [onCell(sdp) && 'mobile', / (10|172|192)\.\d+\.\d+\.\d+ \d+ typ host/.test(sdp) && 'locale', /\.local \d+ typ host/.test(sdp) && 'cachée', pubs(sdp).size && 'publique', / [0-9a-f]+:[0-9a-f:]+ \d+ typ/i.test(sdp) && 'IPv6'].filter(Boolean).join(', ') || 'aucune adresse';
+// Ce que les deux appareils ont annoncé suffit souvent à trouver la cause. Aucune adresse complète n'est affichée.
+async function explainRoad(id, s) {
+  const pc = s.pc, name = peers.get(id)?.name || 'Ton ami'; if (!pc) return { text: `${name} ne répond pas. Demande-lui de recharger sa page.`, info: '' };
+  const mine = pc.localDescription?.sdp || '', his = (pc.remoteDescription?.sdp || '') + (s.roads || ''), state = pc.iceConnectionState; let out = 0, back = 0, came = 0;
+  try { (await pc.getStats()).forEach(r => { if (r.type === 'candidate-pair') { out += r.requestsSent || 0; back += r.responsesReceived || 0; came += r.requestsReceived || 0; } }); } catch {}
+  const same = [...pubs(mine)].some(a => pubs(his).has(a)), cell = navigator.connection?.type === 'cellular' || onCell(mine);
+  const text = !his ? `${name} ne répond pas. Demande-lui de recharger sa page.`
+    : cell ? 'Tu es en 4G/5G, et ce réseau bloque la liaison directe. Passe sur un Wi-Fi : la connexion reprendra toute seule.'
+    : onCell(his) ? `${name} est en 4G/5G, et ce réseau bloque la liaison directe. Il lui faut un Wi-Fi.`
+    : same && isAndroid ? `Ton téléphone et l'appareil de ${name} sont sur la même box, mais ton navigateur n'a pas le droit de lui parler. Dans Android : Paramètres, Applications, ton navigateur, Autorisations, « Appareils à proximité », Autoriser. Si le site demande l'accès au réseau local, accepte. Recharge ensuite la page.`
+    : same && isPhone ? `Ton téléphone et l'appareil de ${name} sont sur la même box, mais ton navigateur n'a pas le droit de lui parler. Réglages, Confidentialité et sécurité, Réseau local : autorise ton navigateur, puis recharge la page.`
+    : same ? `Toi et ${name} êtes sur la même box, mais la liaison directe ne passe pas. Si l'un des deux est un téléphone, autorise son navigateur à parler aux appareils à proximité.`
+    : !pubs(mine).size && !/ [23][0-9a-f]{3}:/i.test(mine) ? 'Ton réseau bloque la liaison directe. Coupe le VPN, et évite un Wi-Fi « invité » ou d\'entreprise.'
+    : `La liaison directe avec ${name} ne passe pas. Coupez le VPN s'il y en a un, ou essaie un autre Wi-Fi.`;
+  return { text, info: `Détails : moi (${roadKind(mine)}), ${name} (${roadKind(his)}), essais envoyés ${out}, réponses ${back}, essais reçus ${came}, état ${state}, version ${VERSION}` };
+}
+async function noteTile(id, s) { const sid = s.sid, n = await explainRoad(id, s); if (watching.get(id) !== s || s.pc?.connectionState === 'connected' || (s.sid && s.sid !== sid)) return; s.note = n; s.tile.say(n.text, n.info); }
+const voiceNotes = new Map(); // id -> explication, tant que sa voix ne passe pas
+async function noteCall(id, c) { const n = await explainRoad(id, c); if (voice.id && peers.get(id)?.voice && calls.get(id)?.pc.connectionState !== 'connected') { voiceNotes.set(id, n); renderVoice(); } }
+function renderLinkHelp() {
+  const [id, n] = [...voiceNotes].find(([id]) => voice.id && peers.get(id)?.voice && calls.get(id)?.pc.connectionState !== 'connected') || [], box = $('linkHelp');
+  box.hidden = !n; if (n && box.dataset.text !== n.text + n.info) { box.dataset.text = n.text + n.info; box.replaceChildren(n.text, el('small', { textContent: n.info })); }
+}
 
 /* ---------- WebRTC : parties communes ---------- */
 function addCand(s, c) {
@@ -940,16 +1020,17 @@ async function connect(id, s) {
   if (watching.get(id) !== s) return;
   clearTimeout(s.timer); s.pc?.close(); s.pc = null; s.pending = []; s.sent = false; s.prev = {}; s.sid = rnd(6);
   const sid = s.sid;
-  s.tile.say(s.tries < 3 ? (s.tries ? 'Reconnexion…' : 'Connexion…')
-    : 'La connexion directe ne passe pas. Je continue d\'essayer.\nSi ça dure, l\'une des deux box ou un VPN la bloque sans doute.');
+  if (s.note) s.tile.say(s.note.text, s.note.info); else s.tile.say(s.tries ? 'Reconnexion…' : 'Connexion…');
   s.timer = setTimeout(() => retry(id, s, sid), 14000);
   const dec = await efficient('decode');
-  s.sentView = s.view; room.send({ t: 'watch', to: id, sid, dec, view: s.view, fps: wantFps() });
+  s.roads = ''; s.sentView = s.view; room.send({ t: 'watch', to: id, sid, dec, view: s.view, fps: wantFps() });
+  setTimeout(() => { if (watching.get(id) === s && s.sid === sid && s.pc?.connectionState !== 'connected') noteTile(id, s); }, 9000);
 }
 function retry(id, s, sid) {
   if (watching.get(id) !== s || s.sid !== sid) return;
+  if (!s.note && s.pc?.connectionState !== 'connected') noteTile(id, s);
   clearTimeout(s.timer); s.sid = null; s.tries++;
-  s.tile.say('Reconnexion…');
+  if (!s.note) s.tile.say('Reconnexion…');
   s.timer = setTimeout(() => connect(id, s), Math.min(500 * 2 ** (s.tries - 1), 10000));
 }
 async function onOffer(m) {
@@ -963,7 +1044,7 @@ async function onOffer(m) {
   pc.onconnectionstatechange = () => {
     if (s.pc !== pc) return;
     const st = pc.connectionState;
-    if (st === 'connected') { clearTimeout(s.timer); s.tries = 0; s.tile.say(''); }
+    if (st === 'connected') { clearTimeout(s.timer); s.tries = 0; s.note = null; s.tile.say(''); }
     else if (st === 'failed') retry(id, s, sid);
     else if (st === 'disconnected') { clearTimeout(s.timer); s.timer = setTimeout(() => { if (pc.connectionState !== 'connected') retry(id, s, sid); }, 4000); }
   };
@@ -1110,7 +1191,7 @@ async function changeMic() {
 async function listMics() {
   const list = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'communications');
   const now = store.get('mic') || '';
-  $('micSel').replaceChildren(el('option', { value: '', textContent: 'Micro par défaut de Windows' }), ...list.filter(d => d.deviceId !== 'default').map(d => el('option', { value: d.deviceId, textContent: d.label || 'Micro' })));
+  $('micSel').replaceChildren(el('option', { value: '', textContent: isPhone ? 'Micro par défaut' : 'Micro par défaut de Windows' }), ...list.filter(d => d.deviceId !== 'default').map(d => el('option', { value: d.deviceId, textContent: d.label || 'Micro' })));
   $('micSel').value = list.some(d => d.deviceId === now) ? now : '';
 }
 async function joinVoice() {
@@ -1186,11 +1267,12 @@ function newCall(id, sid, tries) {
   pc.onconnectionstatechange = () => {
     if (calls.get(id) !== c) return;
     const st = pc.connectionState;
-    if (st === 'connected') { clearTimeout(c.timer); c.tries = 0; tuneCam(c); }
+    if (st === 'connected') { clearTimeout(c.timer); c.tries = 0; voiceNotes.delete(id); tuneCam(c); }
     else if (st === 'failed') redial(id, c);
     else if (st === 'disconnected') { clearTimeout(c.timer); c.timer = setTimeout(() => { if (pc.connectionState !== 'connected') redial(id, c); }, 4000); }
     renderVoice();
   };
+  setTimeout(() => { if (calls.get(id) === c && pc.connectionState !== 'connected') noteCall(id, c); }, 9000);
   return c;
 }
 const speech = sdp => sdp.replace(/useinbandfec=1/g, 'useinbandfec=1;maxaveragebitrate=64000');
@@ -1207,6 +1289,7 @@ async function dial(id, tries) {
 }
 function redial(id, c) { // seul l'appelant relance ; l'autre attend son nouvel appel
   if (calls.get(id) !== c) return;
+  if (!voiceNotes.has(id)) noteCall(id, c);
   const tries = c.tries + 1; endCall(id); renderVoice();
   if (room.me < id) setTimeout(() => { if (voice.id && peers.get(id)?.voice && !calls.has(id)) dial(id, tries).catch(e => console.error('appel', e)); }, Math.min(500 * 2 ** (tries - 1), 10000));
 }
@@ -1291,7 +1374,7 @@ function renderVoice() {
   $('camBtn').classList.toggle('main', !!cam.track); $('fxBtn').classList.toggle('main', fxOn()); $('memeAll').hidden = ![...peers.values()].some(p => p.memes);
   setIcon($('micBtn'), voice.muted ? 'micoff' : 'mic', voice.muted ? 'Remettre mon micro (touche M)' : 'Couper mon micro (touche M)'); $('micBtn').classList.toggle('off', voice.muted);
   setIcon($('deafBtn'), voice.deaf ? 'earoff' : 'ear', voice.deaf ? 'Entendre à nouveau' : 'Ne plus entendre personne'); $('deafBtn').classList.toggle('off', voice.deaf);
-  dressStreams(); renderHead();
+  if (!voice.id) voiceNotes.clear(); renderLinkHelp(); stayOn(); dressStreams(); renderHead();
 }
 /* Ce que fait la bouche. Tout se calcule chez celui qui regarde, à partir de la voix reçue : rien de plus n'est envoyé,
    et un ami en plein jeu n'a rien à calculer. */
@@ -1520,16 +1603,17 @@ async function tryVoice() {
 function setFx(v) { voiceFx = v.slice(); store.set('fx', JSON.stringify(voiceFx)); trial?.fx?.set(voiceFx); routeVoice(); renderVoice(); renderVoices(); }
 const sameFx = v => String(v) === String(voiceFx);
 function renderVoices() { // le menu rapide, sous les boutons du salon ; il reste ouvert pour changer de voix à la volée
-  const pick = (icon, name, v) => { const b = el('button', { type: 'button', title: name, onclick: () => setFx(v) }, el('i', { textContent: icon }), el('span', { textContent: name })); b.setAttribute('aria-pressed', sameFx(v)); return b; };
+  const pick = (icon, name, v, act = 'voice:' + name) => { const b = el('button', { type: 'button', title: tipFor(act, name), onclick: () => setFx(v) }, el('i', { textContent: icon }), el('span', { textContent: name }), ...kbdFor(act)); b.dataset.act = act; b.setAttribute('aria-pressed', sameFx(v)); return b; };
   const at = [...$('voices').children].indexOf(document.activeElement);
-  $('voices').replaceChildren(...VOICES.map(([name, ...v], i) => pick(FACES[i], name, v)), ...(ownFx ? [pick('⭐', 'Ma création', ownFx)] : []),
+  $('voices').replaceChildren(...VOICES.map(([name, ...v], i) => pick(FACES[i], name, v)), ...(ownFx ? [pick('⭐', 'Ma création', ownFx, 'voice:own')] : []),
     el('button', { type: 'button', className: 'tune', title: 'Personnaliser ma voix', onclick: openFx }, icon('gear'), el('span', { textContent: 'Personnaliser' })));
   $('voices').children[at]?.focus();
 }
 function showVoices(on) { $('voices').hidden = !on; $('fxBtn').setAttribute('aria-expanded', on); store.set('voices', on ? '1' : '0'); }
+let showFx = null;
 function openFx() {
   const draw = () => {
-    $('fxPick').replaceChildren(...VOICES.map(([name, ...v]) => { const b = el('button', { type: 'button', className: 'chip', textContent: name, onclick: () => { voiceFx = v; draw(); apply(); } }); b.setAttribute('aria-pressed', String(v) === String(voiceFx)); return b; }));
+    $('fxPick').replaceChildren(...VOICES.map(([name, ...v]) => { const b = el('button', { type: 'button', className: 'chip', title: tipFor('voice:' + name, name), onclick: () => { voiceFx = v.slice(); draw(); apply(); } }, name, ...kbdFor('voice:' + name)); b.dataset.act = 'voice:' + name; b.setAttribute('aria-pressed', String(v) === String(voiceFx)); return b; }));
     $('fxRows').replaceChildren(...FXS.map(([name, min, max, a, z], i) => {
       const r = el('input', { type: 'range', min, max, value: voiceFx[i] }); r.setAttribute('aria-label', name);
       r.oninput = () => { voiceFx[i] = +r.value; apply(); $('fxPick').querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', String(VOICES[n].slice(1)) === String(voiceFx))); };
@@ -1540,7 +1624,122 @@ function openFx() {
     if (fxOn() && !VOICES.some(([, ...v]) => sameFx(v))) { ownFx = voiceFx.slice(); store.set('fxOwn', JSON.stringify(ownFx)); }
     setFx(voiceFx);
   };
-  draw(); $('fxBox').showModal();
+  showFx = draw; draw(); $('fxBox').showModal();
+}
+
+/* ---------- Raccourcis clavier : chacun les siens, retenus sur ce PC ---------- */
+// action -> [touches, étiquette]. Actions : mic, cam, hud, « voice:nom » et « lens:numéro ».
+let keys = { mic: ['m', 'M'], hud: ['i', 'I'] };
+const actName = id => {
+  if (id === 'mic') return 'Couper ou remettre le micro'; if (id === 'cam') return 'Couper ou remettre la caméra'; if (id === 'hud') return 'Afficher ou masquer les indicateurs'; if (id === 'voice:own') return 'Voix : Ma création';
+  const [, kind, what] = /^(voice|lens):(.+)$/.exec(id) || [], name = kind === 'voice' ? VOICES.find(v => v[0] === what)?.[0] : kind === 'lens' ? LENSES[what] : '';
+  return name ? `${kind === 'voice' ? 'Voix' : 'Effet'} : ${name}` : '';
+};
+const KEYNAMES = { Insert: 'Inser', Delete: 'Suppr', Space: 'Espace', Enter: 'Entrée', NumpadEnter: 'Pavé Entrée', Backspace: 'Retour', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Home: 'Début', End: 'Fin', PageUp: 'Page préc.', PageDown: 'Page suiv.', ScrollLock: 'Arrêt défil.', NumpadDecimal: 'Pavé .', NumpadAdd: 'Pavé +', NumpadSubtract: 'Pavé -', NumpadMultiply: 'Pavé *', NumpadDivide: 'Pavé /' };
+// Une lettre compte telle qu'elle est écrite sur le clavier (AZERTY ou non), les autres touches par leur emplacement.
+let board = null; navigator.keyboard?.getLayoutMap?.().then(m => { board = m; }).catch(() => {});
+const held = new Map(); // les touches enfoncées, hors Ctrl, Alt et Maj
+function readKey(e) { // la combinaison en cours, quand une touche s'enfonce
+  const mods = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Maj'].filter(Boolean), sign = board?.get(e.code) || '';
+  for (const [code, k] of held) if (Date.now() - k.at > 4000) held.delete(code); // relâchée pendant qu'une autre fenêtre était devant
+  if (!e.code || e.key === 'Dead' && !sign || ['Control', 'Shift', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'NumLock'].includes(e.key)) return { combo: '', label: [...mods, '…'].join(' + ') };
+  const letter = [e.key, sign].find(x => /^[a-z]$/i.test(x)); // avec Ctrl + Alt, la touche E donne « € »
+  const name = letter ? letter.toUpperCase() : e.code.match(/^Digit(\d)$/)?.[1] || e.code.replace(/^Numpad(\d)$/, 'Pavé $1').match(/^(Pavé \d|F\d+)$/)?.[1] || KEYNAMES[e.code] || (sign || (e.key.length === 1 ? e.key : e.code)).toUpperCase();
+  if (held.size < 3) held.set(e.code, { base: letter ? letter.toLowerCase() : e.code, name, at: Date.now() });
+  const all = [...held.values()], base = all.map(k => k.base).sort();
+  // Gardées par Chrome, Windows, le copier-coller ou la navigation au clavier.
+  const taken = e.metaKey || base.some(b => /^(F5|F11|F12|Tab|Escape|ContextMenu)$/.test(b) || (/^(Enter|NumpadEnter|Space|Backspace|Arrow\w+)$/.test(b) && (!e.ctrlKey || e.altKey)) || (e.ctrlKey && !e.altKey && /^([ntwcvxaz]|F4|Page\w+)$/.test(b)) || (e.altKey && /^(F4|Home|Delete)$/.test(b)));
+  return { combo: [...mods, ...base].join('+'), label: [...mods, ...all.map(k => k.name)].join(' + '), taken };
+}
+// Une combinaison plus longue commence par ces touches (K, alors que K + L existe) : on attend de voir la suite.
+const goesOn = combo => { const split = c => { const p = c.split('+'), m = p.filter(x => ['Ctrl', 'Alt', 'Maj'].includes(x)); return [m.join(), p.filter(x => !m.includes(x))]; }, [m, base] = split(combo); return Object.values(keys).some(([c]) => { const [n, more] = split(c); return n === m && more.length > base.length && base.every(b => more.includes(b)); }); };
+const actOf = combo => Object.keys(keys).find(id => keys[id][0] === combo);
+const kbdFor = id => keys[id] ? [el('kbd', { className: keys[id][1].includes('+') ? 'long' : '', textContent: keys[id][1].replaceAll(' + ', '+') })] : [];
+const tipFor = (id, name) => phoneKey ? name : `${name}${keys[id] ? ` (raccourci : ${keys[id][1]})` : ''}. Clic droit : ${keys[id] ? 'changer le' : 'ajouter un'} raccourci`;
+function loadKeys() {
+  try {
+    const k = JSON.parse(store.get('keys')); if (!k || typeof k !== 'object') return;
+    keys = Object.fromEntries(Object.entries(k).filter(([id, v]) => actName(id) && Array.isArray(v) && v.length === 2 && v.every(x => typeof x === 'string' && x && x.length < 60)));
+  } catch {}
+}
+function setKey(id, key) { // key : [touches, étiquette], ou rien pour retirer
+  const next = { ...keys }; delete next[id]; if (key) next[id] = key; keys = next;
+  store.set('keys', JSON.stringify(keys)); renderKeys(); renderVoices(); showCam?.(); if ($('fxBox').open) showFx?.();
+}
+function renderKeys() {
+  const at = document.activeElement?.dataset?.for, always = ['mic', 'cam', 'hud'], ids = [...always, ...Object.keys(keys).filter(id => !always.includes(id)).sort((a, b) => actName(a).localeCompare(actName(b)))];
+  $('keyRows').replaceChildren(...ids.map(id => {
+    const name = actName(id), set = el('button', { type: 'button', className: keys[id] ? '' : 'none', onclick: () => askKey(id) }, ...(keys[id] ? kbdFor(id) : ['Choisir'])); set.dataset.for = id; set.setAttribute('aria-label', `${name} : ${keys[id] ? keys[id][1] + ', changer' : 'choisir une touche'}`);
+    const del = el('button', { type: 'button', className: 'del', textContent: '✕', title: 'Retirer ce raccourci', onclick: () => setKey(id) }); del.setAttribute('aria-label', `Retirer le raccourci ${name}`); if (!keys[id]) del.style.visibility = 'hidden';
+    return el('div', { className: 'keyRow' }, el('span', { textContent: name }), set, del);
+  }));
+  if (at) [...$('keyRows').querySelectorAll('button')].find(b => b.dataset.for === at)?.focus();
+  const group = (label, list) => { const g = el('optgroup', { label }); g.append(...list.filter(([id]) => !keys[id]).map(([value, textContent]) => el('option', { value, textContent }))); return g; };
+  $('keyAdd').replaceChildren(el('option', { value: '', textContent: 'Ajouter une voix ou un effet…' }), group('Voix', [...VOICES.map(([n]) => ['voice:' + n, n]), ...(ownFx ? [['voice:own', 'Ma création']] : [])]), group('Effets de caméra', LENSES.map((n, i) => ['lens:' + i, n])));
+}
+let asking = '', typed = null; // typed : la plus longue combinaison tapée jusqu'ici
+function askKey(id) {
+  asking = id; typed = null; held.clear(); $('keyTitle').textContent = actName(id); $('keyHint').textContent = 'Appuie sur les touches voulues…'; if (!$('keyBox').open) $('keyBox').showModal(); $('keyHint').focus();
+}
+function hearKey(e) { // on enfonce les touches une à une ; la première relâchée valide
+  if (e.key === 'Escape' || e.key === 'Tab' || (e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' '))) return; // annuler, ou aller au bouton Annuler
+  e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+  if (e.type === 'keydown') { const k = readKey(e); if (k.combo) typed = k; $('keyHint').textContent = k.label; return; }
+  held.clear(); const k = typed; typed = null; if (!k) { if ($('keyHint').textContent.endsWith('…')) $('keyHint').textContent = 'Appuie sur les touches voulues…'; return; }
+  if (k.taken) { $('keyHint').textContent = `${k.label} sert déjà à Chrome ou à Windows. Essaie autre chose.`; return; }
+  const id = asking, old = actOf(k.combo); if (old && old !== id) { const next = { ...keys }; delete next[old]; keys = next; }
+  setKey(id, [k.combo, k.label]); $('keyBox').close(); toast(`${actName(id)} : ${k.label}.${old && old !== id ? ` Ce raccourci ne sert plus à « ${actName(old)} ».` : ''}`);
+}
+function keyMenu(e) { // clic droit sur une voix ou un effet
+  const b = e.target.closest?.('[data-act]'), id = b?.dataset.act; if (!id || phoneKey) return; e.preventDefault(); $('keyMenu')?.remove();
+  const menu = el('div', { id: 'keyMenu', popover: 'auto' }), item = (textContent, run) => el('button', { type: 'button', textContent, onclick: () => { menu.hidePopover(); run(); } });
+  menu.append(item(keys[id] ? `Changer le raccourci (${keys[id][1]})` : 'Ajouter un raccourci', () => askKey(id)), ...(keys[id] ? [item('Retirer le raccourci', () => setKey(id))] : []));
+  menu.addEventListener('toggle', v => { if (v.newState === 'closed') menu.remove(); });
+  (b.closest('dialog') || document.body).append(menu); menu.showPopover(); // dans la fenêtre ouverte, sinon il ne serait pas cliquable
+  const r = b.getBoundingClientRect(), x = e.clientX || r.left, y = e.clientY || r.bottom; menu.style.left = Math.max(6, Math.min(x, innerWidth - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(6, Math.min(y, innerHeight - menu.offsetHeight - 6)) + 'px'; menu.firstChild.focus();
+}
+function doKey(id) { // une voix ou un effet déjà actif : la même touche le retire
+  if (id === 'hud') return showHud(!$('hudOn').checked);
+  if (id === 'mic') { if (voice.id) setMuted(!voice.muted); return; }
+  if (id === 'cam') return toggleCam();
+  const [kind, what] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
+  if (kind === 'voice') {
+    const v = what === 'own' ? ownFx : VOICES.find(q => q[0] === what)?.slice(1); if (!v) return toast('Crée d\'abord ta voix avec « Personnaliser ».');
+    const off = sameFx(v); setFx(off ? VOICES[0].slice(1) : v); if ($('fxBox').open) showFx?.(); toast(off ? 'Voix normale' : actName(id));
+  } else { const e = camCfg.e === +what ? 0 : +what; if (e === CHAD) lastLens = 0; camCfg = { ...camCfg, e }; showCam?.(); keepCam(); toast(`${e ? 'Effet : ' + LENSES[e] : 'Aucun effet'}${cam.track ? '' : ' (caméra éteinte)'}`); }
+}
+let camBusy = false;
+async function toggleCam() {
+  const L = cam.link, open = () => { if (!$('camBox').open) openCam(); };
+  if (!voice.id) return toast('Rejoins d\'abord le salon vocal pour allumer ta caméra.');
+  if (camBusy) return;
+  if (cam.track) { if (L?.track) pausePhone(); else stopCam(); return toast('Caméra coupée'); }
+  if (L?.paused) return resumePhone();
+  if (L) return open();
+  const from = store.get('camFrom'); if (from !== 'pc') { open(); if (from === 'phone') $('camPhone').click(); return; }
+  camBusy = true; try { await camFromPc(); } finally { camBusy = false; } if (cam.track) toast('Caméra remise');
+}
+// Téléphone : la caméra est coupée pour les amis, mais il reste relié, sinon il faudrait scanner le code à chaque fois.
+const PAUSED = 'Ta caméra est coupée, tes amis ne la voient plus. Ton téléphone reste relié.';
+function pausePhone() { const L = cam.link; L.paused = true; L.text = PAUSED; cam.lens?.stop(); cam.lens = null; setCamTrack(null); }
+function resumePhone() {
+  const L = cam.link; L.paused = false; L.text = 'Le téléphone n\'est plus relié. Rouvre la page sur le téléphone.';
+  if (L.pc?.connectionState !== 'connected' || L.track?.readyState !== 'live') { if (!$('camBox').open) openCam(); else renderCam(); return; }
+  L.text = ''; if (dressHere(L)) wearHere(L); setCamTrack(cam.lens?.track || L.track); toast('Caméra remise');
+}
+
+/* ---------- Nouveautés : montrées une seule fois, au premier lancement d'une version ---------- */
+const NEWS = [
+  [10, [
+    ['⌨️', 'Tes raccourcis clavier', 'Micro, caméra, voix, effets : choisis une touche ou une combinaison (Ctrl + 1, K + L…) dans Paramètres. Ou fais un clic droit sur une voix ou un effet, puis « Ajouter un raccourci ». Appuie une deuxième fois pour revenir à la normale.'],
+    ['🔍', 'Une vignette à ta taille', 'La caméra ou le personnage posé sur un stream s\'agrandit avec la molette ou en tirant un coin. Double-clic : taille normale.'],
+    ['📱', 'Sur ton téléphone aussi', 'La page s\'adapte au petit écran pour regarder les streams et parler. Si la liaison ne passe pas, un message t\'explique quoi faire.'],
+    ['🧍', 'Le personnage dans l\'image', 'Sans caméra, il est posé directement sur le stream, en bas à droite. Glisse-le où tu veux : ça ne change que chez toi.']]]
+];
+function openNews(since = 0) {
+  const list = NEWS.filter(([v]) => v > since); if (!list.length || $('newsBox').open) return;
+  $('newsList').replaceChildren(...list.map(([v, items]) => el('section', {}, el('h3', { textContent: `Version ${v}` }), ...items.map(([sign, title, text]) => { const i = el('i', { textContent: sign }); i.setAttribute('aria-hidden', 'true'); return el('div', { className: 'new' }, i, el('div', {}, el('b', { textContent: title }), el('p', { textContent: text }))); }))));
+  $('newsBox').showModal(); $('newsList').scrollTop = 0;
 }
 
 /* ---------- Caméra : zoom, cadrage et effets, calculés par la carte graphique ---------- */
@@ -1829,7 +2028,7 @@ async function camFromPc() {
   try {
     const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } } });
     if (!voice.id) return s.getTracks().forEach(t => t.stop());
-    cam.lens = makeLens(s); s.getVideoTracks()[0].onended = stopCam; setCamTrack(cam.lens.track); lastLens = 0; lensChanged();
+    cam.lens = makeLens(s); s.getVideoTracks()[0].onended = stopCam; setCamTrack(cam.lens.track); lastLens = 0; lensChanged(); store.set('camFrom', 'pc');
   } catch (e) { toast(e.name === 'NotFoundError' ? 'Aucune webcam sur ce PC. Utilise plutôt ton téléphone.' : e.name === 'NotAllowedError' ? 'Chrome n\'a pas accès à la webcam. Autorise-la à gauche de l\'adresse, puis réessaie.' : `Caméra indisponible : ${e.message}`); }
 }
 
@@ -1874,16 +2073,16 @@ async function onPhone(L, m) {
   else if (m.t === 'offer' && /^[0-9a-f]{12}$/.test(m.sid)) {
     L.pc?.close(); const pc = L.pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }); L.sid = m.sid; L.sent = false; L.pending = []; L.roads = String(m.sdp);
     let track = null, here = false;
-    if (!cam.track && !L.stuck) { L.text = 'Téléphone trouvé, liaison directe en cours…'; renderCam(); }
+    if (!cam.track && !L.stuck && !L.paused) { L.text = 'Téléphone trouvé, liaison directe en cours…'; renderCam(); }
     clearTimeout(L.wait); L.wait = setTimeout(() => { // toujours pas relié : l'expliquer au lieu de montrer une caméra noire
       if (cam.link !== L || L.pc !== pc || here) return;
       L.stuck = true; L.text = roadBlock(L, pc); roadInfo(L, pc).catch(() => {}); cam.lens?.stop(); cam.lens = null; if (cam.track) setCamTrack(null); else renderCam();
     }, 9000);
     const arrive = () => { // la caméra n'apparaît qu'une fois la liaison établie
       if (L.pc !== pc || !track || here || pc.connectionState !== 'connected') return;
-      here = true; L.stuck = false; clearTimeout(L.wait); L.text = ''; cam.lens?.stop(); cam.lens = null;
+      here = true; L.stuck = false; clearTimeout(L.wait); L.text = L.paused ? PAUSED : ''; store.set('camFrom', 'phone'); cam.lens?.stop(); cam.lens = null;
       L.track = track; L.raw = m.raw === true; L.old = m.raw === undefined;
-      if (dressHere(L)) wearHere(L); setCamTrack(cam.lens?.track || track); sayCam(); watchDark(L, track, m.sid);
+      if (L.paused) renderCam(); else { if (dressHere(L)) wearHere(L); setCamTrack(cam.lens?.track || track); } sayCam(); watchDark(L, track, m.sid);
     };
     pc.ontrack = e => { track = e.track; arrive(); };
     pc.onconnectionstatechange = () => { arrive(); if (L.pc === pc && here && ['failed', 'disconnected'].includes(pc.connectionState)) toast('Liaison avec le téléphone interrompue. Il va réessayer.'); };
@@ -1908,10 +2107,10 @@ function closeLink(tell) { const L = cam.link; cam.link = null; clearTimeout(L.w
 function camControls(box, changed) {
   const chips = el('div', { className: 'chips' }), zoom = el('input', { type: 'range', min: 100, max: 400, value: camCfg.z * 100 }); zoom.setAttribute('aria-label', 'Zoom');
   zoom.oninput = () => { camCfg = { ...camCfg, z: zoom.value / 100 }; changed(); };
-  chips.append(...LENSES.map((name, e) => { const b = el('button', { type: 'button', className: 'chip', textContent: name, onclick: () => { if (e === CHAD) lastLens = 0; camCfg = { ...camCfg, e }; show(); changed(); } }); return b; }));
+  chips.append(...LENSES.map((name, e) => { const b = el('button', { type: 'button', className: 'chip', textContent: name, onclick: () => { if (e === CHAD) lastLens = 0; camCfg = { ...camCfg, e }; show(); changed(); } }); b.dataset.act = 'lens:' + e; return b; }));
   const follow = el('input', { type: 'checkbox', className: 'switch' }), row = el('label', { className: 'check' }, follow, 'Suivre mon visage');
   follow.onchange = () => { camCfg = { ...camCfg, f: follow.checked, z: follow.checked ? Math.max(1.8, camCfg.z) : camCfg.z }; show(); changed(); }; // sans zoom, le cadre n'a pas de place pour bouger
-  const show = () => { [...chips.children].forEach((b, e) => { b.setAttribute('aria-pressed', e === camCfg.e); }); zoom.value = camCfg.z * 100; follow.checked = camCfg.f; };
+  const show = () => { [...chips.children].forEach((b, e) => { b.setAttribute('aria-pressed', e === camCfg.e); b.title = tipFor('lens:' + e, LENSES[e]); b.replaceChildren(LENSES[e], ...kbdFor('lens:' + e)); }); zoom.value = camCfg.z * 100; follow.checked = camCfg.f; };
   box.replaceChildren(row,el('label', { className: 'slide' }, el('span', { textContent: 'Zoom' }), el('small', { className: 'dim', textContent: 'large' }), zoom, el('small', { className: 'dim', textContent: 'proche' })), chips); show(); return show;
 }
 function dragCam(view, changed) { // glisser sur l'image déplace le cadrage
@@ -1926,7 +2125,7 @@ const keepCam = () => { store.set('cam', JSON.stringify(camCfg)); lensChanged();
 function renderCam() {
   if (!$('camBox').open) return;
   const L = cam.link, on = !!cam.track; showCam ? showCam() : showCam = camControls($('camTools'), keepCam);
-  $('camPick').hidden = on || !!L; $('camLive').hidden = !on; $('camPair').hidden = on || !L; $('camStop').hidden = !on && !L; $('camStop').textContent = on ? 'Éteindre la caméra' : 'Annuler';
+  $('camPick').hidden = on || !!L; $('camLive').hidden = !on; $('camPair').hidden = on || !L; $('camStop').hidden = !on && !L; $('camStop').textContent = on ? 'Éteindre la caméra' : L?.paused ? 'Déconnecter le téléphone' : 'Annuler'; $('camBack').hidden = !L?.paused;
   if ($('camView').srcObject !== cam.stream) { $('camView').srcObject = cam.stream; if (cam.stream) $('camView').play().catch(() => {}); }
   if (L && !on) { $('camText').textContent = L.text; $('camInfo').hidden = !L.stuck || !L.info; $('camInfo').textContent = L.info || ''; $('camQr').hidden = !!L.phone; if ($('camQr').dataset.url !== L.url) { $('camQr').dataset.url = L.url; drawQr($('camQr'), L.url); } }
 }
@@ -2252,7 +2451,7 @@ const PAGES = { home: ['Accueil', 'home'], mine: ['Mon stream', 'cast'], streams
 const plural = (n, word) => `${n} ${word.split(' ').map(w => n > 1 && w !== 'en' && w !== 'direct' ? w + 's' : w).join(' ')}`;
 let page = 'home';
 function showPage(name) {
-  page = name;
+  page = name; $('app').dataset.page = name;
   for (const p in PAGES) $('p-' + p).hidden = p !== name;
   document.querySelectorAll('nav button').forEach(b => b.dataset.page === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('headIcon').innerHTML = ICONS[PAGES[name][1]];
@@ -2287,39 +2486,60 @@ function autoHide(box) {
   // Chrome peut signaler un mouvement alors que la souris est immobile : on compare sa position.
   box.addEventListener('pointermove', e => { const at = e.screenX + ',' + e.screenY; if (at !== last) { last = at; wake(); } });
   for (const type of ['pointerdown', 'keydown', 'focusin', 'input']) box.addEventListener(type, wake);
-  box.addEventListener('pointerleave', () => { last = ''; sleepNow(); });
+  box.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; last = ''; sleepNow(); }); // au doigt, « quitter » veut seulement dire « relâcher »
 }
-/* Celui qui streame, posé sur son stream : sa caméra, sinon son personnage. Chacun le place où il veut, pour lui seul ;
-   la place est retenue pour chaque ami, en proportion de l'image, donc valable à toutes les tailles. */
+/* Celui qui streame, posé sur son stream : sa caméra dans un cadre, sinon son personnage, sans cadre. Chacun choisit la place et la taille,
+   pour lui seul ; elles sont retenues pour chaque ami, en proportion de l'image, donc valables à toutes les tailles. */
+const BADGE = 0.16; // hauteur au départ, en proportion de la largeur du stream
 function badgePref(name) {
-  try { const p = JSON.parse(store.get('badge.' + nameKey(name))); if (p.length === 4 && [p[0], p[1]].every(v => v >= 0 && v <= 1)) return p; } catch {}
-  return [0.015, 0.03, false, false]; // gauche-droite, haut-bas, agrandi, masqué
+  try {
+    const p = JSON.parse(store.get('badge.' + nameKey(name))); if (typeof p[2] === 'boolean') p[2] = p[2] ? 0.27 : BADGE; // avant la version 10 : petit ou grand
+    if (p[0] === 0.015 && p[1] === 0.03) p[0] = p[1] = 1; // l'ancienne place de départ, jamais déplacée
+    if (p.length === 4 && [p[0], p[1]].every(v => v >= 0 && v <= 1) && p[2] > 0 && p[2] < 2) return p;
+  } catch {}
+  return [1, 1, BADGE, false]; // en bas à droite ; gauche-droite, haut-bas, taille, masqué
 }
 function makeBadge(name, box) { // une vidéo ne peut pas changer de fenêtre sans se figer : chaque fenêtre a donc sa vignette
   const pref = badgePref(name), video = box.ownerDocument.createElement('video'); Object.assign(video, { muted: true, autoplay: true, playsInline: true });
-  const e = el('div', { className: 'badge', tabIndex: 0, title: 'Glisse pour déplacer, clique pour agrandir ou réduire' }, video, el('div', { className: 'tag' }, el('span', { textContent: name })));
+  const body = el('div', { className: 'body' }), grips = ['tl', 'tr', 'bl', 'br'].map(c => el('span', { className: 'grip ' + c }));
+  const e = el('div', { className: 'badge', tabIndex: 0, title: 'Glisse pour déplacer. Molette ou coins : changer la taille. Double-clic : taille normale' }, video, body, el('div', { className: 'tag' }, el('span', { textContent: name })), ...grips);
   let head = null, wears = '', held = null; const lim = v => Math.max(0, Math.min(1, v));
-  const place = keep => { e.style.setProperty('--x', pref[0]); e.style.setProperty('--y', pref[1]); e.classList.toggle('large', pref[2]); if (keep) { store.set('badge.' + nameKey(name), JSON.stringify(pref)); settle(); } };
-  e.setAttribute('role', 'button'); e.setAttribute('aria-label', `${name} : déplacer avec les flèches, agrandir avec Entrée`);
-  e.onpointerdown = v => { if (v.button) return; e.setPointerCapture(v.pointerId); const r = e.getBoundingClientRect(); held = { x: v.clientX, y: v.clientY, dx: v.clientX - r.left, dy: v.clientY - r.top, moved: false }; };
+  const place = keep => { e.style.setProperty('--x', pref[0]); e.style.setProperty('--y', pref[1]); e.style.setProperty('--s', pref[2]); e.classList.toggle('low', pref[1] > 0.995); if (keep) { store.set('badge.' + nameKey(name), JSON.stringify(pref)); settle(); } };
+  const spot = () => { const b = box.getBoundingClientRect(), r = e.getBoundingClientRect(); return { x: r.left - b.left - box.clientLeft, y: r.top - b.top - box.clientTop, w: r.width, h: r.height, W: box.clientWidth, H: box.clientHeight }; };
+  // Nouvelle hauteur, sans bouger le point (fx, fy) de la vignette : 0 et 1 sont ses bords, 0,5 son milieu.
+  const resize = (h, fx, fy, keep, from = spot()) => {
+    const { x, y, w, h: was, W, H } = from, k = w / was, ax = x + fx * w, ay = y + fy * was; if (!was || !W || !H) return;
+    const room = (at, f, all) => f === 0 ? all - at : f === 1 ? at : all; h = Math.max(44, Math.min(h, room(ay, fy, H), room(ax, fx, W) / k));
+    pref[2] = h / W; pref[0] = lim((ax - fx * h * k) / Math.max(1, W - h * k)); pref[1] = lim((ay - fy * h) / Math.max(1, H - h)); place(keep);
+  };
+  const zoom = k => resize(spot().h * k, 0.5, 0.5, true), normal = () => resize(BADGE * box.clientWidth, 0.5, 0.5, true);
+  e.setAttribute('role', 'group'); e.setAttribute('aria-label', `${name} : flèches pour déplacer, plus et moins pour la taille, Entrée pour la taille normale`);
+  e.onpointerdown = v => {
+    if (v.button) return; e.setPointerCapture(v.pointerId); const r = e.getBoundingClientRect(), i = grips.indexOf(v.target);
+    held = { x: v.clientX, y: v.clientY, dx: v.clientX - r.left, dy: v.clientY - r.top, moved: false };
+    if (i >= 0) Object.assign(held, { fx: i % 2 ? 0 : 1, fy: i > 1 ? 0 : 1, from: spot() }); // un coin : le coin opposé reste en place
+  };
   e.onpointermove = v => {
     if (!held || (!held.moved && Math.hypot(v.clientX - held.x, v.clientY - held.y) < 5)) return;
-    held.moved = true; e.classList.add('held'); const b = box.getBoundingClientRect();
+    held.moved = true; e.classList.add('held');
+    if (held.from) { const f = held.from, X = (v.clientX - held.x) * (held.fx ? -1 : 1) * f.h / f.w, Y = (v.clientY - held.y) * (held.fy ? -1 : 1); return resize(f.h + (X + Y) / 2, held.fx, held.fy, false, f); }
+    const b = box.getBoundingClientRect();
     pref[0] = lim((v.clientX - held.dx - b.left) / Math.max(1, b.width - e.offsetWidth)); pref[1] = lim((v.clientY - held.dy - b.top) / Math.max(1, b.height - e.offsetHeight)); place();
   };
-  e.onpointerup = () => { if (held && !held.moved) pref[2] = !pref[2]; if (held) place(true); held = null; e.classList.remove('held'); };
-  e.onpointercancel = () => { held = null; e.classList.remove('held'); };
+  e.onpointerup = () => { if (held?.moved) place(true); held = null; e.classList.remove('held'); };
+  e.onpointercancel = e.onpointerup; e.ondblclick = normal;
+  e.addEventListener('wheel', v => { v.preventDefault(); if (!held) zoom(Math.exp(-Math.max(-120, Math.min(120, v.deltaMode ? v.deltaY * 40 : v.deltaY)) * 0.001)); }, { passive: false });
   e.onkeydown = v => {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[v.key];
-    if (d) { pref[0] = lim(pref[0] + d[0] * 0.05); pref[1] = lim(pref[1] + d[1] * 0.05); } else if (v.key === 'Enter' || v.key === ' ') pref[2] = !pref[2]; else return;
-    v.preventDefault(); place(true);
+    if (d) { pref[0] = lim(pref[0] + d[0] * 0.05); pref[1] = lim(pref[1] + d[1] * 0.05); place(true); } else if (v.key === '+' || v.key === '=') zoom(1.1); else if (v.key === '-') zoom(1 / 1.1); else if (v.key === 'Enter') normal(); else return;
+    v.preventDefault();
   };
   place(); box.append(e);
   const b = { el: e, get off() { return pref[3]; },
     hide(on) { pref[3] = on; place(true); },
     wear(stream, face, hidden) {
       e.hidden = hidden || pref[3]; playIn(video, e.hidden ? null : stream); e.classList.toggle('cam', !!stream);
-      if (face && wears !== face.join()) { wears = face.join(); head?.svg.remove(); head = makeHead(face); video.before(head.svg); shirtOf(face).then(c => e.style.setProperty('--c', c)); }
+      if (face && wears !== face.join()) { wears = face.join(); head?.svg.remove(); head = makeHead(face); body.append(head.svg); }
     },
     talk(mouth, mood, talks) { if (e.hidden) return; e.classList.toggle('talks', talks); if (!head || e.classList.contains('cam')) return; head.talk(mouth, mood); e.classList.toggle('jump', mood === 'shock'); },
     drop() { video.srcObject = null; e.remove(); } };
@@ -2342,14 +2562,14 @@ function makeTile(id) {
   const mute = iconButton('sound', 'Couper le son', () => { video.muted = !video.muted; showMute(); keepVol(); }, ''); showMute();
   video.onclick = () => { if (!watching.get(id)?.win) zoomOn(id); };
   const who = iconButton('face', '', () => { t.badge.hide(!t.badge.off); dressStreams(); }, '');
-  const full = () => { const b = t.solo?.parentNode || box, d = b.ownerDocument; d.fullscreenElement ? d.exitFullscreen() : b.requestFullscreen(); };
+  const full = () => { const b = t.solo?.parentNode || box, d = b.ownerDocument; d.fullscreenElement ? d.exitFullscreen() : b.requestFullscreen().then(() => isPhone && screen.orientation?.lock?.('landscape')).catch(() => {}); };
   const out = iconButton('out', 'Ouvrir dans sa propre fenêtre', () => watching.get(id)?.win ? watching.get(id).win.close() : detach(id), '');
-  video.ondblclick = full;
+  out.hidden = isPhone; video.ondblclick = full;
   const bar = el('div', { className: 'bar' }, el('span', { className: 'who', textContent: name }), info, mute, vol, who,
     out, iconButton('full', 'Plein écran', full, ''), iconButton('close', 'Fermer ce stream', () => unwatch(id), ''));
   box.append(video, hud, msg, bar); autoHide(box);
   $('stage').append(box); t.badge = makeBadge(name, box);
-  return Object.assign(t, { el: box, info, hud, out, who, say: x => { msg.textContent = x; msg.hidden = !x; },
+  return Object.assign(t, { el: box, info, hud, out, who, say: (x, more) => { msg.replaceChildren(x, ...(more ? [el('small', { textContent: more })] : [])); msg.classList.toggle('why', !!more); msg.hidden = !x; },
     feed(stream) { for (const v of [video, t.solo]) if (v) { if (v.srcObject !== stream) v.srcObject = stream; playLoud(v); } },
     // Une vidéo déplacée d'une fenêtre à l'autre se fige dans Chrome. L'originale reste donc dans la page,
     // cachée, et c'est elle qui joue le son : Chrome bloque une vidéo sonore dans une fenêtre où l'on n'a pas
@@ -2473,7 +2693,7 @@ function detach(id) {
     const px = (doc.fullscreenElement ? win.screen.height : Math.min(win.innerHeight, win.innerWidth * 9 / 16)) * win.devicePixelRatio * 0.85;
     s.view = Object.keys(USEFUL).map(Number).find(r => r >= px) || 2160; tellViews();
   };
-  win.addEventListener('resize', measureView); doc.addEventListener('fullscreenchange', measureView); win.addEventListener('keydown', hudKey);
+  win.addEventListener('resize', measureView); doc.addEventListener('fullscreenchange', measureView); listenKeys(win);
   win.addEventListener('pagehide', () => { // fenêtre fermée : le stream revient dans la page
     if (!doc.fullscreenElement && win.innerWidth) store.set(key, JSON.stringify([win.screenX, win.screenY, win.outerWidth, win.outerHeight]));
     if (watching.get(id) !== s) return;
@@ -2568,7 +2788,7 @@ function makeDock(small) {
     d.pip = iconButton('pip', 'Barre par-dessus le jeu', toggleMini); d.full = iconButton('full', 'Streams et caméras en plein écran', fullStage);
     d.pip.hidden = !('documentPictureInPicture' in window); tools.append(d.pip, d.full);
     nums.append(iconButton('gear', 'Paramètres', () => showPage('settings')));
-    d.el = el('div', { className: 'dock' }, tools, el('i', { className: 'sep' }), d.pill, el('i', { className: 'sep' }), nums);
+    d.el = el('div', { className: 'dock' }, ...(canCast ? [tools, el('i', { className: 'sep' }), d.pill, el('i', { className: 'sep' }), nums] : [el('div', { className: 'group' }, d.mic, d.full)]));
   }
   docks.add(d); return d;
 }
@@ -2606,7 +2826,7 @@ async function toggleMini() {
   const d = makeDock(true);
   mini.document.title = 'StreamFriends'; mini.document.documentElement.lang = 'fr';
   mini.document.head.append(el('style', { textContent: document.querySelector('style').textContent }));
-  mini.document.body.className = 'mini'; mini.document.body.append(d.el);
+  mini.document.body.className = 'mini'; mini.document.body.append(d.el); listenKeys(mini);
   mini.addEventListener('pagehide', () => {
     docks.delete(d); mini = null; $('mini').checked = false;
     if (local?.viaBar) windowLost('Fermer la barre a coupé l\'image, car tu avais choisi la fenêtre depuis la barre.');
@@ -2682,13 +2902,17 @@ $('deafBtn').onclick = () => setDeaf(!voice.deaf);
 $('faceBtn').onclick = openMaker;
 try { voiceFx = okFx(JSON.parse(store.get('fx'))) || voiceFx; } catch {}
 try { ownFx = okFx(JSON.parse(store.get('fxOwn'))); } catch {}
-renderVoices(); showVoices(store.get('voices') === '1');
+loadKeys(); renderKeys(); renderVoices(); showVoices(store.get('voices') === '1');
+$('keyAdd').onchange = () => { const id = $('keyAdd').value; $('keyAdd').value = ''; if (id) askKey(id); }; for (const type of ['keydown', 'keyup']) $('keyBox').addEventListener(type, hearKey); $('camBack').onclick = resumePhone;
+for (const id of ['voices', 'fxPick', 'camTools']) $(id).addEventListener('contextmenu', keyMenu);
+if (!store.get('name')) store.set('news', VERSION); // tout nouveau venu : rien à comparer
+$('news').onclick = () => openNews(); $('newsBox').onclose = () => store.set('news', VERSION);
 { const g = parseInt(store.get('gain') ?? '100', 10); if (g >= 20 && g <= 300) micGain = g; }
 $('gain').value = micGain; $('gainText').textContent = micGain + ' %';
 $('gain').oninput = () => { micGain = +$('gain').value; $('gainText').textContent = micGain + ' %'; store.set('gain', micGain); loudest = 0; routeVoice(); };
 $('gain').ondblclick = () => { $('gain').value = 100; $('gain').oninput(); };
 $('micTest').onclick = testMic;
-$('fxBtn').onclick = () => showVoices($('voices').hidden); $('fxTry').onclick = tryVoice; $('fxBox').onclose = () => { if (trial) stopTrial(); };
+$('fxBtn').onclick = () => showVoices($('voices').hidden); $('fxTry').onclick = tryVoice; $('fxBox').onclose = () => { if (trial) stopTrial(); renderKeys(); };
 try { camCfg = okCam(JSON.parse(store.get('cam'))) || camCfg; } catch {} lastLens = camCfg.e;
 $('camBtn').onclick = openCam; $('camPhone').onclick = () => camFromPhone().catch(e => { stopCam(); toast(`Téléphone : ${e.message}`); }); $('camPc').onclick = camFromPc; $('camStop').onclick = stopCam;
 $('camBox').onclose = () => { if (cam.link && !cam.link.phone) stopCam(); };
@@ -2715,7 +2939,7 @@ $('joinForm').onsubmit = async e => {
   if (code.length !== 20) return toast('Le code du groupe doit faire 20 caractères. Clique sur « Créer » pour en générer un.');
   room.name = $('name').value.trim() || 'Ami'; $('rename').value = room.name;
   store.set('name', room.name); store.set('code', code);
-  $('join').hidden = true; $('app').hidden = false; showPage('home'); renderPeers(); renderMine(); renderUsage();
+  $('join').hidden = true; $('app').hidden = false; showPage('home'); renderPeers(); renderMine(); renderUsage(); openNews(+store.get('news') || 0);
   try { history.replaceState(null, '', location.pathname + location.search); } catch {} // le code ne reste pas dans la barre d'adresse
   await room.open(code);
 };
@@ -2740,12 +2964,15 @@ $('grid').onclick = () => { focused = null; layout(); };
 $('help').onclick = () => $('helpBox').showModal();
 const showHud = on => { $('hudOn').checked = on; $('stage').classList.toggle('nohud', !on); for (const s of watching.values()) s.win?.document.body.classList.toggle('nohud', !on); store.set('hud', on ? '1' : '0'); };
 $('hudOn').onchange = () => showHud($('hudOn').checked);
-const hudKey = e => {
-  if (e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.target.matches?.('input[type=text],select')) return;
-  const k = e.key.toLowerCase();
-  if (k === 'i') showHud(!$('hudOn').checked); else if (k === 'm' && voice.id) setMuted(!voice.muted);
-};
-addEventListener('keydown', hudKey);
+let waiting = '';
+function hudKey(e) {
+  if (e.type !== 'keydown') { if (e.type === 'keyup') held.delete(e.code); else held.clear(); const id = waiting; waiting = ''; if (id && e.type === 'keyup') doKey(id); return; }
+  if (e.defaultPrevented || e.repeat || e.target.matches?.('input[type=text],textarea,select')) return;
+  waiting = ''; const { combo } = readKey(e), id = combo && actOf(combo); if (!id) return;
+  e.preventDefault(); if (goesOn(combo)) waiting = id; else doKey(id);
+}
+const listenKeys = w => { for (const type of ['keydown', 'keyup', 'blur']) w.addEventListener(type, hudKey); };
+listenKeys(window);
 $('miniRow').hidden = !('documentPictureInPicture' in window);
 $('mini').onchange = toggleMini;
 
@@ -2793,8 +3020,10 @@ $('mode').value = store.get('mode') || 'screen'; $('sound').checked = store.get(
 $('auto').checked = store.get('auto') === '1'; $('light').checked = store.get('light') === '1'; showHud(store.get('hud') !== '0');
 {
   const chromium = !!navigator.userAgentData?.brands?.some(b => b.brand === 'Chromium');
-  if (!navigator.mediaDevices?.getDisplayMedia || !window.RTCPeerConnection || !crypto.subtle) {
+  if (!(canCast || isPhone) || !navigator.mediaDevices || !window.RTCPeerConnection || !crypto.subtle) {
     $('compat').textContent = 'Ce navigateur ne peut pas faire tourner StreamFriends. Ouvre ce fichier avec Chrome ou Edge.'; $('compat').hidden = false;
+  } else if (isPhone) {
+    $('compat').textContent = 'Sur téléphone, tu peux regarder les streams et parler. Pour streamer ton écran, il faut un PC.'; $('compat').hidden = false;
   } else if (!chromium) {
     $('compat').textContent = 'Utilise plutôt Chrome ou Edge : ailleurs, le son et l\'encodage par la carte graphique peuvent manquer.'; $('compat').hidden = false;
   }
