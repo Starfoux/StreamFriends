@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Seul le script de ce fichier peut s'exécuter, et il ne peut contacter que ces deux serveurs. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; manifest-src 'self'; script-src 'sha256-AT1JwQAUazTqWgXXKklb+c2AWEay+YvBNbKl114fLT8='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; manifest-src 'self'; script-src 'sha256-bcJKRWypLnHdl/WvRoUv07wFk+kBJbEOYmHNuzUUlm8='; style-src 'unsafe-inline'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -73,7 +73,7 @@ option{background:#12162a}
 .notice{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px}
 
 /* application */
-#app{display:grid;grid-template-columns:304px minmax(0,1fr);height:100vh}
+#app{display:grid;grid-template-columns:304px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100vh}
 aside{position:relative;background:linear-gradient(180deg,#0b0f20,#080b1a 70%,#0c0d2a);border-right:1px solid #1b2040;padding:20px 17px 18px;display:flex;flex-direction:column;gap:15px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a3050 transparent}
 aside .brand{padding:0 12px}
 .state{display:flex;align-items:center;gap:9px;color:var(--dim);font-size:14px}
@@ -229,7 +229,7 @@ header h2{font-size:23px;line-height:1.25}
 .poke{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:12px;max-width:min(320px,86vw);padding:9px 20px 9px 11px;border:1px solid #5b5fd8;border-right:0;border-radius:16px 0 0 16px;background:#171c38;box-shadow:0 8px 30px #0009;font-size:15px;animation:slip .45s cubic-bezier(.2,1.3,.4,1) both,away .4s 5.600s ease-in forwards}
 :fullscreen~.pokes,:root:has(:fullscreen) .pokes,.solo .pokes{bottom:22px}.tel .pokes{bottom:calc(72px + env(safe-area-inset-bottom))}
 #pokeAsk{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:13px 16px;border:1px solid #5b5fd8;border-radius:16px;background:#171c38}#pokeAsk[hidden]{display:none}#pokeAsk p{flex:1 1 260px}
-.poke .avatar{overflow:hidden}.poke span{min-width:0}.poke b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.poke small{display:flex;align-items:center;gap:7px;color:#cdd2ea;font-size:13.5px}
+.poke .avatar{overflow:hidden}.poke span{min-width:0}.poke b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.poke small{display:flex;align-items:center;gap:7px;color:#cdd2ea;font-size:13.5px;overflow-wrap:anywhere}
 .poke.ask{display:grid;gap:10px;padding:12px 14px;cursor:default;animation:slip .45s cubic-bezier(.2,1.3,.4,1) both}.poke.ask>div{display:flex;align-items:center;gap:9px}.poke.ask b{flex:1}.poke.ask button{padding:7px 13px;font-size:14px}.poke.ask .x{padding:3px;border:0;background:none}.poke.ask .x svg.i{width:18px;height:18px}
 .poke.again{animation:nudge .4s ease-out,away .4s 5.600s ease-in forwards}@keyframes nudge{40%{transform:translateX(-12px)}}
 @keyframes slip{from{transform:translateX(105%)}}@keyframes away{to{transform:translateX(105%)}}
@@ -296,12 +296,34 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
 .mini .say{max-width:250px;max-height:34px;overflow:hidden;color:var(--warn);line-height:1.25;font-weight:600}
 
 @media(max-width:1500px){.num{min-width:0}.dock{gap:14px 20px;padding-inline:16px}.pill{min-width:200px}.group{gap:12px}}
+header .short{display:none}@media(max-width:1400px){header .long{display:none}header .short{display:inline}:root:not(.tel) #chatBtn{position:relative;padding:9px}:root:not(.tel) #chatBtn span{display:none}:root:not(.tel) #nChat{position:absolute;top:-7px;right:-7px}}
 @media(max-width:1300px){.num svg.i,.dock .sep{display:none}}
 @media(max-width:1200px){.dock{gap:10px 14px;padding-inline:12px}.group{gap:8px}.sq{width:44px}.pill{min-width:0;padding-inline:18px}}
 @media(max-width:1000px){#app{grid-template-columns:250px minmax(0,1fr)}.dock{flex-wrap:wrap}.sq{width:46px}aside{padding-inline:10px}aside .brand{padding:0 6px;gap:11px}.brand .logo{width:36px;height:40px}aside h1{font-size:20px}nav button{gap:11px;padding-inline:12px;white-space:nowrap;font-size:14.5px}.salon{padding-inline:9px}.mine{gap:4px}:is(#voices,#pads){padding:5px;gap:4px}:is(#voices,#pads) button{gap:4px;padding-inline:4px;font-size:11.5px}:is(#voices,#pads) i{width:16px}#copy{font-size:13px;gap:7px;padding-inline:8px}.fold .stack{padding-inline:11px}aside .check.small{gap:8px;font-size:12.5px}}
-@media(max-width:720px){#app{height:auto;grid-template-columns:minmax(0,1fr)}aside{border-right:0}main{height:100vh}}
+@media(max-width:720px){#app{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}aside{border-right:0}main{height:100vh}}
 @media(max-height:900px){aside{gap:11px;padding-block:15px 13px}nav button{padding-block:5px}.stack{gap:9px}}
 @media(max-height:800px){aside{gap:8px;padding-block:12px 10px}nav button{padding-block:3px}.foot button,.stack button{padding-block:5px}.fold summary{padding-block:6px}aside select{padding-block:5px}.field{gap:4px}.stack{gap:7px}.center{padding-block:18px;gap:10px}.center h2{font-size:26px;margin-top:4px}.screen{width:92px;height:74px}main{gap:13px;padding-block:12px}.dock{padding-block:11px}}
+/* discussion : à droite, à côté de ce qu'on regarde */
+main.talk{grid-template-columns:minmax(0,1fr) 340px}main.talk>header,main.talk>.dock{grid-column:1/-1}
+#chatBtn{padding:7px 14px;font-size:14px}#chatBtn[aria-expanded=true]{background:linear-gradient(90deg,#2d2f7a,#2b2163);border-color:#5b5fd8}
+#chat{display:flex;flex-direction:column;min-height:0;min-width:0;position:relative;border:1px solid #363c70;border-radius:22px;background:#0d1124;overflow:hidden}
+.chatTop{display:flex;align-items:center;gap:10px;padding:12px 10px 10px 16px;border-bottom:1px solid #20264a}.chatTop>div{flex:1;min-width:0}.chatTop h3{font-size:16px;line-height:1.3}.chatTop p{font-size:12.5px;color:var(--dim)}.chatTop button{padding:6px;border:0;background:none}
+#chatLog{flex:1;min-height:0;overflow:auto;padding:10px 14px 12px;scrollbar-width:thin;scrollbar-color:#2a3050 transparent;user-select:text}
+#chatLog .void{color:var(--dim);text-align:center;padding:30px 12px;font-size:14px}
+#chatLog .day{display:flex;align-items:center;gap:10px;margin:12px 0 4px;color:var(--dim);font-size:12px}#chatLog .day::before,#chatLog .day::after{content:"";flex:1;border-top:1px solid #20264a}
+.said{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 10px;margin-top:12px}.said .avatar{width:36px;height:36px;grid-row:1/span 2;overflow:hidden}.said .top{display:flex;align-items:baseline;gap:8px;min-width:0}.said b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.said.mine b{color:var(--sky)}.said time{color:var(--dim);font-size:11.5px;flex:none}
+.said p{grid-column:2;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.42;margin-top:2px}.said a{color:#7cb8ff}.said a:hover{color:#a9d0ff}
+#chat.over{border-color:var(--sky);box-shadow:inset 0 0 0 2px var(--sky)}
+.picCard{grid-column:2;margin-top:6px}.pic{display:block;position:relative;max-width:100%;padding:0;border:1px solid #363c70;border-radius:14px;background:#151a33;overflow:hidden;cursor:zoom-in}.pic canvas{display:block;width:100%;height:100%;object-fit:cover}.pic small{position:absolute;inset:0;display:grid;place-content:center;padding:6px;text-align:center;font-size:12px;color:var(--dim)}
+#picBox{width:fit-content;max-width:96vw;max-height:96vh;padding:14px}#picView canvas{display:block;max-width:100%;max-height:calc(96vh - 110px);margin:auto;border-radius:12px;cursor:zoom-out}#picBox .makerEnd{align-items:center;margin-top:12px}#picTitle{flex:1;min-width:0;margin:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fileCard{grid-column:2;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;margin-top:6px;padding:11px 12px;border:1px solid #363c70;border-radius:14px;background:#151a33}.fileCard svg.i{width:26px;height:26px;color:var(--sky)}
+.fileCard b{display:block;overflow-wrap:anywhere;white-space:normal;line-height:1.3;color:inherit}.said.mine .fileCard b{color:inherit}.fileCard small{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--dim);white-space:pre-line}.fileCard .risk{color:#ffe2ac}
+.fileCard progress{display:block;width:100%;height:6px;margin-top:8px;border:0;border-radius:3px;overflow:hidden;appearance:none;background:#2a3050}.fileCard progress::-webkit-progress-bar{background:#2a3050}.fileCard progress::-webkit-progress-value{background:var(--grad);border-radius:3px}
+.fileCard .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.fileCard .acts button{padding:5px 13px;font-size:13.5px}
+#chatDown{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);padding:5px 14px;border-radius:16px;font-size:13px;white-space:nowrap}
+#chatForm{display:flex;align-items:end;gap:8px;padding:10px;border-top:1px solid #20264a}#chatText{flex:1;min-width:0;resize:none;max-height:130px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#0e1224;color:inherit;font:inherit;line-height:1.4;scrollbar-width:thin}#chatText:hover{border-color:#4d5690}#chatForm button{width:42px;height:42px;padding:0;flex:none;border-radius:12px}
+@media(max-width:1500px){main.talk{grid-template-columns:minmax(0,1fr) 300px;column-gap:12px}}
+@media(max-width:1100px){main.talk{grid-template-columns:minmax(0,1fr)}#chat{grid-area:2/1;z-index:5}}
 /* téléphone : navigation en bas, le salon et les amis sur l'accueil, les streams en grand */
 .tel #app{display:block;height:100dvh;overflow:hidden auto;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 .tel aside{padding:14px 12px 0;overflow:visible;background:none;border:0}.tel aside .brand{padding:0 4px}
@@ -312,6 +334,7 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
 .tel main{height:calc(100dvh - 60px - env(safe-area-inset-bottom));gap:9px;padding:10px}.tel header{gap:7px 14px;padding:0 4px;min-height:0}.tel header h2{font-size:19px}.tel #tools button{padding:5px 11px}
 .tel [data-page=home] main{display:block;height:auto}.tel [data-page=home] main header>div{display:none}.tel [data-page=home] main header{margin:2px 0 11px}.tel [data-page=home] #body{min-height:210px}.tel [data-page=home] #p-home{position:static}
 .tel #app:not([data-page=streams]) .dock{display:none}.tel .dock{padding:7px 12px}.tel .cards{padding:12px;grid-template-columns:minmax(0,1fr)}.tel #body{border-radius:18px}.tel #toast{bottom:76px;width:max-content}
+.tel #chat{position:fixed;inset:0;z-index:8;border:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}.tel #chatText{font-size:16px}.tel #chatBtn{padding:5px 11px}
 .tel .bar .info{display:none}.tel .bar .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tel .bar button{padding:9px}.tel .seat .see{opacity:1}
 @media(orientation:landscape){.tel #app[data-page=streams]{padding-bottom:0}.tel #app[data-page=streams] main{height:100dvh;padding:6px 6px 6px 76px;grid-template-rows:minmax(0,1fr)}.tel #app[data-page=streams] :is(header,.dock){display:none}.tel #app[data-page=streams] nav{top:0;right:auto;width:70px;grid-template-columns:minmax(0,1fr);align-content:center;border-top:0;border-right:1px solid #262c52}.tel #app[data-page=streams] nav button{padding:9px 2px}.tel #app[data-page=streams] nav button span:last-of-type{font-size:0}}
 .tile .msg small{display:block;margin-top:9px;font-size:11.5px;color:var(--dim)}.tile .msg.why{padding:12px 14px;font-size:clamp(12px,3.6cqw,16px);overflow:auto;white-space:normal}
@@ -449,11 +472,18 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
         <button id="back" data-i="back" hidden>Tout ramener ici</button>
         <button id="grid" data-i="grid" hidden>Revenir à la grille</button>
       </div>
-      <label class="check"><input type="checkbox" class="switch" id="auto">Ouvrir les streams automatiquement</label>
+      <label class="check"><input type="checkbox" class="switch" id="auto" aria-label="Ouvrir les streams automatiquement"><span class="long">Ouvrir les streams automatiquement</span><span class="short" title="Ouvrir les streams automatiquement">Ouverture auto</span></label>
+      <button id="chatBtn" data-i="chat" aria-controls="chat" aria-expanded="false"><span>Discussion</span><i class="count live" id="nChat" hidden></i></button>
       <button class="round" id="help" data-i="info" aria-label="Aide" title="Aide"></button>
     </header>
 
-    <div id="body" class="frame">
+    <section id="chat" aria-labelledby="chatTitle" style="grid-row:2" hidden>
+      <div class="chatTop"><div><h3 id="chatTitle">Discussion</h3><p id="chatNote"></p></div><button type="button" id="chatOff" data-i="close" aria-label="Fermer la discussion" title="Fermer"></button></div>
+      <div id="chatLog" role="log" aria-label="Messages" tabindex="0"></div>
+      <button type="button" id="chatDown" class="main" hidden>Nouveaux messages</button>
+      <form id="chatForm"><button type="button" id="chatFile" data-i="attach" aria-label="Envoyer un fichier" title="Envoyer un fichier"></button><input type="file" id="chatInput" multiple hidden><textarea id="chatText" rows="1" maxlength="2000" placeholder="Écrire à tout le groupe" aria-label="Ton message"></textarea><button class="main" data-i="plane" aria-label="Envoyer" title="Envoyer"></button></form>
+    </section>
+    <div id="body" class="frame" style="grid-row:2;grid-column:1">
       <svg class="waves" aria-hidden="true"><use href="#s-waves"/></svg>
       <div id="ask" role="status" hidden><span id="askText"></span><button class="hot" id="askGo">Choisir la fenêtre</button></div>
 
@@ -493,11 +523,11 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
       <section class="page" id="p-settings" hidden>
         <div class="cards">
           <div class="set"><h3>Mon pseudo</h3><input type="text" id="rename" maxlength="24" autocomplete="off" aria-label="Mon pseudo"><p>Tes amis voient le changement tout de suite.</p></div>
-          <div class="set"><h3>Regarder</h3><label class="check"><input type="checkbox" class="switch" id="light">Recevoir en 30 images/s</label><p>Allège ton appareil et ta connexion, sans rien changer pour les autres spectateurs.</p><label class="check pcOnly" id="screensRow"><input type="checkbox" class="switch" id="screens">Rouvrir chaque fenêtre sur son écran</label><label class="check"><input type="checkbox" class="switch" id="duckOn">Baisser le son du stream quand un ami parle</label><label class="check" id="clipRow"><input type="checkbox" class="switch" id="clipOn">Pouvoir garder un clip de 30 secondes</label></div>
+          <div class="set"><h3>Regarder</h3><label class="check"><input type="checkbox" class="switch" id="light">Recevoir en 30 images/s</label><p>Allège ton appareil et ta connexion, sans rien changer pour les autres spectateurs.</p><label class="check pcOnly" id="screensRow"><input type="checkbox" class="switch" id="screens">Rouvrir chaque fenêtre sur son écran</label><label class="check"><input type="checkbox" class="switch" id="duckOn">Baisser le son du stream quand un ami parle</label><label class="check" id="clipRow"><input type="checkbox" class="switch" id="clipOn">Pouvoir garder un clip de 30 secondes</label><label class="field" id="clipQRow"><span>Qualité des clips</span><select id="clipQ"><option value="mini">Légère : 720p, moins de 10 Mo</option><option value="belle">Belle : 1080p, 60 images/s, 45 à 70 Mo</option><option value="max">Maximale : comme le stream reçu, jusqu'à 150 Mo</option></select></label><p>Plus c'est beau, plus le stream demande de débit à celui qui streame.</p></div>
           <div class="set"><h3>Salon vocal</h3><label class="field"><span>Micro</span><select id="micSel"><option value="">Micro par défaut de Windows</option></select></label><label class="check"><input type="checkbox" class="switch" id="denoise">Réduire le bruit de fond</label><label class="slide gain"><span>Gain du micro</span><input type="range" id="gain" min="20" max="300" step="10"><b class="nums" id="gainText"></b></label><meter id="gauge" min="0" max="1" low="0.42" high="0.92" optimum="0.7" aria-label="Niveau de mon micro"></meter><p id="gaugeText" role="status"></p><button id="micTest"></button></div>
           <div class="set"><h3>Mèmes et textes</h3><label class="check"><input type="checkbox" class="switch" id="memesOn">Accepter ceux de mes amis</label><label class="check"><input type="checkbox" class="switch" id="tuneOn">Musique de l'effet Giga Chad</label><div id="blocks"></div></div>
           <div class="set"><h3>Boîte à sons</h3><label class="check"><input type="checkbox" class="switch" id="sndOn">Entendre les sons du salon</label><label class="slide"><span>Volume</span><input type="range" id="sndVol" min="0" max="100" aria-label="Volume de la boîte à sons"></label><p>La boîte est commune : un son ajouté par l'un apparaît chez tous. Clic droit sur un son : raccourci, ou retrait.</p></div>
-          <div class="set"><h3>Amis en ligne</h3><label class="check"><input type="checkbox" class="switch" id="pokeOn">Me prévenir quand un ami arrive</label><p>Aussi quand il rejoint ou quitte le salon vocal, et quand il lance un stream.</p><label class="check"><input type="checkbox" class="switch" id="pokeSound">Avec un petit son</label><label class="check pcOnly"><input type="checkbox" class="switch" id="pokeAway">Aussi quand StreamFriends est derrière</label><p class="pcOnly">L'annonce sort alors en bas à droite de ton écran, par les notifications de Windows. Pendant un jeu en plein écran, Windows peut les bloquer.</p><button type="button" id="pokeTry">Voir un exemple</button></div>
+          <div class="set"><h3>Amis en ligne</h3><label class="check"><input type="checkbox" class="switch" id="pokeOn">Me prévenir quand un ami arrive</label><p>Aussi quand il rejoint ou quitte le salon vocal, et quand il lance un stream.</p><label class="check"><input type="checkbox" class="switch" id="pokeSound">Avec un petit son</label><label class="check"><input type="checkbox" class="switch" id="chatPoke">Me prévenir quand un message arrive</label><label class="check pcOnly"><input type="checkbox" class="switch" id="pokeAway">Aussi quand StreamFriends est derrière</label><p class="pcOnly">L'annonce sort alors en bas à droite de ton écran, par les notifications de Windows. Pendant un jeu en plein écran, Windows peut les bloquer.</p><button type="button" id="pokeTry">Voir un exemple</button></div>
           <div class="set nums"><h3>Consommation</h3><p id="usage"></p><p id="cpu"></p></div>
           <div class="set" id="deskSet" hidden><h3>Icône sur le bureau</h3><p>StreamFriends s'ouvre alors dans sa propre fenêtre, comme un logiciel, et reste toujours à jour.</p><button id="desk" class="main">Mettre sur le bureau</button></div>
           <div class="set pcOnly" id="keySet"><h3>Raccourcis clavier</h3><div id="keyRows"></div><select id="keyAdd" aria-label="Ajouter un raccourci pour une voix ou un effet"></select><p>Ils marchent quand StreamFriends, ou une de ses fenêtres, est devant. Pas encore pendant un jeu.</p></div>
@@ -564,6 +594,10 @@ body.mini{min-height:0;height:100vh;overflow:hidden;background:linear-gradient(9
   </div>
   <form method="dialog" class="makerEnd"><button type="button" id="camStop" hidden></button><button class="main">Fermer</button></form>
 </dialog>
+<dialog id="picBox" aria-labelledby="picTitle">
+  <div id="picView"></div>
+  <form method="dialog" class="makerEnd"><h2 id="picTitle"></h2><button type="button" id="picSave">Enregistrer</button><button class="main">Fermer</button></form>
+</dialog>
 <dialog id="memeBox" aria-labelledby="memeTitle">
   <h2 id="memeTitle">Envoyer un mème ou un texte</h2>
   <div class="boxBody">
@@ -586,7 +620,7 @@ const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toStr
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 /* ---------- Réglages ---------- */
-const VERSION = '11';
+const VERSION = '12';
 // Serveurs publics servant uniquement à mettre les PC en relation. Les messages y sont chiffrés
 // avec le code du groupe ; la vidéo n'y passe jamais.
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
@@ -603,7 +637,7 @@ const HEARTBEAT = 20000, PEER_TIMEOUT = 150000, MAX_VIEWERS = 8;
 const AUDIO_KBPS = 192;
 // Hauteur d'image envoyée selon le débit disponible (Mb/s). Le navigateur sait le faire seul,
 // mais il tombe en 720p alors que le débit suffit largement au 1440p.
-const RUNGS = [[2160, 14], [1440, 7], [1080, 4], [720, 1.5], [540, 0]];
+const RUNGS = [[2160, 14], [1440, 7], [1080, 4], [720, 1.5], [540, 0.7], [360, 0.25], [240, 0]];
 // Débit maximum utile (Mb/s) selon la taille à laquelle le spectateur affiche le stream.
 const USEFUL = { 540: 4, 720: 6, 1080: 10, 1440: 16, 2160: 35 };
 
@@ -695,7 +729,7 @@ const makeRoom = (onMsg, onState) => ({
   },
   close() { this.links.forEach(l => l.close()); }
 });
-const room = makeRoom(m => onMessage(m), up => { renderNet(); if (up) { upAt = Date.now(); hello(null, true); } });
+const room = makeRoom(m => onMessage(m), up => { renderNet(); if (up) { upAt = Date.now(); hello(null, true); askChat(); } });
 
 /* ---------- « Max est en ligne » ---------- */
 let upAt = 0; const leftAt = new Map(); // pseudo -> dernière fois qu'on l'a vu
@@ -727,31 +761,32 @@ function poke(name, face, state) {
 }
 function panel(key, name, face, dot, text) {
   for (const doc of [...(document.hidden ? [] : [document]), ...openWins().map(w => w.document)]) {
-    const l = pokeLayer(doc), what = () => [el('i', { className: 'dot ' + dot }), text]; let e = [...l.children].find(x => x.who === key);
+    const l = pokeLayer(doc), what = () => [...(dot ? [el('i', { className: 'dot ' + dot })] : []), text]; let e = [...l.children].find(x => x.who === key);
     if (e) { e.querySelector('small').replaceChildren(...what()); e.classList.add('again'); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; }
     else {
       e = el('div', { className: 'poke', title: 'Fermer', who: key }, el('div', { className: 'avatar' }, makeHead(face).svg), el('span', {}, el('b', { textContent: name }), el('small', {}, ...what())));
-      e.onclick = () => { clearTimeout(e.timer); e.remove(); if (!l.childElementCount && l.matches(':popover-open')) l.hidePopover(); };
+      if (key.startsWith('chat:')) e.title = 'Ouvrir la discussion';
+      e.onclick = ev => { if (ev && key.startsWith('chat:')) { window.focus(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); openChat(true); } clearTimeout(e.timer); e.remove(); if (!l.childElementCount && l.matches(':popover-open')) l.hidePopover(); };
       if (l.childElementCount > 3) l.firstElementChild.onclick(); l.append(e);
     }
-    clearTimeout(e.timer); e.timer = setTimeout(e.onclick, 6000);
+    clearTimeout(e.timer); e.timer = setTimeout(() => e.onclick(), key.startsWith('chat:') ? 9000 : 6000);
   }
 }
 const noteOf = new Map(); // la notification de Windows affichée pour chaque ami : elle aussi est remplacée, jamais empilée
 function sayNote(key, text) {
   try {
     const n = new Notification(text, { body: 'StreamFriends', tag: 'ami-' + key, renotify: true, silent: true, ...(location.protocol === 'https:' ? { icon: 'icone-192.png' } : {}) });
-    noteOf.set(key, n); n.onclick = () => { window.focus(); n.close(); }; setTimeout(() => { if (noteOf.get(key) === n) { noteOf.delete(key); n.close(); } }, 8000);
+    noteOf.set(key, n); n.onclick = () => { window.focus(); if (key.startsWith('chat:')) openChat(true); n.close(); }; setTimeout(() => { if (noteOf.get(key) === n) { noteOf.delete(key); n.close(); } }, 8000);
   } catch (e) { console.warn('notification', e); }
 }
 const canNote = () => !isPhone && 'Notification' in window && Notification.permission === 'granted';
 async function ding() { // deux notes douces et brèves ; un lecteur à part, pour ne rien changer au vocal
   let a; try {
     a = new AudioContext(); await Promise.race([a.resume(), sleep(1500)]); if (a.state !== 'running') return; // Chrome attend un premier clic dans la page
-    [784, 1175].forEach((f, i) => {
+    const to = outOf(a); [784, 1175].forEach((f, i) => {
       const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + 0.03 + i * 0.09;
       o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
-      o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.34);
+      o.connect(g).connect(to); o.start(t); o.stop(t + 0.34);
     });
     await sleep(700);
   } catch {} finally { a?.close().catch(() => {}); }
@@ -763,7 +798,7 @@ const viewers = new Map(); // id -> {pc, sid}      ceux à qui j'envoie mon stre
 const watching = new Map();// id -> {pc, sid, ...} les streams que je regarde
 let local = null;          // mon MediaStream en cours
 
-const hello = (to, ask) => room.send({ t: 'hello', to, ask, name: room.name, live: !!local, voice: voice.id, muted: voice.muted, face: myFace, cam: !!(voice.id && cam.track), memes: memesOn(), snd: true });
+const hello = (to, ask) => room.send({ t: 'hello', to, ask, name: room.name, live: !!local, voice: voice.id, muted: voice.muted, face: myFace, cam: !!(voice.id && cam.track), memes: memesOn(), snd: true, chat: true });
 const okVoice = v => typeof v === 'string' && /^[0-9a-f]{12}$/.test(v);
 
 function onMessage(m) {
@@ -773,7 +808,9 @@ function onMessage(m) {
   if (m.t === 'hello') {
     const old = peers.get(m.from), live = !!m.live;
     const name = String(m.name || 'Ami').slice(0, 24), inside = okVoice(m.voice) ? m.voice : '';
-    peers.set(m.from, { name, live, seen: Date.now(), voice: inside, muted: m.muted === true, face: okFace(m.face) || faceFor(name), cam: m.cam === true, memes: m.memes === true, snd: m.snd === true, job: old?.job });
+    peers.set(m.from, { name, live, seen: Date.now(), voice: inside, muted: m.muted === true, face: okFace(m.face) || faceFor(name), cam: m.cam === true, memes: m.memes === true, snd: m.snd === true, chat: m.chat === true, job: old?.job });
+    if (!old && takes.size) setTimeout(() => { for (const k of takes.values()) if (!k.lane && k.state !== 'save') askFile(k); }, 1500); // un ami revient : la suite de son fichier
+    if (!old && m.chat === true) setTimeout(nextPics, 1500);
     if (!old && m.snd === true) room.send({ t: 'sndWant', to: m.from }); // chacun demande la liste de l'autre, une fois qu'il le connaît
     if (m.ask) hello(m.from, false);
     if (!old && cameIn(m.from, name, m.ask === true)) poke(name, peers.get(m.from).face, 'on');
@@ -795,6 +832,16 @@ function onMessage(m) {
   else if (m.t === 'sndList') gotPads(m.from, m);
   else if (m.t === 'sndWant') sharePads(m.from);
   else if (m.t === 'sndAsk') gotPadAsk(m.from, m);
+  else if (m.t === 'chat') gotChat(m.from, m);
+  else if (m.t === 'chatWant') gotChatWant(m.from, m);
+  else if (m.t === 'fAsk') gotFileAsk(m.from, m).catch(e => console.error('fichier', e));
+  else if (m.t === 'foffer') onFileOffer(m).catch(e => console.error('fichier', e));
+  else if (m.t === 'fanswer') onFileAnswer(m).catch(e => console.error('fichier', e));
+  else if (m.t === 'fNo') gotFileNo(m.from, m);
+  else if (m.t === 'picWant') gotPicWant(m.from, m).catch(e => console.warn('image', e));
+  else if (m.t === 'picNo') { const w = picWants.get(m.mid); if (w?.from === m.from) { w.from = ''; nextPics(); } }
+  else if (m.t === 'fReady') { const k = takes.get(m.mid); if (k && !k.lane && k.state !== 'save') askFile(k); }
+  else if (m.t === 'chatList') { if (Array.isArray(m.list)) addChat(m.list.slice(0, CHAT.keep)); }
   else if (m.t === 'clip') { const mine = viewers.has(m.from), heardMe = m.v === true && calls.has(m.from); if (p && (mine || heardMe) && Date.now() - (clippedAt.get(m.from) || 0) > 5000) { clippedAt.set(m.from, Date.now()); poke(p.name, p.face, !mine ? 'clipVoice' : heardMe ? 'clipAll' : 'clip'); } }
   else if (m.t === 'poffer') onPostOffer(m).catch(e => console.error('poffer', e));
   else if (m.t === 'panswer') onPostAnswer(m).catch(e => console.error('panswer', e));
@@ -802,19 +849,21 @@ function onMessage(m) {
   else if (m.t === 'vanswer') onVoiceAnswer(m).catch(e => console.error('vanswer', e));
   else if (m.t === 'answer') onAnswer(m).catch(e => console.error('answer', e));
   else if (m.t === 'cand') {
-    const s = m.role === 'voice' ? calls.get(m.from) : m.role === 'post' ? inbox.get(m.from) : m.role === 'postback' ? outbox.get(m.from) : m.role === 'streamer' ? watching.get(m.from) : viewers.get(m.from);
+    const s = m.role === 'file' || m.role === 'fileback' ? fileLane(m) : m.role === 'voice' ? calls.get(m.from) : m.role === 'post' ? inbox.get(m.from) : m.role === 'postback' ? outbox.get(m.from) : m.role === 'streamer' ? watching.get(m.from) : viewers.get(m.from);
     if (s && s.sid === m.sid) { s.roads = ((s.roads || '') + '\n' + String(m.c?.candidate).slice(0, 300)).slice(-6000); addCand(s, m.c); }
+  } else if (m.t === 'why') {
+    const s = watching.get(m.from); if (s?.sid === m.sid) s.why = Object.hasOwn(WHY, m.why) ? m.why : '';
   } else if (m.t === 'pause') {
     const s = watching.get(m.from); if (s?.sid === m.sid && s.pc?.connectionState === 'connected') s.tile.say(m.on === true ? `${s.tile.name} change de fenêtre…` : '');
   } else if (m.t === 'view') {
     const s = viewers.get(m.from); if (s?.sid === m.sid) setView(s, m.h, m.fps);
   } else if (m.t === 'full') { unwatch(m.from); toast('Ce stream a déjà le nombre maximum de spectateurs.'); }
 }
-function dropPeer(id) { const p = peers.get(id); if (p) leftAt.set(whoKey(p.name), p.seen); if (p?.voice && voice.id) { chime(false); poke(p.name, p.face, 'out'); } closeViewer(id); unwatch(id); endCall(id); closePost(outbox, id); closePost(inbox, id); peers.delete(id); renderPeers(); }
+function dropPeer(id) { const p = peers.get(id); if (p) leftAt.set(whoKey(p.name), p.seen); if (p?.voice && voice.id) { chime(false); poke(p.name, p.face, 'out'); } closeViewer(id); unwatch(id); endCall(id); closePost(outbox, id); closePost(inbox, id); peers.delete(id); for (const l of [...lanes.values()]) if (l.to === id) closeLane(l); for (const k of takes.values()) if (k.lane?.from === id) askFile(k); renderPeers(); }
 
 setInterval(() => {
   if (!room.key) return;
-  hello(null, false);
+  hello(null, false); nextPics();
   for (const [id, p] of peers) {
     const connected = viewers.get(id)?.pc.connectionState === 'connected' || watching.get(id)?.pc?.connectionState === 'connected' || calls.get(id)?.pc.connectionState === 'connected';
     if (!connected && Date.now() - p.seen > PEER_TIMEOUT) dropPeer(id);
@@ -918,7 +967,7 @@ async function serve(id, m) {
   if (!local) return hello(id, false);
   if (!viewers.has(id) && viewers.size >= MAX_VIEWERS) return room.send({ t: 'full', to: id });
   closeViewer(id);
-  const s = { sid: m.sid, pc: new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }), prev: {}, low: 0, high: 0, view: Object.hasOwn(USEFUL, m.view) ? +m.view : 2160, fps: m.fps === 30 ? 30 : 60 };
+  const s = { sid: m.sid, pc: new RTCPeerConnection({ iceServers: ICE, bundlePolicy: 'max-bundle' }), prev: {}, low: 0, high: 0, calm: 60, ease: 0, from: 0, starve: 0, fine: 0, wait: 8, skip: 2, why: '', view: Object.hasOwn(USEFUL, m.view) ? +m.view : 2160, fps: m.fps === 30 ? 30 : 60 };
   s.height = Math.min(1080, bestHeight(perViewer(s) / 1e6, s.view));
   viewers.set(id, s); pace();
   const mine = await efficient('encode'), theirs = Array.isArray(m.dec) ? m.dec : [];
@@ -949,9 +998,9 @@ async function onAnswer(m) {
 function closeViewer(id) { const s = viewers.get(id); if (!s) return; viewers.delete(id); s.pc.close(); pace(); retune(); renderMine(); }
 
 // 30 images/s si le streamer ou ce spectateur l'a demandé.
-const fpsFor = s => Math.min(PRESETS[$('quality').value].fps, s.fps);
+const fpsWish = s => Math.min(PRESETS[$('quality').value].fps, s.fps, steady), fpsFor = s => Math.min(fpsWish(s), s.calm);
 function perViewer(s) {
-  const want = Math.min(PRESETS[$('quality').value].mbps, USEFUL[s.view] * (fpsFor(s) === 30 ? 0.65 : 1)), cap = +$('budget').value;
+  const want = Math.min(PRESETS[$('quality').value].mbps, USEFUL[s.view] * (fpsWish(s) === 30 ? 0.65 : 1)), cap = +$('budget').value;
   return Math.round((cap ? Math.min(want, cap / Math.max(1, viewers.size)) : want) * 1e6);
 }
 const bestHeight = (mbps, view) => RUNGS.find(([h, need]) => h <= Math.min(view, PRESETS[$('quality').value].h) && mbps >= need)[0];
@@ -992,26 +1041,55 @@ async function retune() {
   for (const s of viewers.values()) { s.height = Math.min(s.height, bestHeight(perViewer(s) / 1e6, s.view)); s.low = s.high = 0; await tune(s); }
 }
 // Appelé toutes les 2 s : baisse après 6 s de débit insuffisant, remonte après 6 s de marge.
-function adapt(s, mbps) {
+// Une scène rapide (jeu de tir) demande bien plus de débit qu'un menu : si des images sont jetées faute de place, on baisse
+// tout de suite la définition puis la cadence (ease), car une image moins fine vaut mieux que 2 images/s.
+const calmFor = (mbps, was, top) => mbps < 0.3 || (was === 15 && mbps < 0.45) ? 15 : mbps < 1.3 || (was < 60 && mbps < Math.max(1.5, Math.min(2.2, 0.9 * top))) ? 30 : 60;
+function adapt(s, mbps, out, src, limit) {
   if (!mbps) return;
   s.mbps = mbps;
-  s.low = bestHeight(mbps, s.view) < s.height ? s.low + 1 : 0;
-  s.high = bestHeight(mbps / 1.25, s.view) > s.height ? s.high + 1 : 0;
-  if (s.low >= 3) s.height = bestHeight(mbps, s.view);
-  else if (s.high >= 3) s.height = bestHeight(mbps / 1.25, s.view);
-  else if (Math.abs(scaleFor(s.height) - s.scale) < 0.0001) return; // la fenêtre capturée a pu changer de taille
-  s.low = s.high = 0; tune(s);
+  const goal = Math.min(src, fpsFor(s)), starved = !s.skip && limit === 'bandwidth' && goal >= 8 && out < goal * 0.65;
+  if (s.skip) s.skip--; else { s.starve = starved ? s.starve + 1 : 0; s.fine = starved ? 0 : s.fine + 1; }
+  let hurry = false;
+  if (s.starve && (s.starve > 1 || out < goal * 0.35) && s.ease < 4) { s.ease++; s.starve = 0; s.from = mbps; s.wait = Math.min(60, s.wait * 1.5); hurry = true; }
+  else if (s.ease && (s.fine >= s.wait || (s.fine > 1 && mbps > s.from * 2.5))) { s.ease--; s.fine = 0; s.from = mbps; } // du temps sans accroc, ou une connexion nettement revenue
+  const room = mbps / 1.7 ** s.ease, calm = calmFor(room, s.calm, perViewer(s) / 1e6), fits = bestHeight(room, s.view), slower = calm !== s.calm;
+  s.calm = calm;
+  s.low = fits < s.height ? s.low + 1 : 0;
+  s.high = bestHeight(room / 1.25, s.view) > s.height ? s.high + 1 : 0;
+  if (s.low >= 3 || (s.low && hurry)) s.height = fits;
+  else if (s.high >= 3) s.height = bestHeight(room / 1.25, s.view);
+  else if (!slower && Math.abs(scaleFor(s.height) - s.scale) < 0.0001) return; // la fenêtre capturée a pu changer de taille
+  s.low = s.high = 0; s.skip = 1; tune(s);
+}
+// La capture hésite (20, 45, 15 images/s…) : le jeu prend toute la carte graphique. 30 régulières valent mieux ; on retente 60 après.
+let steady = 60, steadyUntil = 0, heldFor = 60000, rhythm = [], flowTicks = 0;
+function unsteady(src) {
+  const now = Date.now();
+  if (steady === 30 && now > steadyUntil) { steady = 60; rhythm = []; pace(); for (const s of viewers.values()) tune(s); return; }
+  if ([...viewers.values()].some(s => s.calm < 60 || s.ease || s.skip)) { rhythm = []; return; } // la connexion est en cause, pas le PC
+  rhythm.push(src); if (rhythm.length > 8) rhythm.shift();
+  if (steady === 30 || rhythm.length < 8 || paced?.want !== RATE[60]) return;
+  const rough = rhythm.filter(n => n >= 6 && n <= 46).length; if (rough < 6 || Math.max(...rhythm) - Math.min(...rhythm) < 10) return;
+  steady = 30; steadyUntil = now + heldFor; heldFor = Math.min(600000, heldFor * 2); rhythm = []; pace(); for (const s of viewers.values()) { s.skip = 2; tune(s); }
+}
+// Le spectateur voit d'où vient le problème : la connexion, le PC de celui qui streame, ou la capture.
+const WHY = { net: n => `connexion de ${n} trop juste, image allégée`, pc: n => `PC de ${n} très chargé`, cap: n => `l'écran de ${n} n'envoie que peu d'images (jeu en pause ou carte graphique saturée)` };
+function tellWhy(id, s, src, out, limit) {
+  s.still = src < 8 ? (s.still || 0) + 1 : 0; s.slow = src >= 20 && limit !== 'bandwidth' && !s.skip && out < Math.min(src, fpsFor(s)) * 0.6 ? (s.slow || 0) + 1 : 0;
+  const why = s.still > 2 ? 'cap' : s.slow > 1 || steady === 30 ? 'pc' : s.ease || s.calm < 60 ? 'net' : '';
+  if (why === s.why || Date.now() - (s.told || 0) < 8000) return; s.why = why; s.told = Date.now(); room.send({ t: 'why', to: id, sid: s.sid, why });
 }
 // On capture en taille native : réduire ici se ferait sur le processeur et ferait perdre des images.
 // À peine au-dessus de la cadence envoyée : capturer à 90 obligeait à jeter des images de façon irrégulière,
 // ce qui se voyait (écart mesuré de 6 ms entre images, contre 2 ms ainsi).
 const RATE = { 60: { frameRate: { ideal: 63, max: 63 } }, 30: { frameRate: { ideal: 31, max: 31 } } }, IDLE = { frameRate: { ideal: 2, max: 2 } };
 // Personne ne regarde : la capture tourne au ralenti pour laisser la machine au jeu.
-let flowing = false, paced = null; // flowing : des images arrivent bien depuis la dernière reprise
+let flowing = false, paced = null, idleTimer = 0, lastRate = null; // flowing : des images arrivent bien depuis la dernière reprise
 function pace() {
-  const track = local?.getVideoTracks()[0], want = viewers.size ? RATE[Math.max(...[...viewers.values()].map(fpsFor))] : IDLE;
-  if (!track || (paced?.track === track && paced.want === want)) return;
-  paced = { track, want }; flowing = false; slowTicks = 0;
+  const track = local?.getVideoTracks()[0], want = viewers.size ? RATE[Math.max(...[...viewers.values()].map(fpsWish))] : Date.now() - lastRate < 20000 ? paced?.want : IDLE;
+  clearTimeout(idleTimer); if (viewers.size) lastRate = Date.now(); else if (local && want !== IDLE) idleTimer = setTimeout(pace, 20500);
+  if (!want || !track || (paced?.track === track && paced.want === want)) return;
+  paced = { track, want }; flowing = false; slowTicks = flowTicks = 0; rhythm = [];
   track.applyConstraints(want).catch(e => console.warn('capture', e));
 }
 
@@ -1019,13 +1097,13 @@ function pace() {
 // Seulement si elle n'a jamais redémarré : relancer une fenêtre réduite arrêterait la capture.
 let slowTicks = 0, lastKick = 0;
 async function unstick(fps) {
-  if (fps >= 5) flowing = true;
+  lastRate = Date.now(); flowTicks = fps >= 5 ? flowTicks + 1 : 0; if (flowTicks > 1) flowing = true; // deux mesures : la première peut dater d'avant la reprise
   slowTicks = fps < 5 ? slowTicks + 1 : 0;
-  if (flowing || slowTicks < 3 || Date.now() - lastKick < 30000) return;
+  if ((flowing && local?.getVideoTracks()[0].getSettings().displaySurface !== 'monitor') || slowTicks < 3 || Date.now() - lastKick < 30000) return;
   slowTicks = 0; lastKick = Date.now();
   const track = local?.getVideoTracks()[0]; if (!track) return;
   await track.applyConstraints({ frameRate: { ideal: 60, max: 60 } }).catch(() => {});
-  await sleep(500); paced = null; pace();
+  await sleep(500); const kept = flowing; paced = null; pace(); flowing = kept;
 }
 
 let lost = false;   // la fenêtre streamée s'est fermée : on garde les spectateurs en attendant la suivante
@@ -1070,14 +1148,14 @@ async function startStream() {
   const stream = await pick(); if (!stream) return;
   local = stream;
   if (!stream.getAudioTracks().length && ($('mode').value === 'window' || $('sound').checked)) toast('Stream lancé sans le son. Pour l\'ajouter, clique sur le haut-parleur et active l\'audio dans la fenêtre de choix.');
-  pace(); hello(null, false); renderMine();
+  steady = 60; heldFor = 60000; lastRate = 0; syncOut(); pace(); hello(null, false); renderMine();
 }
 // Remplace l'image et le son sans couper les spectateurs.
 async function swapStream() {
   if (!local) return startStream();
   const next = await pick(); if (!next) return;
   if (!local) return next.getTracks().forEach(t => t.stop()); // arrêté entre-temps
-  const old = local; local = next; applySound();
+  const old = local; local = next; syncOut(); applySound();
   const [v] = next.getVideoTracks(), [a] = next.getAudioTracks();
   for (const s of viewers.values()) {
     await s.sender?.replaceTrack(v).catch(e => console.warn('image', e));
@@ -1097,7 +1175,7 @@ function found() { clearTimeout(lostTimer); if (lost) { lost = false; tellPause(
 function suggest(text) { notice = text; renderMine(); renderUsage(); }
 function stopStream() {
   if (!local) return;
-  local.getTracks().forEach(t => { t.onended = null; t.stop(); }); local = null;
+  local.getTracks().forEach(t => { t.onended = null; t.stop(); }); local = null; syncOut();
   lost = false; silent = false; found();
   [...viewers.keys()].forEach(closeViewer);
   hello(null, false); renderMine();
@@ -1151,14 +1229,15 @@ async function onOffer(m) {
 }
 function unwatch(id) {
   const s = watching.get(id); if (!s) return;
-  watching.delete(id); clearTimeout(s.timer); s.pc?.close(); s.tile.clip?.stop(); s.tile.el.remove(); s.win?.close();
+  watching.delete(id); clearTimeout(s.timer); s.pc?.close(); s.tile.clip?.stop(); s.tile.outTo(document); s.tile.el.remove(); s.win?.close();
   if (s.sid) room.send({ t: 'unwatch', to: id, sid: s.sid });
   layout(); renderPeers();
 }
 
 /* ---------- Clip : les 30 dernières secondes d'un stream, gardées chez celui qui regarde ---------- */
-// 720p, 30 images/s, moins de 10 Mo : le fichier s'envoie partout. La puce vidéo de la carte graphique fait le travail, rien ne change chez celui qui streame.
-const CLIP = { s: 30, h: 720, fps: 30, video: 2200000, audio: 128000, lag: 60000, mixLag: 60000 }; // lag : avance à rendre au son (µs), mesurée
+// La qualité se choisit dans Paramètres. La puce vidéo de la carte graphique fait le travail, rien ne change chez celui qui streame.
+const CLIPQ = { mini: { h: 720, fps: 30 }, belle: { h: 1080, fps: 60 }, max: { h: 2160, fps: 60 } };
+const CLIP = { s: 30, audio: 160000, lag: 60000, mixLag: 60000 }; // lag : avance à rendre au son (µs), mesurée
 const canClip = !isPhone && ['MediaStreamTrackProcessor', 'VideoEncoder', 'AudioEncoder'].every(k => k in window);
 // Le son du jeu mêlé aux voix du salon vocal, telles qu'on les entend, et à la sienne. Rien ne sort des haut-parleurs.
 function makeMix(track) {
@@ -1176,19 +1255,22 @@ function makeMix(track) {
 function makeClip(stream, seen) {
   let run = null, seenAt = 0;
   const begin = () => {
-    const me = { on: true, v: [], sounds: [], readers: [], enc: null }, fail = e => { console.warn('clip', e); end(me); };
+    const me = { on: true, v: [], sounds: [], readers: [], enc: null, q: $('clipQ').value }, fail = e => { console.warn('clip', e); end(me); };
     // Chaque piste a sa propre horloge : on les ramène toutes les deux à l'heure d'arrivée, sans suivre les petites irrégularités.
     const clock = () => { let n = 0; return { off: 0, see(ts) { const o = performance.now() * 1000 - ts; if (n && Math.abs(o - this.off) > 300000) { me.v = []; for (const k of me.sounds) k.a = []; lastKey = -1e12; n = 0; } n = Math.min(n + 1, 500); this.off += (o - this.off) / n; } }; };
     const pump = async (track, use) => {
       const r = new MediaStreamTrackProcessor({ track }).readable.getReader(); me.readers.push(r);
       for (;;) { const { done, value } = await r.read(); if (done) return; try { if (me.on) use(value); } finally { value.close(); } }
     };
-    const vc = me.vc = clock(); let shape = 0, busy = false, next = 0, lastKey = -1e12;
-    const setVideo = async ar => {
+    const vc = me.vc = clock(); let q = CLIPQ[me.q], shape = 0, busy = false, next = 0, lastKey = -1e12;
+    const tall = f => q.h > 1080 ? Math.min(q.h, Math.max(720, f.displayHeight & ~1)) : q.h; // « Maximale » suit la taille reçue, sans jamais redescendre
+    const setVideo = async (ar, h) => {
       busy = true; shape = ar; if (me.enc) { me.enc.close(); me.enc = null; } me.v = [];
-      const w = Math.round(CLIP.h * ar / 2) * 2, base = { width: w, height: CLIP.h, bitrate: CLIP.video, framerate: CLIP.fps, bitrateMode: 'constant', latencyMode: 'realtime', avc: { format: 'avc' } };
-      for (const [codec, hardwareAcceleration] of [['avc1.64002a', 'prefer-hardware'], ['avc1.4d002a', 'prefer-hardware'], ['avc1.64002a', 'no-preference'], ['avc1.42002a', 'no-preference']]) {
-        const cfg = { ...base, codec, hardwareAcceleration }; if (!(await VideoEncoder.isConfigSupported(cfg).catch(() => null))?.supported) continue;
+      const w = Math.round(h * ar / 2) * 2, rate = w * h * q.fps, level = rate > 2.6e8 ? '34' : rate > 1.35e8 ? '33' : '2a', base = { width: w, height: h, bitrate: me.q === 'mini' ? 2200000 : Math.min(4e7, Math.round(w * h * q.fps / 10)), framerate: q.fps, bitrateMode: 'constant', latencyMode: 'realtime', avc: { format: 'avc' } };
+      // Au-delà du 1080p, Chrome n'annonce que 30 images/s alors que la puce en fait bien plus : on lui annonce 30 avec la moitié du débit, et on lui en donne 60.
+      const half = h > 1080 ? { framerate: 30, bitrate: base.bitrate / 2 } : null;
+      for (const [codec, hardwareAcceleration, more] of [['avc1.6400' + level, 'prefer-hardware'], ['avc1.4d00' + level, 'prefer-hardware'], ...(half ? [['avc1.6400' + level, 'prefer-hardware', half]] : []), ...(q === CLIPQ.mini ? [['avc1.64002a', 'no-preference'], ['avc1.42002a', 'no-preference']] : [])]) {
+        const cfg = { ...base, codec, hardwareAcceleration, ...more }; if (!(await VideoEncoder.isConfigSupported(cfg).catch(() => null))?.supported) continue;
         if (!me.on) return; let last = 0;
         const enc = new VideoEncoder({ error: fail, output: (c, meta) => {
           if (me.enc !== enc) return; if (meta?.decoderConfig?.description) me.avcC = copyOf(meta.decoderConfig.description);
@@ -1196,16 +1278,16 @@ function makeClip(stream, seen) {
           let from = 0; for (let i = 1; i < me.v.length && me.v[i].t <= last - CLIP.s * 1e6; i++) if (me.v[i].key) from = i;
           if (from) { me.v.splice(0, from); for (const x of me.sounds) { const t0 = me.v[0].t + vc.off - x.clock.off - 5e5; let k = 0; while (k < x.a.length && x.a[k].t < t0) k++; x.a.splice(0, k); } }
         } });
-        enc.configure(cfg); me.enc = enc; me.w = w; me.how = hardwareAcceleration; lastKey = -1e12; busy = false; return;
+        enc.configure(cfg); me.enc = enc; me.w = w; me.h = h; me.how = hardwareAcceleration; lastKey = -1e12; busy = false; return;
       }
+      if (q !== CLIPQ.mini) { q = h > 1080 ? CLIPQ.belle : CLIPQ.mini; return setVideo(ar, q.h); } // taille refusée par la puce vidéo : on descend d'un cran. Sans puce, le processeur se contente du 720p pour ne pas gêner le jeu
       fail(new Error('pas d\'encodeur H.264'));
     };
     const [vt] = stream.getVideoTracks(), [at] = stream.getAudioTracks();
     pump(vt, f => {
       const ar = f.displayWidth / f.displayHeight, ts = f.timestamp; vc.see(ts); if (busy) return;
-      if (Math.abs(ar - shape) > 0.02) return void setVideo(ar).catch(fail);
-      if (ts < next - 4000 && next - ts < 1e6) return; // 60 images/s reçues, 30 gardées
-      next = Math.abs(ts - next) < 1e6 ? next + 1e6 / CLIP.fps : ts + 1e6 / CLIP.fps;
+      if (Math.abs(ar - shape) > 0.02 || tall(f) > me.h * 1.1) return void setVideo(ar, tall(f)).catch(fail);
+      if (q.fps < 60) { if (ts < next - 4000 && next - ts < 1e6) return; next = Math.abs(ts - next) < 1e6 ? next + 1e6 / q.fps : ts + 1e6 / q.fps; } // 60 images/s reçues, 30 gardées
       if (me.enc.encodeQueueSize > 3) return;
       const keyFrame = ts - lastKey >= 2e6 || ts < lastKey; if (keyFrame) lastKey = ts; me.enc.encode(f, { keyFrame });
     }).catch(fail);
@@ -1232,19 +1314,19 @@ function makeClip(stream, seen) {
   const end = me => { if (!me?.on) return; me.on = false; me.readers.forEach(r => r.cancel().catch(() => {})); me.mix?.stop(); for (const e of [me.enc, ...me.sounds.map(k => k.enc)]) if (e && e.state !== 'closed') e.close(); if (run === me) run = null; };
   const tick = () => { // caché depuis 15 secondes, on arrête : rien à garder, et le jeu a toute la place
     const now = performance.now(), ok = stream.getVideoTracks()[0]?.readyState === 'live'; if (seen()) seenAt = now;
-    if (ok && $('clipOn').checked && seenAt && now - seenAt < 15000) { run ??= begin(); run?.mix?.sync(); } else end(run);
+    if (ok && $('clipOn').checked && seenAt && now - seenAt < 15000) { if (run && run.q !== $('clipQ').value) end(run); run ??= begin(); run?.mix?.sync(); } else end(run);
   };
   const timer = setInterval(tick, 1000);
-  return { stream, stop() { clearInterval(timer); end(run); }, duck(v) { run?.mix?.duck(v); }, sound(b, v) { run?.mix?.play(b, v); }, get state() { return run && { how: run.how, v: run.v.length, a: run.sounds.map(k => k.a.length), voix: run.mix?.a.state }; },
+  return { stream, stop() { clearInterval(timer); end(run); }, duck(v) { run?.mix?.duck(v); }, sound(b, v) { run?.mix?.play(b, v); }, get state() { return run && { how: run.how, w: run.w, h: run.h, v: run.v.length, a: run.sounds.map(k => k.a.length), voix: run.mix?.a.state }; },
     grab() { // fige les 30 dernières secondes ; le fichier se fabrique ensuite, avec ou sans les voix
-      const r = run; if (!r?.avcC || r.v.length < CLIP.fps * 2) return null;
-      const v = r.v.slice(), t0 = v[0].t, { w, avcC } = r, snap = k => k?.asc && { asc: k.asc, rate: k.rate, ch: k.ch, a: k.a.map(x => ({ data: x.data, t: x.t + k.clock.off - r.vc.off - k.lag })).filter(x => x.t >= t0) }, game = snap(r.game), all = snap(r.all);
-      return { s: Math.round((v.at(-1).t - t0) / 1e6), voices: all?.a.length > 5 && performance.now() - r.mix.at < CLIP.s * 1000, make(withVoices) { const k = (withVoices && all) || game; return makeMp4({ w, avcC, asc: k?.asc, rate: k?.rate, ch: k?.ch }, v, k?.a || []); } };
+      const r = run; if (!r?.avcC || r.v.length < 30 || r.v.at(-1).t - r.v[0].t < 2e6) return null;
+      const v = r.v.slice(), t0 = v[0].t, { w, h, avcC } = r, snap = k => k?.asc && { asc: k.asc, rate: k.rate, ch: k.ch, a: k.a.map(x => ({ data: x.data, t: x.t + k.clock.off - r.vc.off - k.lag })).filter(x => x.t >= t0) }, game = snap(r.game), all = snap(r.all);
+      return { h, s: Math.round((v.at(-1).t - t0) / 1e6), voices: all?.a.length > 5 && performance.now() - r.mix.at < CLIP.s * 1000, make(withVoices) { const k = (withVoices && all) || game; return makeMp4({ w, h, avcC, asc: k?.asc, rate: k?.rate, ch: k?.ch }, v, k?.a || []); } };
     } };
 }
 const copyOf = b => new Uint8Array(ArrayBuffer.isView(b) ? b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) : b.slice(0));
 // Fabrique un fichier .mp4 ordinaire, lisible partout : l'index d'abord, puis l'image et le son mêlés seconde par seconde.
-function makeMp4({ w, avcC, asc, rate, ch }, video, audio) {
+function makeMp4({ w, h, avcC, asc, rate, ch }, video, audio) {
   const be = (n, size) => Array.from({ length: size }, (_, i) => Math.floor(n / 256 ** (size - 1 - i)) & 255), u32 = (...n) => n.flatMap(x => be(x, 4)), u16 = (...n) => n.flatMap(x => be(x, 2)), txt = s => [...s].map(c => c.charCodeAt(0)), zero = n => Array(n).fill(0);
   const join = parts => { const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out; };
   const box = (type, ...parts) => { const b = join(parts); return join([u32(b.length + 8), txt(type), b]); }, full = (type, flags, ...parts) => box(type, u32(flags), ...parts);
@@ -1254,7 +1336,7 @@ function makeMp4({ w, avcC, asc, rate, ch }, video, audio) {
     return { id, list, scale, d, delay, total: d.reduce((a, b) => a + b, 0), chunks: [], ...extra };
   };
   const len = (tag, ...b) => { const x = b.flat(); return [tag, x.length, ...x]; };
-  const tracks = [track(1, video, 90000, { video: true, entry: box('avc1', zero(6), u16(1), zero(16), u16(w, CLIP.h), u32(0x480000, 0x480000, 0), u16(1), zero(32), u16(0x18, 0xffff), box('avcC', avcC)) })];
+  const tracks = [track(1, video, 90000, { video: true, entry: box('avc1', zero(6), u16(1), zero(16), u16(w, h), u32(0x480000, 0x480000, 0), u16(1), zero(32), u16(0x18, 0xffff), box('avcC', avcC)) })];
   if (audio.length > 5) tracks.push(track(2, audio, rate, { entry: box('mp4a', zero(6), u16(1), zero(8), u16(ch, 16), zero(4), u16(rate, 0), full('esds', 0, len(3, u16(2), [0], len(4, [0x40, 0x15], zero(3), u32(CLIP.audio, CLIP.audio), len(5, [...asc])), len(6, [2])))) }));
   const media = []; let size = 0; tracks.forEach(k => { k.i = 0; });
   for (let sec = 1; tracks.some(k => k.i < k.list.length); sec++) for (const k of tracks) {
@@ -1265,7 +1347,7 @@ function makeMp4({ w, avcC, asc, rate, ch }, video, audio) {
   const moov = base => box('moov', full('mvhd', 0, u32(0, 0, 1000, ms, 0x10000), u16(0x100), zero(10), MATRIX, zero(24), u32(3)), ...tracks.map(k => {
     const mine = Math.round(k.total / k.scale * 1000), runs = []; for (const x of k.d) if (runs.at(-1)?.[1] === x) runs.at(-1)[0]++; else runs.push([1, x]);
     const keys = k.video ? k.list.flatMap((x, i) => x.key ? [i + 1] : []) : null;
-    return box('trak', full('tkhd', 3, u32(0, 0, k.id, 0, Math.round(k.delay * 1000) + mine), zero(8), u16(0, 0, k.video ? 0 : 0x100, 0), MATRIX, u32(k.video ? w * 65536 : 0, k.video ? CLIP.h * 65536 : 0)),
+    return box('trak', full('tkhd', 3, u32(0, 0, k.id, 0, Math.round(k.delay * 1000) + mine), zero(8), u16(0, 0, k.video ? 0 : 0x100, 0), MATRIX, u32(k.video ? w * 65536 : 0, k.video ? h * 65536 : 0)),
       ...(k.delay > 0.03 ? [box('edts', full('elst', 0, u32(2, Math.round(k.delay * 1000), 0xffffffff, 0x10000, mine, 0, 0x10000)))] : []),
       box('mdia', full('mdhd', 0, u32(0, 0, k.scale, k.total), u16(0x55c4, 0)), full('hdlr', 0, u32(0), txt(k.video ? 'vide' : 'soun'), zero(12), txt('StreamFriends'), [0]),
         box('minf', k.video ? full('vmhd', 1, zero(8)) : full('smhd', 0, zero(4)), box('dinf', full('dref', 0, u32(1), full('url ', 1))),
@@ -1291,7 +1373,7 @@ function askClip(id, s, got) { // quelqu'un était au salon vocal : avec ou sans
 function keepIt(id, name, got, withVoices) {
   const two = n => String(n).padStart(2, '0'), d = new Date(), a = el('a', { href: URL.createObjectURL(got.make(withVoices)), download: `StreamFriends ${name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'ami'} ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}h${two(d.getMinutes())}m${two(d.getSeconds())}.mp4` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  panel('clip:' + whoKey(name), clipTitle(name), peers.get(id)?.face || faceFor(name), '', `dans tes téléchargements (${got.s} s)`);
+  panel('clip:' + whoKey(name), clipTitle(name), peers.get(id)?.face || faceFor(name), '', `dans tes téléchargements (${got.s} s, ${got.h}p)`);
   // Celui qui streame le sait toujours. Avec les voix, tous ceux du salon vocal aussi.
   for (const to of new Set([id, ...(withVoices ? calls.keys() : [])])) if (peers.has(to)) room.send({ t: 'clip', to, v: withVoices });
 }
@@ -1468,7 +1550,30 @@ function setDeaf(on, keep) {
   if (!keep) setMuted(on);
 }
 // Page cachée par le jeu : personne ne voit les têtes, inutile d'analyser le micro. La voix, elle, passe toujours.
-const restAudio = () => { if (ac) (document.hidden && !voice.fx && !trial && !song && !padsLive.size && ![...calls.values()].some(c => c.boost) ? ac.suspend() : ac.resume()).catch(() => {}); };
+/* Par où sort le son. Chrome retire du son du PC capturé ce que joue la page qui a demandé la capture. Demandée par la barre,
+   il ne retire que ce que joue la barre : tout doit alors sortir par elle, sinon les voix repartent dans le stream.
+   Le son reçu d'un ami reste rattaché à la page, même joué par un lecteur de la barre : il passe donc par le mélangeur. */
+let spk = null, spkBar = null, spkDoc = document, barNo = null; // barNo : une barre où Chrome a refusé de jouer le son
+const outDoc = () => mini && local?.viaBar && barNo !== mini ? mini.document : document;
+function speaker() { if (!spk) { spk = ac.createGain(); spk.connect(ac.destination); } return spk; }
+function playOut(stream, d) { // un lecteur, dans la page ou dans la barre
+  const e = d.createElement('audio'), w = mini; e.srcObject = stream; if (d !== document) d.body.append(e);
+  e.play().catch(x => { console.warn('son', x); if (d !== document && x.name === 'NotAllowedError') { barNo = w; syncOut(); } }); return e;
+}
+const dropOut = e => { if (e) { e.srcObject = null; e.remove(); } };
+function syncOut() {
+  const d = outDoc();
+  if (d !== document) { ac ??= new AudioContext(); speaker(); }
+  if (spk && spkDoc !== d) { spk.disconnect(); dropOut(spkBar); spkBar = null; spkDoc = d; if (d === document) spk.connect(ac.destination); else { const o = ac.createMediaStreamDestination(); spk.connect(o); spkBar = playOut(o.stream, d); } }
+  for (const id of calls.keys()) applyVol(id);
+  for (const s of watching.values()) s.tile.outTo(d);
+  restAudio();
+}
+function outOf(a) { // pour les petits sons qui ont leur propre lecteur
+  const d = outDoc(); if (d === document) return a.destination;
+  const o = a.createMediaStreamDestination(), e = playOut(o.stream, d); a.addEventListener('statechange', () => { if (a.state === 'closed') dropOut(e); }); return o;
+}
+const restAudio = () => { if (ac) (document.hidden && outDoc() === document && !voice.fx && !trial && !song && !padsLive.size && ![...calls.values()].some(c => c.boost) ? ac.suspend() : ac.resume()).catch(() => {}); };
 document.addEventListener('visibilitychange', restAudio);
 function chime(up) { // petit son d'entrée ou de sortie
   if (!ac || voice.deaf) return;
@@ -1476,7 +1581,7 @@ function chime(up) { // petit son d'entrée ou de sortie
   (up ? [440, 660] : [560, 370]).forEach((f, i) => {
     const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.11;
     o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.18);
+    o.connect(g).connect(speaker()); o.start(t); o.stop(t + 0.18);
   });
 }
 const voiceKey = name => 'voix.' + name.trim().toLowerCase();
@@ -1490,8 +1595,8 @@ function limiter(on = ac) {
 function applyVol(id) {
   const c = calls.get(id); if (!c?.audio) return;
   const v = voiceVol(peers.get(id)?.name || '');
-  if (v > 100 && ac) {
-    if (!c.boost) { const src = ac.createMediaStreamSource(c.audio.srcObject), gain = ac.createGain(), lim = limiter(); gain.gain.value = 0; src.connect(gain).connect(lim.in); lim.out.connect(ac.destination); c.boost = { gain, stop() { src.disconnect(); lim.out.disconnect(); } }; }
+  if ((v > 100 || outDoc() !== document) && ac) {
+    if (!c.boost) { const src = ac.createMediaStreamSource(c.audio.srcObject), gain = ac.createGain(), lim = limiter(); gain.gain.value = 0; src.connect(gain).connect(lim.in); lim.out.connect(speaker()); c.boost = { gain, stop() { src.disconnect(); lim.out.disconnect(); } }; }
     c.boost.gain.gain.setTargetAtTime(voice.deaf ? 0 : v / 100, ac.currentTime, 0.02); c.audio.muted = true;
   } else { c.boost?.stop(); c.boost = null; c.audio.volume = v / 100; c.audio.muted = voice.deaf; }
   restAudio();
@@ -1508,8 +1613,7 @@ function newCall(id, sid, tries) {
   calls.set(id, c);
   pc.ontrack = e => {
     if (e.track.kind === 'video') { c.video = new MediaStream([e.track]); return renderVoice(); }
-    c.receiver = e.receiver; c.audio = new Audio(); c.audio.srcObject = new MediaStream([e.track]);
-    applyVol(id); c.audio.play().catch(err => console.warn('voix', err));
+    c.receiver = e.receiver; c.audio = playOut(new MediaStream([e.track]), document); applyVol(id);
   };
   pc.onconnectionstatechange = () => {
     if (calls.get(id) !== c) return;
@@ -1560,7 +1664,7 @@ async function onVoiceAnswer(m) {
 }
 function endCall(id) {
   const c = calls.get(id); if (!c) return;
-  calls.delete(id); clearTimeout(c.timer); c.pc.close(); c.boost?.stop(); c.ear?.node.disconnect(); if (c.audio) c.audio.srcObject = null;
+  calls.delete(id); clearTimeout(c.timer); c.pc.close(); c.boost?.stop(); c.ear?.node.disconnect(); dropOut(c.audio);
 }
 
 /* Qui est dans le salon : une bannière par personne à gauche, et les caméras en grand à côté des streams */
@@ -1843,7 +1947,7 @@ async function tryVoice() {
     for (let s = 4; s > 0 && !gone(); s--) { $('fxTry').textContent = `Parle… ${s}`; await sleep(1000); }
     if (gone()) return; rec.stop(); await ended; track.stop();
     const sound = await ac.decodeAudioData(await new Blob(parts).arrayBuffer()); if (gone()) return;
-    t.fx = makeFx(); t.fx.set(voiceFx); t.fx.input.gain.value = micGain / 100; t.fx.out.connect(ac.destination);
+    t.fx = makeFx(); t.fx.set(voiceFx); t.fx.input.gain.value = micGain / 100; t.fx.out.connect(speaker());
     t.src = Object.assign(ac.createBufferSource(), { buffer: sound, loop: true }); t.src.connect(t.fx.input); t.src.start(); $('fxTry').textContent = 'Arrêter';
   } catch (e) { if (!gone()) { stopTrial(); toast('Micro indisponible : ' + e.message); } } finally { track?.stop(); own?.getTracks().forEach(x => x.stop()); }
 }
@@ -1878,7 +1982,7 @@ function openFx() {
 // action -> [touches, étiquette]. Actions : mic, cam, hud, « voice:nom » et « lens:numéro ».
 let keys = { mic: ['m', 'M'], hud: ['i', 'I'] };
 const actName = id => {
-  if (id === 'mic') return 'Couper ou remettre le micro'; if (id === 'cam') return 'Couper ou remettre la caméra'; if (id === 'hud') return 'Afficher ou masquer les indicateurs'; if (id === 'voice:own') return 'Voix : Ma création'; if (id === 'clip') return 'Garder un clip du stream';
+  if (id === 'mic') return 'Couper ou remettre le micro'; if (id === 'cam') return 'Couper ou remettre la caméra'; if (id === 'hud') return 'Afficher ou masquer les indicateurs'; if (id === 'voice:own') return 'Voix : Ma création'; if (id === 'clip') return 'Garder un clip du stream'; if (id === 'chat') return 'Ouvrir ou fermer la discussion';
   if (id.startsWith('sound:')) return padName(id.slice(6)) && 'Son : ' + padName(id.slice(6));
   const [, kind, what] = /^(voice|lens):(.+)$/.exec(id) || [], name = kind === 'voice' ? VOICES.find(v => v[0] === what)?.[0] : kind === 'lens' ? LENSES[what] : '';
   return name ? `${kind === 'voice' ? 'Voix' : 'Effet'} : ${name}` : '';
@@ -1915,7 +2019,7 @@ function setKey(id, key) { // key : [touches, étiquette], ou rien pour retirer
   store.set('keys', JSON.stringify(keys)); renderKeys(); renderVoices(); showCam?.(); if ($('fxBox').open) showFx?.();
 }
 function renderKeys() {
-  const at = document.activeElement?.dataset?.for, always = ['mic', 'cam', 'hud', ...(canClip ? ['clip'] : [])], ids = [...always, ...Object.keys(keys).filter(id => !always.includes(id)).sort((a, b) => actName(a).localeCompare(actName(b)))];
+  const at = document.activeElement?.dataset?.for, always = ['mic', 'cam', 'chat', 'hud', ...(canClip ? ['clip'] : [])], ids = [...always, ...Object.keys(keys).filter(id => !always.includes(id)).sort((a, b) => actName(a).localeCompare(actName(b)))];
   $('keyRows').replaceChildren(...ids.map(id => {
     const name = actName(id), set = el('button', { type: 'button', className: keys[id] ? '' : 'none', onclick: () => askKey(id) }, ...(keys[id] ? kbdFor(id) : ['Choisir'])); set.dataset.for = id; set.setAttribute('aria-label', `${name} : ${keys[id] ? keys[id][1] + ', changer' : 'choisir une touche'}`);
     const del = el('button', { type: 'button', className: 'del', textContent: '✕', title: 'Retirer ce raccourci', onclick: () => setKey(id) }); del.setAttribute('aria-label', `Retirer le raccourci ${name}`); if (!keys[id]) del.style.visibility = 'hidden';
@@ -1951,6 +2055,7 @@ function doKey(id) { // une voix ou un effet déjà actif : la même touche le r
   if (id === 'mic') { if (voice.id) setMuted(!voice.muted); return; }
   if (id === 'cam') return toggleCam();
   if (id === 'clip') return clipNow();
+  if (id === 'chat') return openChat($('chat').hidden);
   const [kind, what] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
   if (kind === 'sound') return playPad(what);
   if (kind === 'voice') {
@@ -1980,6 +2085,13 @@ function resumePhone() {
 
 /* ---------- Nouveautés : montrées une seule fois, au premier lancement d'une version ---------- */
 const NEWS = [
+  [12, [
+    ['🎯', 'Des streams plus réguliers', 'Dans les jeux rapides, le stream ne tombe plus à 2 images par seconde : il baisse un peu la netteté et reste fluide, puis remonte tout seul. La ligne d\'infos dit d\'où vient le souci : la connexion ou le PC.'],
+    ['💬', 'La discussion', 'Le bouton « Discussion », en haut, ouvre un chat à côté du stream : messages, liens, images et GIF pour tout le groupe. Tu peux y coller une capture. Si tu n\'étais pas là, tu retrouves ce que tu as manqué.'],
+    ['📎', 'Envoie des fichiers, même énormes', 'Le trombone, dans la discussion. Le fichier va directement de ton PC au leur, sans limite de poids. Gardez StreamFriends ouvert tous les deux.'],
+    ['🎬', 'Des clips bien plus beaux', 'Ils sont maintenant en 1080p, 60 images/s. Dans Paramètres, « Regarder », tu peux choisir encore mieux, ou un fichier plus léger.'],
+    ['🔇', 'Fini les voix en double', 'Quand un ami lançait ou changeait son stream depuis la barre flottante, les voix du salon repartaient dans son stream. C\'est réparé.']
+  ]],
   [11, [
     ['🎺', 'La boîte à sons', 'Dans le salon vocal, clique sur la note de musique : un clic sur un bruitage et tout le salon l\'entend. Ajoute les vôtres : ils apparaissent chez tout le groupe. Volume et coupure dans Paramètres.'],
     ['✂️', 'Garde les 30 dernières secondes', 'Une action de fou chez un ami ? Clique sur les ciseaux, dans la barre de son stream : la vidéo arrive dans tes téléchargements, avec ou sans vos voix.'],
@@ -2228,7 +2340,7 @@ const tuneOn = () => store.get('tune') !== '0';
 function playTune() {
   if (!ac || voice.deaf || song) return;
   ac.resume().catch(() => {});
-  const t0 = ac.currentTime + 0.08, beat = 0.46, drop = t0 + beat * 4, out = ac.createGain(), lim = limiter(); out.gain.value = 0.34; out.connect(lim.in); lim.out.connect(ac.destination);
+  const t0 = ac.currentTime + 0.08, beat = 0.46, drop = t0 + beat * 4, out = ac.createGain(), lim = limiter(); out.gain.value = 0.34; out.connect(lim.in); lim.out.connect(speaker());
   const env = (t, a, len, top) => { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(top, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + len); g.connect(out); return g; };
   const osc = (type, f, t, len, to) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.connect(to); o.start(t); o.stop(t + len + 0.05); return o; };
   const hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), h = hiss.getChannelData(0); for (let i = 0; i < h.length; i++) h[i] = Math.random() * 2 - 1;
@@ -2516,10 +2628,10 @@ async function onPostOffer(m) {
     e.channel.onmessage = ({ data }) => {
       if (typeof data === 'string') { // annonce : on vérifie tout avant d'accepter l'image
         head = null; parts = []; got = 0; if (data.length > 1000) return;
-        try { const h = JSON.parse(data); if (Number.isInteger(h.size) && h.size > 0 && (h.type === 'son' ? h.size <= SND.bytes && padsWanted.get(h.id)?.from === m.from : PIC.includes(h.type) && h.size <= PIC_MAX && memesOn())) head = h; } catch {}
+        try { const h = JSON.parse(data); if (Number.isInteger(h.size) && h.size > 0 && (h.type === 'apercu' ? picDue(m.from, h) : h.type === 'son' ? h.size <= SND.bytes && padsWanted.get(h.id)?.from === m.from : PIC.includes(h.type) && h.size <= PIC_MAX && memesOn())) head = h; } catch {}
       } else if (head) {
         got += data.byteLength; if (got > head.size) { head = null; parts = []; return; }
-        parts.push(data); if (got === head.size) { if (head.type === 'son') gotPadData(m.from, head.id, new Blob(parts)).catch(e => console.warn('sons', e)); else gotMeme(m.from, head, new Blob(parts, { type: head.type })); head = null; parts = []; }
+        parts.push(data); if (got === head.size) { if (head.type === 'apercu') gotPicData(head.mid, parts).catch(e => console.warn('image', e)); else if (head.type === 'son') gotPadData(m.from, head.id, new Blob(parts)).catch(e => console.warn('sons', e)); else gotMeme(m.from, head, new Blob(parts, { type: head.type })); head = null; parts = []; }
       }
     };
   };
@@ -2583,14 +2695,14 @@ async function showMeme({ name, text, blob, move, on }) {
   pic?.play(); await sleep(7000); pic?.stop(); made.forEach(b => b.remove());
 }
 // L'image est redessinée ici, jamais insérée telle quelle dans la page.
-async function openPic(blob) {
-  const fit = (w, h) => { if (!(w * h > 0) || w * h > 2e7) throw new Error('image trop grande'); const k = Math.min(1, 800 / Math.max(w, h)); return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))]; };
+async function openPic(blob, most = 800) {
+  const fit = (w, h) => { if (!(w * h > 0) || w * h > 2e7) throw new Error('image trop grande'); const k = Math.min(1, most / Math.max(w, h)); return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))]; };
   let dec = null, live = true; const on = [], draw = (f, w, h) => on.forEach(g => { g.clearRect(0, 0, w, h); g.drawImage(f, 0, 0, w, h); });
   if ('ImageDecoder' in window && blob.type !== 'image/jpeg') { dec = new ImageDecoder({ data: await blob.arrayBuffer(), type: blob.type }); await dec.tracks.ready; await dec.completed.catch(() => {}); if (!(dec.tracks.selectedTrack?.frameCount > 1)) { dec.close(); dec = null; } }
   if (!dec) { const b = await createImageBitmap(blob), [w, h] = fit(b.width, b.height); return { w, h, on, play() { draw(b, w, h); }, stop() { b.close(); } }; }
   const n = dec.tracks.selectedTrack.frameCount; let { image } = await dec.decode({ frameIndex: 0 }), size; try { size = fit(image.displayWidth, image.displayHeight); } catch (e) { image.close(); dec.close(); throw e; }
   const [w, h] = size;
-  return { w, h, on, stop() { live = false; dec.close(); }, async play() {
+  return { w, h, on, moves: true, stop() { live = false; dec.close(); }, async play() {
     try { for (let i = 0; live; i = (i + 1) % n) { const f = image || (await dec.decode({ frameIndex: i })).image; image = null; draw(f, w, h); const ms = Math.max(20, (f.duration || 1e5) / 1000); f.close(); await sleep(ms); } } catch {}
   } };
 }
@@ -2744,7 +2856,7 @@ async function firePad(who, id) {
   const line = padLine(id), wait = padBuf(id); if (!line || !wait) return; const b = await wait; if (!voice.id || !ac) return;
   const s = seats.get(who), tag = s && !document.hidden && el('i', { className: 'sfx', textContent: line.i }); if (tag) { s.bar.querySelector('.sfx')?.remove(); s.bar.append(tag); setTimeout(() => tag.remove(), Math.max(1500, b.duration * 1000)); }
   if (!$('sndOn').checked || voice.deaf || !sndVol()) return;
-  const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; g.gain.value = sndVol(); if (!padBus) { padBus = limiter(); padBus.out.connect(ac.destination); } n.connect(g).connect(padBus.in);
+  const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; g.gain.value = sndVol(); if (!padBus) { padBus = limiter(); padBus.out.connect(speaker()); } n.connect(g).connect(padBus.in);
   if (padsLive.size >= SND.live) [...padsLive][0].stop(); padsLive.add(n); // jamais de refus : au-delà, le plus ancien laisse sa place ac.resume().catch(() => {});
   const end = () => { if (!padsLive.delete(n)) return; g.disconnect(); restAudio(); }; n.onended = end; setTimeout(end, b.duration * 1000 + 1500); n.start(); watching.forEach(w => w.tile.clip?.sound(b, sndVol()));
 }
@@ -2780,7 +2892,7 @@ async function openPad(file) {
 function cutPad() { const s = Math.round(+$('sndFrom').value * SND.rate), x = padDraft.x.slice(s, s + SND.rate * SND.s); return levelPad(x) ? x : null; }
 function tryPad() { // pour soi seul
   padDraft.stop?.(); const x = cutPad(); if (!x) return toast('Ce passage est silencieux.');
-  const a = new AudioContext(), b = a.createBuffer(1, x.length, SND.rate), n = a.createBufferSource(), g = a.createGain(); b.copyToChannel(x, 0); n.buffer = b; g.gain.value = sndVol() || 0.5; n.connect(g).connect(a.destination); n.start(); padDraft.stop = () => a.close().catch(() => {}); n.onended = padDraft.stop;
+  const a = new AudioContext(), b = a.createBuffer(1, x.length, SND.rate), n = a.createBufferSource(), g = a.createGain(); b.copyToChannel(x, 0); n.buffer = b; g.gain.value = sndVol() || 0.5; n.connect(g).connect(outOf(a)); n.start(); padDraft.stop = () => a.close().catch(() => {}); n.onended = padDraft.stop;
 }
 async function addPad() {
   const n = $('sndName').value.trim().slice(0, 20), x = cutPad(), icon = padDraft.icon; if (!n) { $('sndName').focus(); return toast('Donne-lui un nom.'); } if (!x) return toast('Ce passage est silencieux.');
@@ -2788,6 +2900,337 @@ async function addPad() {
   const id = await padHash(s.buffer), old = pads.get(id); if (old && !old.gone) return toast(`Ce son est déjà dans la boîte : « ${old.n} ».`);
   const p = { id, n, i: icon, by: room.name.slice(0, 24), at: Math.max(Date.now(), (old?.at || 0) + 1), gone: false, data: s.buffer }; pads.set(id, p); keepPad(p); room.send({ t: 'sndList', list: [padCard(p)] }); $('sndBox').close(); renderPads(); renderKeys(); toast(`« ${n} » est dans la boîte de tout le groupe.`);
 }
+
+/* ---------- Fichiers dans la discussion ---------- */
+// Le fichier va directement d'un PC à l'autre et s'écrit sur le disque au fil de l'eau : aucune limite de poids.
+// Rien n'arrive sans un clic sur « Recevoir ». C'est celui qui reçoit qui demande, et qui redemande la suite après une coupure.
+const FILES = { block: 4194304, ahead: 16e6, ram: 209715200 }, offers = new Map(), takes = new Map(), lanes = new Map(), fastest = new Map(); // mes fichiers, mes réceptions, mes envois en cours, meilleur délai par ami
+const cleanFile = name => { // ni chemin, ni caractère invisible qui cacherait la vraie fin du nom
+  const s = String(name).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\\/:*?"<>|]/g, '_').replace(/^[. ]+|[. ]+$/g, ''), end = s.match(/\.[^.]{1,12}$/)?.[0] || '';
+  return (s.length > 120 ? s.slice(0, 120 - end.length) + end : s).replace(/[. ]+$/, '') || 'fichier';
+};
+const okFile = f => f && typeof f.n === 'string' && f.n.length <= 120 && f.n === cleanFile(f.n) && Number.isSafeInteger(f.s) && f.s > 0 && (f.v === undefined || okView(f.v));
+const isRisky = n => /\.(exe|msi|msix|appx|appinstaller|bat|cmd|com|scr|pif|cpl|dll|ps1|psm1|vbs|vbe|js|jse|wsf|hta|lnk|url|reg|jar|iso|img|vhdx?|apk|docm|xlsm|pptm)$/i.test(n);
+const sizeText = n => { let i = 0; while (n >= 1000 && i < 4) { n /= 1024; i++; } return n.toLocaleString('fr-FR', { maximumFractionDigits: i > 1 && n < 100 ? 1 : 0 }) + ' ' + ['octets', 'Ko', 'Mo', 'Go', 'To'][i]; };
+const leftText = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${String(Math.round(s % 3600 / 60)).padStart(2, '0')}`;
+const flowText = (at, size, speed) => `${Math.floor(at / size * 100)} %, ${sizeText(at)} sur ${sizeText(size)}${speed > 1000 ? `, ${sizeText(speed)}/s, reste ${leftText((size - at) / speed)}` : ''}`;
+const fileBusy = () => lanes.size > 0 || takes.size > 0;
+
+/* Proposer */
+async function shareFiles(list) {
+  if (!chatTag) return;
+  for (const { file, handle } of list.slice(0, 10)) {
+    if (!file.size) { toast(`« ${file.name} » est vide.`); continue; }
+    const p = await makePic(file), c = postChat(cleanFile(file.name), { n: cleanFile(file.name), s: file.size, ...(p ? { v: p.v } : {}) }, mid => offers.set(mid, { file })); if (!c) continue;
+    c.mine = true; if (p) setPic(c, p.blob); if (handle) { c.h = handle; c.hm = file.lastModified; } keepChat([c]); paintFile(c.mid); // après un rechargement, il suffira de redonner l'accès
+  }
+  if (list.length > 10) toast('10 fichiers à la fois au plus. Pour en envoyer beaucoup, fais-en un fichier .zip.');
+}
+async function pickFiles() {
+  if (!window.showOpenFilePicker) return $('chatInput').click();
+  let list; try { list = await showOpenFilePicker({ multiple: true }); } catch (e) { if (e.name !== 'AbortError') $('chatInput').click(); return; }
+  try { shareFiles(await Promise.all(list.map(async handle => ({ handle, file: await handle.getFile() })))); } catch { toast('Ce fichier ne s\'ouvre pas.'); }
+}
+async function dropFiles(items) {
+  const list = [...items].filter(i => i.kind === 'file').map(i => ({ file: i.getAsFile(), folder: i.webkitGetAsEntry?.()?.isDirectory, handle: i.getAsFileSystemHandle?.() })), good = []; // à lire tout de suite : la liste se vide après
+  for (const x of list) { if (x.folder || !x.file) { toast('Un dossier ne s\'envoie pas tel quel : clic droit dessus, « Compresser », puis envoie le fichier .zip.'); continue; } good.push({ file: x.file, handle: await x.handle?.catch(() => null) }); }
+  if (good.length) shareFiles(good);
+}
+async function openShared(c) { // rouvre un fichier partagé avant un rechargement de la page
+  try { const file = await c.h.getFile(); if (file.size !== c.f.s || file.lastModified !== c.hm) return 'gone'; offers.set(c.mid, { file }); return file; } catch { return 'gone'; }
+}
+async function sharedFile(c) {
+  const o = offers.get(c.mid); if (o) return o.file; if (!c.h) return 'gone';
+  return await c.h.queryPermission({ mode: 'read' }) === 'granted' ? openShared(c) : 'perm';
+}
+async function allowFile(c) { // au clic
+  if (await c.h.requestPermission({ mode: 'read' }).catch(() => '') !== 'granted') return;
+  const f = await openShared(c); c.wait = ''; if (f === 'gone') { toast('Ce fichier a changé ou a été déplacé. Envoie-le à nouveau.'); stopShare(c); } else { room.send({ t: 'fReady', mid: c.mid }); paintFile(c.mid); }
+}
+function stopShare(c) { offers.delete(c.mid); delete c.h; c.wait = ''; keepChat([c]); for (const l of [...lanes.values()]) if (l.mid === c.mid) closeLane(l); room.send({ t: 'fNo', mid: c.mid, why: 'gone' }); paintFile(c.mid); }
+
+/* Envoyer */
+async function gotFileAsk(from, m) {
+  const c = chats.get(m.mid); if (!peers.has(from) || !c?.mine || !Number.isSafeInteger(m.pos) || m.pos < 0 || m.pos > c.f.s) return;
+  const file = await sharedFile(c), p = peers.get(from), no = why => room.send({ t: 'fNo', to: from, mid: c.mid, why }); if (!p) return;
+  if (file === 'perm') { if (c.wait !== p.name) { c.wait = p.name; toast(`${p.name} attend « ${c.f.n} » : clique sur « Autoriser » dans la discussion.`); paintFile(c.mid); } return no('perm'); }
+  if (file === 'gone') return no('gone');
+  for (const l of [...lanes.values()]) if (l.to === from && l.mid === c.mid) closeLane(l);
+  if (lanes.size >= 8) return no('busy');
+  const pc = new RTCPeerConnection({ iceServers: ICE }), l = { sid: rnd(6), to: from, name: p.name, mid: c.mid, pc, pending: [], file, size: c.f.s, pos: m.pos, acked: m.pos, seen: m.pos, speed: 0, on: true, fast: true, rate: lineBusy() ? 3e5 : 2e6, late: [], tuned: 0, used: m.pos };
+  lanes.set(l.sid, l); l.ch = pc.createDataChannel('fichier'); l.echo = pc.createDataChannel('delai', { ordered: false, maxRetransmits: 0 }); l.ch.binaryType = 'arraybuffer'; l.ch.bufferedAmountLowThreshold = 65536;
+  l.timer = setTimeout(() => closeLane(l), 30000); pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') closeLane(l); };
+  l.ch.onopen = () => { clearTimeout(l.timer); pourFile(l).catch(e => { console.warn('envoi du fichier', e); if (!l.on) return; if (e.name === 'NotReadableError' || e.name === 'NotFoundError') { toast(`« ${c.f.n} » a changé ou a été déplacé pendant l'envoi.`); stopShare(c); } else closeLane(l); }); };
+  l.ch.onclose = () => closeLane(l);
+  l.ch.onmessage = ({ data }) => {
+    if (data === 'ok') { (c.sent ??= new Set()).add(l.name); return closeLane(l); }
+    const n = +data; if (Number.isSafeInteger(n) && n > l.acked && n <= l.pos) { l.acked = n; l.wake?.(); }
+  };
+  l.echo.onmessage = ({ data }) => { const [at, far] = String(data).split(' '), ms = performance.now() - at; if (ms >= 0 && ms < 60000) steer(l, ms, far === '1'); };
+  paintFile(c.mid); fileClock();
+  try {
+    await pc.setLocalDescription(await pc.createOffer()); await gather(l, from, 'file'); if (!l.on) return;
+    l.sent = true; room.send({ t: 'foffer', to: from, sid: l.sid, mid: c.mid, pos: l.pos, sdp: pc.localDescription.sdp });
+  } catch (e) { console.warn('envoi du fichier', e); closeLane(l); }
+}
+async function onFileAnswer(m) { const l = lanes.get(m.sid); if (!l || l.to !== m.from || l.pc.signalingState !== 'have-local-offer') return; await l.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); flushCands(l); }
+function closeLane(l) { if (!l.on) return; l.on = false; lanes.delete(l.sid); clearTimeout(l.timer); l.wake?.(); l.pc.close(); if (!lanes.size && fileAc) { fileAc.close().catch(() => {}); fileAc = null; } paintFile(l.mid); }
+
+// Chrome ralentit les minuteries d'une page cachée par le jeu à une par seconde : l'horloge du son, elle, reste précise.
+let fileAc = null;
+const fileBeat = l => new Promise(ok => {
+  l.wake = ok; setTimeout(ok, 8); if (!document.hidden) return;
+  try { if (!fileAc) { fileAc = new AudioContext({ sampleRate: 8000 }); fileAc.mute = new GainNode(fileAc, { gain: 0 }); fileAc.mute.connect(fileAc.destination); } const s = new ConstantSourceNode(fileAc); s.connect(fileAc.mute); s.onended = () => { s.disconnect(); ok(); }; s.start(); s.stop(fileAc.currentTime + 0.01); } catch {}
+});
+async function pourFile(l) { // envoi régulier, sans à-coups : un envoi en rafale ferait monter le ping
+  const read = at => { const b = l.file.slice(at, at + FILES.block).arrayBuffer(); b.catch(() => {}); return b; }, most = l.pc.sctp?.maxMessageSize || 65536;
+  let may = 65536, at = performance.now(), pinged = 0, next = read(l.pos); l.heard = at;
+  while (l.on && l.pos < l.size) {
+    const block = new Uint8Array(await next); if (!block.length) throw new DOMException('fichier raccourci', 'NotReadableError'); const end = l.pos + block.length; next = end < l.size ? read(end) : null;
+    for (let i = 0; i < block.length && l.on;) {
+      const now = performance.now(), piece = Math.min(most, l.rate < 2e6 ? 16384 : 65536); may = Math.min(may + l.rate * (now - at) / 1000, Math.max(l.rate * 0.05, piece)); at = now;
+      if (now - pinged > 200 && l.echo.readyState === 'open') { pinged = now; l.echo.send(now.toFixed(1)); }
+      if (now - l.heard > 1200) { l.heard = now; l.fast = false; l.rate = Math.max(1.5e5, l.rate * 0.6); }
+      if (may < piece || l.pos - l.acked > FILES.ahead || l.ch.bufferedAmount > 131072 + l.rate * 0.1) { await fileBeat(l); continue; }
+      const part = block.subarray(i, i + piece); l.ch.send(part); may -= part.length; i += part.length; l.pos += part.length;
+    }
+  }
+}
+const lineBusy = () => viewers.size > 0 || watching.size > 0 || !!voice.id;
+// Dès que les délais s'allongent, la connexion est pleine : on lâche du débit avant que le stream, la voix ou le jeu n'en souffrent.
+function steer(l, ms, far) {
+  const now = performance.now(), best = Math.min(fastest.get(l.to) ?? Infinity, ms); l.heard = now; fastest.set(l.to, best); l.late.push(ms - best); if (l.late.length > 3) l.late.shift();
+  if (now - l.tuned < 180) return; const gone = l.pos - l.ch.bufferedAmount, flow = (gone - l.used) * 1000 / Math.max(1, now - l.tuned), full = flow > l.rate * 0.6; l.tuned = now; l.used = gone;
+  const busy = far || lineBusy(), late = Math.min(...l.late), goal = busy ? 25 : 60; let hurt = false;
+  for (const s of viewers.values()) if (s.mbps) { s.top = Math.max(s.mbps, (s.top || 0) * 0.998); if (s.mbps < s.top * 0.75) hurt = true; } // le stream perd du débit
+  if (late > goal || hurt) { l.rate *= hurt || late > goal * 3 ? 0.6 : 0.85; l.fast = false; l.late = []; } else if (full) l.rate *= !l.fast ? 1.06 : busy ? 1.2 : 1.6;
+  const cap = +$('budget').value * 1e6, used = [...viewers.values()].reduce((a, s) => a + perViewer(s), 0), low = busy ? 1.5e5 : 5e5;
+  l.rate = Math.max(low, Math.min(l.rate, busy || document.hidden ? 25e6 : 125e6, cap ? Math.max(low, (cap - used) / 8 / lanes.size) : Infinity));
+}
+
+/* Recevoir */
+const holders = c => [...peers].filter(([id, p]) => p.chat && (id === c.src || whoKey(p.name) === whoKey(c.by))).map(([id]) => id);
+async function takeFile(c) { // au clic : on choisit d'abord où l'enregistrer
+  if (takes.has(c.mid) || c.picking) return; const k = { mid: c.mid, size: c.f.s, got: 0, wrote: 0, seen: 0, speed: 0, buf: [], n: 0, flushed: 0, chain: Promise.resolve(), state: 'ask', tried: 0 }; c.err = '';
+  if (window.showSaveFilePicker) {
+    c.picking = true; try { k.handle = await showSaveFilePicker({ suggestedName: c.f.n }); k.out = await k.handle.createWritable(); } catch (e) { if (e.name !== 'AbortError') toast('Impossible d\'enregistrer à cet endroit. Choisis un autre dossier.'); return; } finally { c.picking = false; }
+  } else if (c.f.s > FILES.ram) return toast(`Trop lourd pour cet appareil (${sizeText(FILES.ram)} au plus). Reçois-le sur un PC, avec Chrome ou Edge.`); else k.parts = [];
+  takes.set(c.mid, k); askFile(k); fileClock();
+}
+function askFile(k) { // demande le fichier, ou la suite à partir de ce qu'on a déjà
+  const c = chats.get(k.mid), ids = c ? holders(c) : []; closeTake(k); k.tried = Date.now(); k.state = !ids.length ? 'away' : k.state === 'perm' ? 'perm' : k.got ? 'cut' : 'ask'; for (const id of ids) room.send({ t: 'fAsk', to: id, mid: k.mid, pos: k.got }); paintFile(k.mid);
+}
+function closeTake(k) { const l = k.lane; k.lane = null; if (l) { clearTimeout(l.timer); l.pc.close(); } }
+async function onFileOffer(m) {
+  const k = takes.get(m.mid), c = chats.get(m.mid); if (!k || !c || k.state === 'save' || k.lane || m.pos !== k.got || !holders(c).includes(m.from)) return;
+  const pc = new RTCPeerConnection({ iceServers: ICE }), l = k.lane = { sid: m.sid, from: m.from, pc, pending: [] }; k.heard = Date.now();
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && k.lane === l) askFile(k); };
+  pc.ondatachannel = ({ channel: ch }) => {
+    ch.binaryType = 'arraybuffer'; if (ch.label === 'delai') { ch.onmessage = ({ data }) => { if (typeof data === 'string' && data.length < 30 && ch.readyState === 'open') ch.send(data + (lineBusy() ? ' 1' : ' 0')); }; return; }
+    l.ch = ch; ch.onclose = () => { if (k.lane === l && k.state !== 'save') { closeTake(k); k.state = 'cut'; k.tried = Date.now() - 6000; paintFile(k.mid); } };
+    ch.onmessage = ({ data }) => {
+      if (k.lane !== l || !(data instanceof ArrayBuffer) || !data.byteLength) return; if (k.got + data.byteLength > k.size) return failTake(k, 'Envoi incorrect, arrêté par sécurité.');
+      if (k.state !== 'live') { k.state = 'live'; paintFile(k.mid); } k.got += data.byteLength; k.buf.push(data); k.n += data.byteLength; k.heard = Date.now();
+      if (k.n >= 1048576 || k.got === k.size || k.heard - k.flushed > 600) writeTake(k);
+    };
+  };
+  await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); flushCands(l); await pc.setLocalDescription(await pc.createAnswer()); await gather(l, m.from, 'fileback'); if (k.lane !== l) return;
+  l.sent = true; room.send({ t: 'fanswer', to: m.from, sid: l.sid, sdp: pc.localDescription.sdp });
+}
+function writeTake(k) {
+  const data = new Blob(k.buf), n = k.n; k.buf = []; k.n = 0; k.flushed = Date.now(); if (k.got === k.size) { k.state = 'save'; paintFile(k.mid); }
+  k.chain = k.chain.then(async () => {
+    if (k.dead) return; if (k.out) await k.out.write(data); else k.parts.push(data); k.wrote += n; const ch = k.lane?.ch; if (ch?.readyState === 'open') ch.send(String(k.wrote));
+    if (k.wrote < k.size) return; const c = chats.get(k.mid);
+    if (k.out) { await k.out.close(); k.out = null; if ((await k.handle.getFile()).size !== k.size) throw new Error('taille'); } else { const url = URL.createObjectURL(new Blob(k.parts)); el('a', { href: url, download: c.f.n }).click(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+    if (ch?.readyState === 'open') ch.send('ok'); setTimeout(() => closeTake(k), 2000); takes.delete(k.mid); c.done = true; keepChat([c]); paintFile(k.mid); toast(`« ${c.f.n} » est arrivé.`); if (document.hidden && $('pokeAway').checked && canNote()) sayNote('chat:fichier', `« ${c.f.n} » est arrivé.`);
+  }).catch(e => { if (k.dead) return; console.warn('réception du fichier', e); failTake(k, e.name === 'QuotaExceededError' ? 'Plus assez de place sur le disque.' : 'L\'enregistrement a échoué. Vérifie la place sur le disque, puis réessaie.'); });
+}
+async function failTake(k, why = '') { // arrêt : le morceau déjà reçu est effacé, jamais un fichier qui existait avant
+  if (k.dead) return; k.dead = true; closeTake(k); takes.delete(k.mid); const c = chats.get(k.mid); if (c) c.err = why; paintFile(k.mid);
+  try { await k.out?.abort(); } catch {} try { if (k.handle && (await k.handle.getFile()).size === 0) await k.handle.remove(); } catch {}
+}
+function gotFileNo(from, m) {
+  const k = takes.get(m.mid), c = chats.get(m.mid); if (!k || !c || k.state === 'save' || !holders(c).includes(from)) return;
+  if (m.why === 'gone') failTake(k, `${c.by} ne partage plus ce fichier. Demande-lui de le renvoyer.`); else { k.state = m.why === 'perm' ? 'perm' : 'ask'; paintFile(k.mid); }
+}
+function fileLane(m) { return m.role === 'fileback' ? (lanes.get(m.sid)?.to === m.from ? lanes.get(m.sid) : null) : [...takes.values()].map(k => k.lane).find(l => l && l.sid === m.sid && l.from === m.from); }
+
+/* Affichage */
+let fileTimer = 0;
+function fileClock() { // vitesse, et reprise quand plus rien n'arrive
+  if (fileTimer) return; let at = performance.now();
+  fileTimer = setInterval(() => {
+    const now = performance.now(), sec = (now - at) / 1000; at = now; const t = Date.now();
+    for (const x of [...lanes.values(), ...takes.values()]) { const p = x.acked ?? x.got, v = (p - x.seen) / sec; x.seen = p; x.speed = x.speed ? x.speed * 0.8 + v * 0.2 : v; paintFile(x.mid); }
+    for (const k of takes.values()) if (k.state !== 'save' && (k.lane ? t - k.heard > (k.state === 'live' ? 10000 : 20000) : t - k.tried > 8000)) askFile(k);
+    if (!fileBusy()) { clearInterval(fileTimer); fileTimer = 0; }
+  }, 1000);
+}
+function fileView(c) { // ce que la carte montre : [état, texte, avancement, boutons]
+  const k = takes.get(c.mid), size = sizeText(c.f.s);
+  if (c.mine) {
+    const list = [...lanes.values()].filter(l => l.mid === c.mid), got = c.sent ? `Reçu par ${[...c.sent].join(', ')}. ` : '', stop = ['Ne plus partager', () => stopShare(c)];
+    if (list.length) return ['send', list.map(l => `${l.name} : ${l.ch.readyState === 'open' ? flowText(l.acked, l.size, l.speed) : 'connexion…'}`).join('\n'), list.reduce((a, l) => a + l.acked / l.size, 0) / list.length, [stop]];
+    if (c.wait && c.h) return ['wait', `${c.wait} attend ce fichier. La page a été rechargée : redonne l'accès pour l'envoyer.`, null, [['Autoriser', () => allowFile(c), true], stop]];
+    return offers.has(c.mid) || c.h ? ['mine', `${size}. ${got || 'Laisse StreamFriends ouvert pour que tes amis puissent le recevoir.'}`, null, [stop]] : ['off', `${size}. ${got}Tu ne le partages plus.`, null, []];
+  }
+  if (k) return [k.state, { ask: `Connexion à ${c.by}…`, away: `${c.by} n'est pas en ligne. ${k.got ? 'La suite arrivera' : 'Ça partira'} à son retour.`, perm: `${c.by} doit redonner l'accès au fichier. Ça reprendra tout seul.`, cut: `Coupure à ${Math.floor(k.got / k.size * 100)} %, reprise en cours…`, live: flowText(k.got, k.size, k.speed), save: 'Enregistrement sur le disque…' }[k.state], k.got / k.size, k.state === 'save' ? [] : [['Arrêter', () => failTake(k)]]];
+  return [c.done ? 'done' : 'new', c.err || (c.done ? `${size}. Reçu.` : size), null, [[c.done ? 'Recevoir à nouveau' : c.err ? 'Réessayer' : 'Recevoir', () => takeFile(c), !c.done]]];
+}
+function fileCard(c, e = el('div', { className: 'fileCard' })) {
+  const [state, text, part, acts] = fileView(c), key = state + acts.map(a => a[0]).join();
+  if (e.key !== key) { // les boutons ne sont refaits que si l'état change, sinon un clic pourrait se perdre
+    e.key = key; e.dataset.mid = c.mid; e.replaceChildren(icon('doc'), el('div', {}, el('b', { textContent: c.f.n, title: c.f.n }), el('small'), ...(part === null ? [] : [el('progress', { max: 1 })]), ...(state === 'new' && isRisky(c.f.n) ? [el('small', { className: 'risk', textContent: 'Ce fichier peut lancer un programme. Ne l\'accepte que si tu l\'attendais.' })] : []), ...(acts.length ? [el('div', { className: 'acts' }, ...acts.map(([textContent, onclick, main]) => el('button', { type: 'button', textContent, onclick, className: main ? 'main' : '' })))] : [])));
+  }
+  e.querySelector('small').textContent = text; if (part !== null) { const p = e.querySelector('progress'); p.value = part; p.setAttribute('aria-label', 'Avancement'); } return e;
+}
+function paintFile(mid) { const c = chats.get(mid); if (c?.f) for (const e of $('chatLog').querySelectorAll('.fileCard')) if (e.dataset.mid === mid) { const end = atEnd(); fileCard(c, e); if (end) $('chatLog').scrollTop = 1e9; } }
+
+/* ---------- Images dans la discussion ---------- */
+// Le message annonce l'image (taille et empreinte) ; chacun la demande ensuite à un ami qui l'a, l'auteur d'abord.
+// Une image légère part telle quelle, une lourde en version réduite, l'originale restant à « Recevoir ».
+const PICS = { light: 5e5, side: 1600, keep: 1.5e8 }, pics = new Map(), picWants = new Map(), picSent = new Map(); let picTimer = 0;
+const okView = v => v && [v.w, v.h].every(n => Number.isInteger(n) && n > 0 && n <= 20000) && Number.isInteger(v.s) && v.s > 0 && v.s <= PIC_MAX && typeof v.k === 'string' && /^[0-9a-f]{16}$/.test(v.k) && PIC.includes(v.t) && typeof v.o === 'boolean';
+async function makePic(file) { // l'aperçu, ou rien si ce n'est pas une image que le navigateur sait lire
+  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.size > 6e7) return null;
+  try {
+    const b = await createImageBitmap(file); let { width: w, height: h } = b, blob = file; const o = PIC.includes(file.type) && w * h <= 2e7 && file.size <= (file.type === 'image/gif' || file.type === 'image/webp' ? PIC_MAX : PICS.light);
+    if (!o) {
+      const k = Math.min(1, PICS.side / Math.max(w, h)), c = el('canvas', { width: w = Math.max(1, Math.round(w * k)), height: h = Math.max(1, Math.round(h * k)) }); c.getContext('2d').drawImage(b, 0, 0, w, h);
+      const as = (type, q) => new Promise(r => c.toBlob(r, type, q)); blob = await as('image/webp', 0.85); if (blob?.type !== 'image/webp') blob = await as('image/jpeg', 0.85); if (blob.size > PIC_MAX) blob = await as(blob.type, 0.5);
+    }
+    b.close(); const v = { w, h, s: blob.size, k: await padHash(await blob.arrayBuffer()), t: blob.type, o }; return okView(v) ? { blob, v } : null;
+  } catch { return null; }
+}
+function wantPics() { for (const c of chatList().reverse()) if (c.f?.v && !c.pic && !c.far && !picWants.has(c.mid)) picWants.set(c.mid, { asked: new Set(), at: 0, from: '' }); nextPics(); }
+function nextPics() { // trois à la fois, un ami après l'autre
+  clearTimeout(picTimer); const now = Date.now(); let busy = 0;
+  for (const [mid, w] of picWants) {
+    const c = chats.get(mid); if (!c || c.pic) { picWants.delete(mid); continue; }
+    if (w.from && peers.has(w.from) && now - w.at < 25000) { if (++busy > 2) break; continue; } w.from = '';
+    const near = holders(c), [id] = [...peers].filter(([id, p]) => p.chat && !w.asked.has(id) && !isBlocked(p.name)).map(([id]) => id).sort((a, b) => near.includes(b) - near.includes(a));
+    if (!id) { if (now - w.at > 60000) w.asked.clear(); continue; }
+    w.asked.add(id); w.from = id; w.at = now; room.send({ t: 'picWant', to: id, mid }); if (++busy > 2) break;
+  }
+  if (busy) picTimer = setTimeout(nextPics, 5000);
+}
+async function gotPicWant(from, m) {
+  const c = chats.get(m.mid), key = from + m.mid; if (!c?.f?.v || !peers.has(from)) return; if (!c.pic) return room.send({ t: 'picNo', to: from, mid: c.mid });
+  if (Date.now() - (picSent.get(key) || 0) < 15000) return; picSent.set(key, Date.now()); await postPic(from, { type: 'apercu', mid: c.mid }, new Uint8Array(await c.pic.arrayBuffer()));
+}
+const picDue = (from, h) => typeof h.mid === 'string' && picWants.get(h.mid)?.from === from && chats.get(h.mid)?.f.v.s === h.size;
+async function gotPicData(mid, parts) { // l'empreinte garantit que c'est bien l'image annoncée, même reçue d'un autre ami
+  const c = chats.get(mid); if (!c || c.pic) return; const blob = new Blob(parts, { type: c.f.v.t }); if (await padHash(await blob.arrayBuffer()) !== c.f.v.k) { const w = picWants.get(mid); if (w) w.from = ''; return nextPics(); }
+  setPic(c, blob); picWants.delete(mid); nextPics();
+}
+function setPic(c, blob) {
+  c.pic = blob; const old = []; let sum = 0; for (const x of chatList().reverse()) if (x.pic && (sum += x.pic.size) > PICS.keep) { delete x.pic; x.far = true; old.push(x); } // les plus vieilles laissent la place
+  keepChat([c, ...old]); const p = pics.get(c.mid); if (p) { const end = atEnd(); drawPicIn(p); if (end) $('chatLog').scrollTop = 1e9; }
+}
+
+/* Affichage : l'image est redessinée, jamais insérée telle quelle. Un GIF ne bouge que s'il est vraiment à l'écran. */
+const picEyes = new IntersectionObserver(list => { for (const x of list) { const p = pics.get(x.target.mid); if (p) { p.seen = x.isIntersecting; drawPicIn(p); } } });
+document.addEventListener('visibilitychange', () => { for (const p of pics.values()) drawPicIn(p); });
+function picCard(c) {
+  let p = pics.get(c.mid); if (p?.c === c) return p.e;
+  const { w, h, o } = c.f.v, r = Math.min(4, Math.max(0.4, w / h)), k = el('canvas', { width: 1, height: 1 }), say = el('small', { textContent: c.far ? 'Image trop ancienne, effacée' : 'Image en cours d\'arrivée…' });
+  const b = el('button', { type: 'button', className: 'pic', title: c.f.n, mid: c.mid, onclick: () => showPic(c) }, k, say); b.style.aspectRatio = r; b.style.width = `min(100%, ${Math.round(Math.max(60, Math.min(w, 260 * r)))}px)`; b.setAttribute('aria-label', `Image de ${c.by}, ouvrir en grand`);
+  p = { c, k, say, e: el('div', { className: 'picCard' }, b, ...(o ? [] : [fileCard(c)])) }; pics.set(c.mid, p); picEyes.observe(b); return p.e;
+}
+async function drawPicIn(p) {
+  if (!p.seen || document.hidden) { p.live?.stop(); p.live = null; return; }
+  if (p.live || p.done || p.busy || !p.c.pic) return; p.busy = true;
+  try {
+    const o = await openPic(p.c.pic, 640); if (!p.size) { p.size = true; p.k.width = o.w; p.k.height = o.h; p.say.remove(); } o.on.push(p.k.getContext('2d'));
+    if (!o.moves) { o.play(); o.stop(); p.done = true; } else if (p.seen && !document.hidden) { p.live = o; o.play(); } else o.stop();
+  } catch { p.done = true; p.say.textContent = 'Image illisible'; } p.busy = false;
+}
+let picOpen = null;
+async function showPic(c) {
+  if (!c.pic) return; let o; try { o = await openPic(c.pic, PICS.side); } catch { return; } picOpen?.stop(); picOpen = o;
+  const k = el('canvas', { width: o.w, height: o.h, onclick: () => $('picBox').close() }); o.on.push(k.getContext('2d')); $('picView').replaceChildren(k); o.play();
+  $('picTitle').textContent = `${c.by} : ${c.f.n}`; $('picSave').onclick = () => { const url = URL.createObjectURL(c.pic); el('a', { href: url, download: c.f.n.replace(/\.[^.]{1,12}$/, '') + { 'image/webp': '.webp', 'image/gif': '.gif', 'image/png': '.png', 'image/jpeg': '.jpg' }[c.pic.type] }).click(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+  if (!$('picBox').open) $('picBox').showModal();
+}
+
+/* ---------- Discussion du groupe ---------- */
+// Chaque PC garde les derniers messages. En arrivant, on dit lesquels on a ; les amis connectés envoient ceux qui manquent.
+const CHAT = { keep: 300, len: 2000 }, chats = new Map(); let chatSeen = 0, chatTag = '', chatDing = 0; const chatAsked = new Map();
+const okChat = m => m && typeof m.mid === 'string' && /^[0-9a-f]{12}$/.test(m.mid) && typeof m.x === 'string' && m.x.trim() && m.x.length <= CHAT.len && typeof m.by === 'string' && m.by.trim() && m.by.length <= 24 && Number.isFinite(m.at) && m.at > 0 && (m.f === undefined || okFile(m.f));
+const chatCard = ({ mid, x, by, face, at, f }) => ({ mid, x, by, face, at, ...(f ? { f: { n: f.n, s: f.s, ...(f.v ? { v: { w: f.v.w, h: f.v.h, s: f.v.s, k: f.v.k, t: f.v.t, o: f.v.o } } : {}) } } : {}) }), chatList = () => [...chats.values()].sort((a, b) => a.at - b.at || (a.mid < b.mid ? -1 : 1));
+const chatDb = () => new Promise((ok, no) => { const r = indexedDB.open('streamfriends-chat', 1); r.onupgradeneeded = () => r.result.createObjectStore('messages'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function keepChat(add, drop = []) { try { const db = await chatDb(), x = db.transaction('messages', 'readwrite'), s = x.objectStore('messages'); for (const m of add) s.put(m, chatTag + '/' + m.mid); for (const m of drop) s.delete(chatTag + '/' + m.mid); x.oncomplete = () => db.close(); } catch (e) { console.warn('discussion', e); } }
+async function loadChat() {
+  chatTag = room.tag; chatSeen = +store.get('chatSeen.' + chatTag) || 0;
+  try {
+    const db = await chatDb(), all = await new Promise((ok, no) => { const r = db.transaction('messages').objectStore('messages').getAll(IDBKeyRange.bound(chatTag + '/', chatTag + '0', false, true)); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); db.close();
+    for (const m of all) if (okChat(m)) chats.set(m.mid, m);
+  } catch (e) { console.warn('discussion', e); }
+  renderChat(true); askChat(); setTimeout(wantPics, 3000); if (store.get('chat') === '1' && !isPhone) openChat(true, false);
+}
+function askChat(to) { if (chatTag) room.send({ t: 'chatWant', to, have: chatList().slice(-CHAT.keep).map(m => m.mid) }); }
+function addChat(list) { // renvoie les messages vraiment nouveaux
+  const news = []; for (const m of list) { if (!okChat(m) || chats.has(m.mid)) continue; const c = chatCard(m); c.face = okFace(m.face) || faceFor(c.by); c.at = Math.min(c.at, Date.now() + 1000); chats.set(c.mid, c); news.push(c); }
+  const old = chatList().slice(0, -CHAT.keep).filter(m => !takes.has(m.mid)); for (const m of old) chats.delete(m.mid); const kept = news.filter(m => chats.has(m.mid)); for (const m of old) { const p = pics.get(m.mid); if (p) { p.live?.stop(); picEyes.unobserve(p.e.firstChild); pics.delete(m.mid); } }
+  if (kept.length) { keepChat(kept, old); renderChat(); if (kept.some(m => m.f?.v)) setTimeout(wantPics); } return kept;
+}
+function gotChatWant(from, m) {
+  if (!chatTag || !Array.isArray(m.have)) return; const have = new Set(m.have.slice(0, CHAT.keep)); let part = [], n = 0;
+  const flush = () => { if (part.length) room.send({ t: 'chatList', to: from, list: part }); part = []; n = 0; };
+  for (const c of chatList()) { if (have.has(c.mid)) continue; part.push(chatCard(c)); n += c.x.length + 200; if (n > 12000) flush(); } flush();
+  const now = Date.now(); if ([...have].some(k => !chats.has(k)) && now - (chatAsked.get(from) || 0) > 5000) { chatAsked.set(from, now); askChat(from); } // lui aussi a des messages que je n'ai pas
+}
+function gotChat(from, m) {
+  const p = peers.get(from); if (!p) return; if (m.f !== undefined && !okFile(m.f)) return; const [c] = addChat([{ ...chatCard(m), by: p.name }]); if (!c) return; c.src = from; if (chatShown()) return;
+  const text = c.f?.v ? '🖼️ Une image' : c.f ? `📎 ${c.f.n} (${sizeText(c.f.s)})` : c.x.replace(/\s+/g, ' ').trim(), short = text.length > 90 ? text.slice(0, 90) + '…' : text; if (!$('chatPoke').checked) return;
+  if ($('pokeSound').checked && !voice.deaf && Date.now() - chatDing > 3000) { chatDing = Date.now(); ding(); }
+  panel('chat:' + whoKey(p.name), p.name, p.face, '', short); if (!document.hidden && document.hasFocus()) return;
+  if (mini) { whisper = `${p.name} : ${short}`; renderDocks(); clearTimeout(whisperTimer); whisperTimer = setTimeout(() => { whisper = ''; renderDocks(); }, 8000); }
+  if ($('pokeAway').checked && canNote()) sayNote('chat:' + whoKey(p.name), `${p.name} : ${short}`);
+}
+function sendChat() {
+  const x = $('chatText').value.trim().slice(0, CHAT.len); if (!x || !chatTag) return;
+  postChat(x); $('chatText').value = ''; growChat();
+}
+function postChat(x, f, ready) {
+  const m = { mid: rnd(6), x, by: room.name.slice(0, 24), face: myFace, at: Math.max(Date.now(), (chatList().at(-1)?.at || 0) + 1), ...(f ? { f } : {}) }; ready?.(m.mid); const [c] = addChat([m]); room.send({ t: 'chat', ...m }); $('chatLog').scrollTop = 1e9; seeChat();
+  if (!room.links.some(l => l.ready)) toast('Pas de connexion pour l\'instant : tes amis recevront ton message au retour.');
+  return c;
+}
+// Seules les adresses http et https deviennent des liens, et on voit toujours l'adresse réelle.
+function linkify(text) {
+  const out = []; let at = 0;
+  for (const f of text.matchAll(/(?:https?:\/\/|www\.)[^\s<>"]+/gi)) {
+    let s = f[0].replace(/[.,;:!?'»\]}]+$/, ''); while (s.endsWith(')') && s.split(')').length > s.split('(').length) s = s.slice(0, -1).replace(/[.,;:!?]+$/, '');
+    let u; try { u = new URL(/^www/i.test(s) ? 'https://' + s : s); } catch { continue; } if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.') && u.hostname !== 'localhost') continue;
+    out.push(text.slice(at, f.index), el('a', { href: u.href, target: '_blank', rel: 'noopener noreferrer', title: u.href, textContent: u.hostname.includes('xn--') || u.username ? u.href : s })); at = f.index + s.length;
+  }
+  out.push(text.slice(at)); return out;
+}
+const dayOf = t => { const d = new Date(t), gap = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return gap <= 0 ? 'Aujourd\'hui' : gap === 1 ? 'Hier' : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
+const atEnd = () => { const l = $('chatLog'); return l.scrollHeight - l.scrollTop - l.clientHeight < 60; }, chatShown = () => !$('chat').hidden && !document.hidden && document.hasFocus() && atEnd();
+function renderChat(first) {
+  const log = $('chatLog'), stay = first || $('chat').hidden || atEnd(), me = whoKey(room.name || ''); let day = '', last = null, box = null; const out = [];
+  for (const m of chatList()) {
+    const d = dayOf(m.at); if (d !== day) { day = d; last = null; out.push(el('div', { className: 'day', textContent: d })); }
+    if (!last || last.by !== m.by || m.at - last.at > 3e5) out.push(box = el('div', { className: 'said' + (whoKey(m.by) === me ? ' mine' : '') }, el('div', { className: 'avatar' }, makeHead(m.face).svg), el('div', { className: 'top' }, el('b', { textContent: m.by, title: m.by }), el('time', { textContent: new Date(m.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }))));
+    box.append(m.f?.v ? picCard(m) : m.f ? fileCard(m) : el('p', {}, ...linkify(m.x))); last = m;
+  }
+  log.replaceChildren(...(out.length ? out : [el('p', { className: 'void', textContent: 'Aucun message pour l\'instant. Écris, ou colle un lien : tout le groupe le verra.' })]));
+  if (stay) log.scrollTop = 1e9; $('chatDown').hidden = stay; seeChat();
+}
+function seeChat() { // lus quand la discussion est vraiment sous les yeux
+  const me = whoKey(room.name || ''), list = chatList(); if (chatShown() && list.length && list.at(-1).at > chatSeen) { chatSeen = list.at(-1).at; store.set('chatSeen.' + chatTag, chatSeen); }
+  const n = list.filter(m => m.at > chatSeen && whoKey(m.by) !== me).length; $('nChat').hidden = !n; $('nChat').textContent = n > 99 ? '99+' : n; $('chatBtn').setAttribute('aria-label', n ? `Discussion, ${plural(n, 'message')} à lire` : 'Discussion'); if (atEnd()) $('chatDown').hidden = true;
+}
+function chatWho() { const old = [...peers.values()].filter(p => !p.chat).map(p => p.name); $('chatNote').textContent = old.length ? `${old.join(', ')} : pas encore la version 12` : 'Visible par tout le groupe'; }
+function openChat(on, focus = true) {
+  $('chat').hidden = !on; document.querySelector('main').classList.toggle('talk', on); $('chatBtn').setAttribute('aria-expanded', on); store.set('chat', on ? '1' : '0');
+  if (on) { for (const e of document.querySelectorAll('.poke')) if (e.who?.startsWith('chat:')) e.onclick();
+    $('chatLog').scrollTop = 1e9; if (focus && !isPhone) $('chatText').focus(); seeChat(); } else if (focus) $('chatBtn').focus(); layout();
+}
+const growChat = () => { const x = $('chatText'), end = atEnd(); x.style.height = 'auto'; x.style.height = x.scrollHeight + 2 + 'px'; if (end) $('chatLog').scrollTop = 1e9; };
 
 /* ---------- Interface ---------- */
 function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
@@ -2798,6 +3241,10 @@ const ICONS = {
   wave: '<path d="M3 10v4M7 7v10M11 3.500v17M15 7.500v9M19 10v4"/>',
   cam: '<rect x="2.500" y="6" width="13" height="12" rx="2.500"/><path d="M15.500 10.500l6-3.500v10l-6-3.500"/>',
   phone: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18.500h3"/>',
+  chat: '<path d="M4.500 5h15a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 3.500V17h-2A1.500 1.500 0 0 1 3 15.500v-9A1.500 1.500 0 0 1 4.500 5Z"/><path d="M7.500 9.300h9M7.500 12.700h6"/>',
+  attach: '<path d="M19.500 11.500l-7.700 7.700a4.700 4.700 0 0 1-6.700-6.700l8-8a3.200 3.200 0 0 1 4.600 4.600l-7.900 7.900a1.700 1.700 0 0 1-2.400-2.400l7.200-7.200"/>',
+  doc: '<path d="M13.500 3H7a1.500 1.500 0 0 0-1.500 1.500v15A1.500 1.500 0 0 0 7 21h10a1.500 1.500 0 0 0 1.500-1.500V8ZM13.500 3v5h5M9 13h6M9 16.500h4"/>',
+  plane: '<path d="M4 11.800 20 4l-5.500 16-3.200-6.500Z"/><path d="M11.300 13.500 20 4"/>',
   meme: '<rect x="3" y="4" width="18" height="16" rx="2.500"/><path d="M8 13.500c1 1.700 2.400 2.500 4 2.500s3-.8 4-2.500M9 8.800v.4M15 8.800v.4"/>',
   home: '<path d="M3.500 11.500L12 4l8.500 7.500M6 9.800V20h12V9.800M10 20v-5.500h4V20"/>',
   mic: '<rect x="9" y="3" width="6" height="11.500" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',
@@ -2949,12 +3396,19 @@ function makeTile(id) {
   // Volume retenu sur ce PC pour chaque ami. Un nouvel ami démarre au dernier volume choisi.
   const volKey = 'vol.' + name.trim().toLowerCase(), saved = store.get(volKey) ?? store.get('vol'), level = saved === null ? NaN : parseInt(saved, 10);
   if (level >= 0 && level <= 100) vol.value = level;
-  t.loud = () => { video.volume = vol.value / 100 * duck; }; t.loud(); video.muted = !!store.get(volKey)?.endsWith('m');
+  let far = null; // le son de ce stream, quand il doit sortir par la barre ; la vidéo continue alors à volume nul
+  t.loud = () => { const v = vol.value / 100 * duck; video.volume = far ? 0 : v; far?.gain.gain.setTargetAtTime(video.muted ? 0 : v, ac.currentTime, 0.02); }; t.loud();
+  t.outTo = d => {
+    const a = d !== document && video.srcObject?.getAudioTracks()[0] || null; if ((far?.track || null) === a) return;
+    if (far) { far.node.disconnect(); far.gain.disconnect(); far = null; }
+    if (a) { const node = ac.createMediaStreamSource(new MediaStream([a])), gain = ac.createGain(); gain.gain.value = 0; node.connect(gain).connect(speaker()); far = { track: a, node, gain }; }
+    t.loud();
+  }; video.muted = !!store.get(volKey)?.endsWith('m');
   const keepVol = () => store.set(volKey, vol.value + (video.muted ? 'm' : ''));
   vol.oninput = () => { t.loud(); store.set('vol', vol.value); keepVol(); };
   const box = el('div', { className: 'tile' }), hud = el('div', { className: 'hud' });
   const showMute = () => setIcon(mute, video.muted ? 'mute' : 'sound', video.muted ? 'Remettre le son' : 'Couper le son');
-  const mute = iconButton('sound', 'Couper le son', () => { video.muted = !video.muted; showMute(); keepVol(); }, ''); showMute();
+  const mute = iconButton('sound', 'Couper le son', () => { video.muted = !video.muted; t.loud(); showMute(); keepVol(); }, ''); showMute();
   video.onclick = () => { if (!watching.get(id)?.win) zoomOn(id); };
   const who = iconButton('face', '', () => { t.badge.hide(!t.badge.off); dressStreams(); }, '');
   const full = () => { const b = t.solo?.parentNode || box, d = b.ownerDocument; d.fullscreenElement ? d.exitFullscreen() : b.requestFullscreen().then(() => isPhone && screen.orientation?.lock?.('landscape')).catch(() => {}); };
@@ -2966,7 +3420,7 @@ function makeTile(id) {
   box.append(video, hud, msg, bar); autoHide(box);
   $('stage').append(box); t.badge = makeBadge(name, box);
   return Object.assign(t, { el: box, info, hud, out, who, say: (x, more) => { msg.replaceChildren(x, ...(more ? [el('small', { textContent: more })] : [])); msg.classList.toggle('why', !!more); msg.hidden = !x; },
-    feed(stream) { for (const v of [video, t.solo]) if (v) { if (v.srcObject !== stream) v.srcObject = stream; playLoud(v); }
+    feed(stream) { for (const v of [video, t.solo]) if (v) { if (v.srcObject !== stream) v.srcObject = stream; playLoud(v); } t.outTo(outDoc());
       if (canClip && t.clip?.stream !== stream) { t.clip?.stop(); t.clip = makeClip(stream, () => { const w = watching.get(id)?.win; return w ? !w.document.hidden : !document.hidden; }); } },
     // Une vidéo déplacée d'une fenêtre à l'autre se fige dans Chrome. L'originale reste donc dans la page,
     // cachée, et c'est elle qui joue le son : Chrome bloque une vidéo sonore dans une fenêtre où l'on n'a pas
@@ -3020,6 +3474,8 @@ function renderEmpty() {
   $('emptyText').textContent = viewMode === 'cam' ? 'Les caméras des amis du salon vocal s\'affichent ici.' : watching.size ? 'Ferme une fenêtre pour ramener son stream ici.'
     : closed.length ? `${closed.map(([, p]) => p.name).join(', ')} : en direct. Clique sur « ${$('all').textContent} », en haut.` : 'Quand un ami streame, clique sur « Regarder » à côté de son nom. Les caméras du salon vocal s\'affichent aussi ici.';
 }
+// Un clip ne peut pas être plus net que l'image reçue : avec un seul stream ouvert, on la demande assez grande, même dans une petite fenêtre.
+const clipView = () => canClip && $('clipOn').checked && watching.size === 1 ? { mini: 720, belle: 1080, max: 2160 }[$('clipQ').value] : 0;
 const wantFps = () => $('light').checked ? 30 : 60;
 function sendView(id, s) { s.sentView = s.view; room.send({ t: 'view', to: id, sid: s.sid, h: s.view, fps: wantFps() }); }
 // Place les streams et les caméras pour qu'ils soient tous visibles et le plus grands possible, sans défilement.
@@ -3040,7 +3496,7 @@ function layout() {
     Object.assign(it.el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
     if (!it.s) return it.el.classList.toggle('small', !!strip);
     const px = (document.fullscreenElement === it.el ? screen.height : Math.min(h, w / R)) * devicePixelRatio * 0.85;
-    it.s.view = Object.keys(USEFUL).map(Number).find(r => r >= px) || 2160;
+    it.s.view = Object.keys(USEFUL).map(Number).find(r => r >= Math.max(px, clipView())) || 2160;
   };
   // Un élément agrandi : les autres passent en vignettes. Sinon, les caméras se rangent à côté des streams.
   const mixed = here.some(x => x.s) && here.some(x => !x.s), main = big ? here.filter(x => x.key === big) : mixed ? here.filter(x => x.s) : here, strip = here.filter(x => !main.includes(x));
@@ -3088,7 +3544,7 @@ function detach(id) {
   s.win = win; setIcon(s.tile.out, 'back', 'Ramener dans la page');
   const measureView = () => {
     const px = (doc.fullscreenElement ? win.screen.height : Math.min(win.innerHeight, win.innerWidth * 9 / 16)) * win.devicePixelRatio * 0.85;
-    s.view = Object.keys(USEFUL).map(Number).find(r => r >= px) || 2160; tellViews();
+    s.view = Object.keys(USEFUL).map(Number).find(r => r >= Math.max(px, clipView())) || 2160; tellViews();
   };
   win.addEventListener('resize', measureView); doc.addEventListener('fullscreenchange', measureView); listenKeys(win);
   win.addEventListener('pagehide', () => { // fenêtre fermée : le stream revient dans la page
@@ -3118,6 +3574,7 @@ function peerCard([id, p]) {
   return c;
 }
 function renderPeers() {
+  chatWho();
   renderBlocks();
   const closed = [...peers].filter(([id, p]) => p.live && !watching.has(id));
   $('all').hidden = !closed.length; $('all').textContent = closed.length > 1 ? `Tout regarder (${closed.length})` : 'Regarder le stream';
@@ -3225,7 +3682,7 @@ async function toggleMini() {
   mini.document.head.append(el('style', { textContent: document.querySelector('style').textContent }));
   mini.document.body.className = 'mini'; mini.document.body.append(d.el); listenKeys(mini);
   mini.addEventListener('pagehide', () => {
-    docks.delete(d); mini = null; $('mini').checked = false;
+    docks.delete(d); mini = null; $('mini').checked = false; syncOut();
     if (local?.viaBar) windowLost('Fermer la barre a coupé l\'image, car tu avais choisi la fenêtre depuis la barre.');
   });
   $('mini').checked = true; renderDocks();
@@ -3249,7 +3706,7 @@ setInterval(async () => {
         if (r.type === 'remote-inbound-rtp' && r.kind === 'video') loss = (r.fractionLost || 0) * 100;
       });
       if (!v) continue;
-      adapt(s, (v.targetBitrate || 0) / 1e6);
+      if (srcFps !== null) { adapt(s, (v.targetBitrate || 0) / 1e6, v.framesPerSecond || 0, srcFps, v.qualityLimitationReason); tellWhy(id, s, srcFps, v.framesPerSecond || 0, v.qualityLimitationReason); }
       const codec = st.get(v.codecId)?.mimeType.split('/')[1] || '?';
       used.up += Math.max(0, v.bytesSent - (s.prev.bytesSent || 0));
       const mbps = rate(s.prev, v, 'bytesSent'); s.prev = { ts: v.timestamp, bytesSent: v.bytesSent }; up.mbps += mbps; sending++;
@@ -3258,8 +3715,9 @@ setInterval(async () => {
         encodeMs: v.framesEncoded ? 1000 * v.totalEncodeTime / v.framesEncoded : 0 };
       s.line = `${v.frameHeight || '?'}p · ${Math.round(v.framesPerSecond || 0)} IPS · ${num(mbps)} Mb/s` + (loss >= 1 ? ` · ${num(loss)} % de pertes` : '');
       s.hw = hw; s.how = !v.framesPerSecond ? 'Image en pause' : hw ? `Encodé par la carte graphique (${codec})` : `Encodé par le processeur (${codec}) : tes jeux peuvent ralentir`;
+      if (s.why === 'net') s.how += ' · ta connexion est juste : image allégée'; else if (steady === 30) s.how += ' · jeu lourd : 30 images/s régulières. Limite les images/s du jeu pour revenir à 60';
     }
-    if (srcFps !== null) { unstick(srcFps); watchStill(srcFps); }
+    if (srcFps !== null) { unstick(srcFps); watchStill(srcFps); unsteady(srcFps); }
     if (sending) up.fps = slowest;
   }
   const down = { fps: Infinity, mbps: 0, label: 'Réception', soft: false }; let seen = 0;
@@ -3278,7 +3736,7 @@ setInterval(async () => {
     window.lastStats['in:' + id] = { codec, hw: v.powerEfficientDecoder, impl: v.decoderImplementation, w: v.frameWidth, h: v.frameHeight, fps: v.framesPerSecond, mbps, rtt,
       dropped: v.framesDropped, freezes: v.freezeCount, lost: v.packetsLost, jitterMs: v.jitterBufferEmittedCount ? 1000 * v.jitterBufferDelay / v.jitterBufferEmittedCount : 0 };
     s.tile.hud.textContent = `${s.tile.name} · ${Math.round(v.framesPerSecond || 0)} IPS · ${num(mbps)} Mb/s`;
-    s.tile.info.textContent = `${v.frameHeight || '?'}p, ${codec}, ping ${Math.round(rtt)} ms, pertes ${num(100 * lost / Math.max(1, lost + got))} %, ${late} image${late > 1 ? 's' : ''} sautée${late > 1 ? 's' : ''}`;
+    s.tile.info.textContent = `${v.frameHeight || '?'}p, ${codec}, ping ${Math.round(rtt)} ms, pertes ${num(100 * lost / Math.max(1, lost + got))} %, ${late} image${late > 1 ? 's' : ''} sautée${late > 1 ? 's' : ''}${s.why ? ', ' + WHY[s.why](s.tile.name) : ''}`;
   }
   meter = !local && seen ? down : up; // en stream, on suit l'envoi ; sinon, ce qu'on regarde
   if (local) renderMine();
@@ -3309,6 +3767,18 @@ $('gain').value = micGain; $('gainText').textContent = micGain + ' %';
 $('gain').oninput = () => { micGain = +$('gain').value; $('gainText').textContent = micGain + ' %'; store.set('gain', micGain); loudest = 0; routeVoice(); };
 $('gain').ondblclick = () => { $('gain').value = 100; $('gain').oninput(); };
 $('micTest').onclick = testMic;
+$('chatBtn').onclick = () => openChat($('chat').hidden); $('chatOff').onclick = () => openChat(false); $('chatForm').onsubmit = e => { e.preventDefault(); sendChat(); $('chatText').focus(); };
+$('chatText').oninput = growChat; $('chatText').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !isPhone) { e.preventDefault(); sendChat(); } };
+$('picBox').onclose = () => { picOpen?.stop(); picOpen = null; $('picView').replaceChildren(); }; $('picBox').onclick = e => { if (e.target === $('picBox')) $('picBox').close(); };
+$('chatFile').onclick = pickFiles; $('chatInput').onchange = e => { shareFiles([...e.target.files].map(file => ({ file }))); e.target.value = ''; };
+$('chatText').addEventListener('paste', e => { const list = [...e.clipboardData.files]; if (list.length) { e.preventDefault(); shareFiles(list.map(file => ({ file }))); } });
+for (const type of ['dragover', 'drop']) addEventListener(type, e => { // un fichier lâché à côté ne doit pas remplacer la page
+  if (![...(e.dataTransfer?.types || [])].includes('Files')) return; const over = !!e.target.closest?.('#chat'); if (!e.defaultPrevented) { e.preventDefault(); if (!over) e.dataTransfer.dropEffect = 'none'; }
+  $('chat').classList.toggle('over', over && type === 'dragover'); if (type === 'drop' && over) dropFiles(e.dataTransfer.items);
+});
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('chat').classList.remove('over'); });
+$('chatLog').onscroll = () => seeChat(); $('chatDown').onclick = () => { $('chatLog').scrollTop = 1e9; seeChat(); }; addEventListener('focus', () => seeChat()); document.addEventListener('visibilitychange', () => seeChat());
+$('chatPoke').checked = store.get('chatPoke') !== '0'; $('chatPoke').onchange = () => store.set('chatPoke', $('chatPoke').checked ? '1' : '0');
 $('sndBtn').onclick = () => showPads($('pads').hidden); $('sndBtn').setAttribute('aria-expanded', store.get('pads') === '1'); $('sndFile').onchange = () => openPad($('sndFile').files[0]);
 $('sndTry').onclick = tryPad; $('sndNo').onclick = () => $('sndBox').close(); $('sndAdd').onclick = addPad; $('sndBox').onclose = () => { padDraft?.stop?.(); padDraft = null; };
 $('sndOn').checked = store.get('snd') !== '0'; $('sndOn').onchange = () => store.set('snd', $('sndOn').checked ? '1' : '0'); { const v = parseInt(store.get('sndVol') ?? '60', 10); $('sndVol').value = v >= 0 && v <= 100 ? v : 60; } $('sndVol').oninput = () => store.set('sndVol', $('sndVol').value);
@@ -3355,9 +3825,9 @@ $('joinForm').onsubmit = async e => {
   if (code.length !== 20) return toast('Le code du groupe doit faire 20 caractères. Clique sur « Créer » pour en générer un.');
   room.name = $('name').value.trim() || 'Ami'; $('rename').value = room.name;
   store.set('name', room.name); store.set('code', code);
-  $('join').hidden = true; $('app').hidden = false; showPage('home'); renderPeers(); renderMine(); renderUsage(); openNews(+store.get('news') || 0);
+  $('join').hidden = true; $('app').hidden = false; showPage('home'); renderPeers(); renderMine(); renderUsage(); { const seen = +store.get('news') || 0; openNews(seen < 12 ? Math.min(seen, 10) : seen); } // la 12 rappelle aussi les nouveautés de la 11
   try { history.replaceState(null, '', location.pathname + location.search); } catch {} // le code ne reste pas dans la barre d'adresse
-  await room.open(code); loadPads();
+  await room.open(code); loadPads(); loadChat();
 };
 $('rename').onchange = () => { room.name = $('rename').value.trim() || room.name; $('rename').value = room.name; store.set('name', room.name); hello(null, false); renderVoice(); };
 $('launch').onclick = $('askGo').onclick = swapStream; // lance le stream s'il est arrêté
@@ -3373,7 +3843,7 @@ const allowScreens = p => { $('screens').checked = p.state === 'granted'; $('scr
 navigator.permissions?.query({ name: 'window-management' }).then(p => { allowScreens(p); p.onchange = () => allowScreens(p); }).catch(() => { $('screensRow').hidden = true; });
 $('screens').onchange = () => { $('screens').checked = false; window.getScreenDetails().catch(() => toast('Chrome n\'a pas donné l\'autorisation : les fenêtres s\'ouvriront sur l\'écran de la page.')); };
 $('duckOn').checked = store.get('duck') !== '0'; $('duckOn').onchange = () => store.set('duck', $('duckOn').checked ? '1' : '0');
-$('clipRow').hidden = !canClip; $('clipOn').checked = store.get('clip') !== '0'; $('clipOn').onchange = () => { store.set('clip', $('clipOn').checked ? '1' : '0'); watching.forEach(s => { s.tile.keep.hidden = !canClip || !$('clipOn').checked; }); };
+$('clipRow').hidden = $('clipQRow').hidden = !canClip; $('clipQ').value = Object.hasOwn(CLIPQ, store.get('clipQ')) ? store.get('clipQ') : 'belle'; $('clipQ').onchange = () => { store.set('clipQ', $('clipQ').value); layout(); watching.forEach(s => s.win?.dispatchEvent(new Event('resize'))); }; $('clipOn').checked = store.get('clip') !== '0'; $('clipOn').onchange = () => { store.set('clip', $('clipOn').checked ? '1' : '0'); watching.forEach(s => { s.tile.keep.hidden = !canClip || !$('clipOn').checked; }); };
 $('light').onchange = () => { store.set('light', $('light').checked ? '1' : ''); for (const [id, s] of watching) if (s.sid && s.view) sendView(id, s); };
 $('auto').onchange = () => { store.set('auto', $('auto').checked ? '1' : ''); if ($('auto').checked) $('all').onclick(); };
 $('back').onclick = attachAll;
@@ -3429,7 +3899,7 @@ $('copy').onclick = async () => {
 $('leave').onclick = () => { if (!confirm('Quitter le groupe ? Il faudra le code ou le lien pour revenir.')) return; stopStream(); leaveVoice(); store.set('code', ''); location.hash = ''; location.reload(); };
 function sayBye() { if (room.bye) room.links.forEach(l => l.send(room.bye)); }
 addEventListener('pagehide', () => { sayBye(); for (const s of watching.values()) s.win?.close(); });
-addEventListener('beforeunload', e => { if (local) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (local || fileBusy()) e.preventDefault(); });
 
 $('name').value = store.get('name') || '';
 $('code').value = pretty(location.hash) || pretty(store.get('code') || '');
